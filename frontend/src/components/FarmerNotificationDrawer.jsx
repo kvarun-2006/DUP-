@@ -59,7 +59,7 @@ export default function FarmerNotificationDrawer({ isOpen, onClose }) {
       <div className="notification-drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title-group">
-            <span className="bell-icon">🔔</span>
+            <span className="bell-icon"></span>
             <div>
               <h3>Farmer Notifications</h3>
               <small>{unreadCount} unread agricultural alert(s)</small>
@@ -97,21 +97,21 @@ export default function FarmerNotificationDrawer({ isOpen, onClose }) {
             className={`tab-btn ${activeTab === 'AEO_UPDATE' ? 'active' : ''}`}
             onClick={() => setActiveTab('AEO_UPDATE')}
           >
-            🛡️ AEO Updates
+             AEO Updates
           </button>
           <button
             type="button"
             className={`tab-btn ${activeTab === 'AEO_ANNOUNCEMENT' ? 'active' : ''}`}
             onClick={() => setActiveTab('AEO_ANNOUNCEMENT')}
           >
-            📢 Advisories
+             Advisories
           </button>
           <button
             type="button"
             className={`tab-btn ${activeTab === 'COMMUNITY' ? 'active' : ''}`}
             onClick={() => setActiveTab('COMMUNITY')}
           >
-            💬 Community
+             Community
           </button>
         </div>
 
@@ -119,7 +119,7 @@ export default function FarmerNotificationDrawer({ isOpen, onClose }) {
         <div className="drawer-notifications-list">
           {filteredNotifs.length === 0 ? (
             <div className="empty-notifications-state">
-              <span>🌾 No new notifications in this category.</span>
+              <span> No new notifications in this category.</span>
             </div>
           ) : (
             filteredNotifs.map((notif) => {
@@ -155,7 +155,7 @@ export default function FarmerNotificationDrawer({ isOpen, onClose }) {
           <div className="announcement-detail-overlay" onClick={() => setSelectedAnnouncement(null)}>
             <div className="announcement-modal-card card" onClick={(e) => e.stopPropagation()}>
               <div className="announcement-badge-header">
-                <span>🛡️ OFFICIAL AEO ANNOUNCEMENT</span>
+                <span> OFFICIAL AEO ANNOUNCEMENT</span>
                 <span className={`priority-pill priority-${selectedAnnouncement.priority?.toLowerCase()}`}>
                   {selectedAnnouncement.priority} Priority
                 </span>

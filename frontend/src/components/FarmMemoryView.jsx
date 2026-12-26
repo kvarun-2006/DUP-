@@ -37,15 +37,15 @@ export default function FarmMemoryView({
   const getSourceBadge = (source) => {
     switch (source) {
       case 'AEO':
-        return { bg: '#dcfce7', text: '#15803d', label: '👨‍🌾 AEO Verified' };
+        return { bg: '#dcfce7', text: '#15803d', label: '‍ AEO Verified' };
       case 'AI':
-        return { bg: '#e0f2fe', text: '#0369a1', label: '🤖 Farm AI' };
+        return { bg: '#e0f2fe', text: '#0369a1', label: 'Farm AI' };
       case 'WEATHER':
-        return { bg: '#fef3c7', text: '#92400e', label: '🌧️ Weather System' };
+        return { bg: '#fef3c7', text: '#92400e', label: 'Weather System' };
       case 'COMMUNITY':
-        return { bg: '#f3e8ff', text: '#7e22ce', label: '👥 Community' };
+        return { bg: '#f3e8ff', text: '#7e22ce', label: 'Community' };
       default:
-        return { bg: '#f1f5f9', text: '#475569', label: '👨‍🌾 Farmer Recorded' };
+        return { bg: '#f1f5f9', text: '#475569', label: '‍ Farmer Recorded' };
     }
   };
 
@@ -64,7 +64,7 @@ export default function FarmMemoryView({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '1.4rem' }}>📖</span>
+          <span style={{ fontSize: '1.4rem' }}></span>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
               {currentLang === 'te' ? 'వ్యవసాయ డైరీ & చరిత్ర (Farm Memory)' : 'Automatic Farm Memory & Diary'}
@@ -80,7 +80,7 @@ export default function FarmMemoryView({
           style={{ background: 'none', border: 'none', fontSize: '1.1rem', cursor: 'pointer', color: '#64748b' }}
           title="Refresh timeline"
         >
-          🔄
+          
         </button>
       </div>
 
@@ -119,7 +119,7 @@ export default function FarmMemoryView({
                     flexShrink: 0,
                   }}
                 >
-                  {event.icon || '🌱'}
+                  {event.icon || ''}
                 </div>
 
                 <div style={{ flex: 1 }}>

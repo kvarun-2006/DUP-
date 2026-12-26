@@ -78,7 +78,7 @@ export default function IrrigationDecisionCard({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '1.6rem' }}>💧</span>
+          <span style={{ fontSize: '1.6rem' }}></span>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
               {currentLang === 'te' ? 'నీటి పారుదల సలహా (Irrigation)' : 'Irrigation Intelligence'}
@@ -102,7 +102,7 @@ export default function IrrigationDecisionCard({
         >
           {isDefer
             ? currentLang === 'te' ? '⏳ వాయిదా వేయండి' : '⏳ DEFER'
-            : currentLang === 'te' ? '💧 తడి ఇవ్వండి' : '💧 IRRIGATE'}
+            : currentLang === 'te' ? 'తడి ఇవ్వండి' : 'IRRIGATE'}
         </span>
       </div>
 
@@ -173,7 +173,7 @@ export default function IrrigationDecisionCard({
             >
               {loggedAck
                 ? (currentLang === 'te' ? '✓ నమోదైంది' : '✓ Logged')
-                : (currentLang === 'te' ? '💧 ఈరోజు నీరు పెట్టాను' : '💧 I Irrigated Today')}
+                : (currentLang === 'te' ? 'ఈరోజు నీరు పెట్టాను' : 'I Irrigated Today')}
             </button>
           </div>
         </>

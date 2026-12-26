@@ -95,7 +95,7 @@ export default function CaseCommunicationSection({ incident, officerSession }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
         <div>
           <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '700', color: '#1e293b' }}>
-            💬 Direct Farmer Communication Thread
+             Direct Farmer Communication Thread
           </h4>
           <p style={{ margin: '2px 0 0', fontSize: '0.8125rem', color: '#64748b' }}>
             Two-way case messaging with <strong>{farmerName}</strong> ({farmer.phone || 'Phone registered'})
@@ -108,7 +108,7 @@ export default function CaseCommunicationSection({ incident, officerSession }) {
 
       {errorMsg && (
         <div style={{ backgroundColor: '#fef2f2', color: '#dc2626', padding: '8px 12px', borderRadius: '6px', fontSize: '0.8125rem', marginBottom: '12px' }}>
-          ⚠️ {errorMsg}
+           {errorMsg}
         </div>
       )}
 
@@ -156,7 +156,7 @@ export default function CaseCommunicationSection({ incident, officerSession }) {
                       color: isOfficer ? '#93c5fd' : '#16a34a',
                     }}
                   >
-                    {isOfficer ? `🏛️ ${m.sender_name || 'AEO Officer'}` : `🌾 ${m.sender_name || farmerName}`}
+                    {isOfficer ? ` ${m.sender_name || 'AEO Officer'}` : ` ${m.sender_name || farmerName}`}
                   </span>
                   {m.message_type && m.message_type !== 'TEXT' && (
                     <span

@@ -184,7 +184,7 @@ export default function PhotoEvidenceCapture({
         <div className="photo-header-row" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '12px' }}>
           <div>
             <h4 className="photo-section-title" style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800' }}>
-              📸 పంట ఫోటోలు తీయండి (1 నుండి 4 ఫోటోలు)
+               పంట ఫోటోలు తీయండి (1 నుండి 4 ఫోటోలు)
             </h4>
             <p className="photo-section-subtitle" style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#64748b' }}>
               ఖచ్చితమైన సలహా కోసం ఆకులు మరియు మొక్కను స్పష్టంగా ఫోటో తీయండి.
@@ -215,7 +215,7 @@ export default function PhotoEvidenceCapture({
               gap: '4px',
             }}
           >
-            <span>🔊</span>
+            <span></span>
             <span>సూచనలు వినండి</span>
           </button>
         </div>
@@ -231,17 +231,17 @@ export default function PhotoEvidenceCapture({
           }}
         >
           <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '10px 8px', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.4rem' }}>🌱</div>
+            <div style={{ fontSize: '1.4rem' }}></div>
             <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#0f172a', marginTop: '4px' }}>1. మొత్తం మొక్క</div>
             <div style={{ fontSize: '0.7rem', color: '#64748b' }}>Whole Plant View</div>
           </div>
           <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '10px 8px', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.4rem' }}>🍃</div>
+            <div style={{ fontSize: '1.4rem' }}></div>
             <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#0f172a', marginTop: '4px' }}>2. దెబ్బతిన్న ఆకు</div>
             <div style={{ fontSize: '0.7rem', color: '#64748b' }}>Close-up Leaf</div>
           </div>
           <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '10px 8px', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.4rem' }}>🔍</div>
+            <div style={{ fontSize: '1.4rem' }}></div>
             <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#0f172a', marginTop: '4px' }}>3. ఆకు అడుగు భాగం</div>
             <div style={{ fontSize: '0.7rem', color: '#64748b' }}>Underside for pests</div>
           </div>
@@ -249,7 +249,7 @@ export default function PhotoEvidenceCapture({
 
         {cameraError && (
           <div className="alert alert-error alert-sm" style={{ marginBottom: '12px' }}>
-            <span>⚠️ {cameraError}</span>
+            <span> {cameraError}</span>
           </div>
         )}
 
@@ -264,7 +264,7 @@ export default function PhotoEvidenceCapture({
             </div>
             <div className="camera-controls">
               <button type="button" onClick={snapPhoto} className="btn btn-primary btn-snap">
-                📸 SNAP PHOTO
+                 SNAP PHOTO
               </button>
               <button type="button" onClick={closeCamera} className="btn btn-secondary">
                 Cancel
@@ -285,7 +285,7 @@ export default function PhotoEvidenceCapture({
                 data-testid="open-camera-btn"
                 style={{ minHeight: '48px', fontSize: '0.9rem', fontWeight: '800' }}
               >
-                <span className="btn-icon" style={{ fontSize: '1.2rem' }}>📷</span>
+                <span className="btn-icon"style={{ fontSize: '1.2rem' }}></span>
                 <span>కెమెరాతో ఫోటో తీయండి</span>
               </button>
 
@@ -297,7 +297,7 @@ export default function PhotoEvidenceCapture({
                 data-testid="choose-gallery-btn"
                 style={{ minHeight: '48px', fontSize: '0.9rem', fontWeight: '800' }}
               >
-                <span className="btn-icon" style={{ fontSize: '1.2rem' }}>📁</span>
+                <span className="btn-icon"style={{ fontSize: '1.2rem' }}></span>
                 <span>గ్యాలరీ నుండి ఎంచుకోండి</span>
               </button>
             </div>
@@ -310,7 +310,7 @@ export default function PhotoEvidenceCapture({
               onDragOver={handleDragOver}
               data-testid="photo-dropzone"
             >
-              <div className="dropzone-cloud-icon">☁️</div>
+              <div className="dropzone-cloud-icon"></div>
               <p className="dropzone-primary-text">ఫోటోలు ఎంచుకోవడానికి ఇక్కడ ట్యాప్ చేయండి</p>
               <small className="dropzone-subtext">గరిష్టంగా 4 ఫోటోలు &bull; స్పష్టమైన వెలుతురులో తీయండి</small>
             </div>

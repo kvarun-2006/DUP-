@@ -68,6 +68,7 @@ export default function AuthModal({ isOpen, onClose }) {
     }));
     window.dispatchEvent(new Event('kisaansathi_auth_changed'));
     handleClose();
+    navigate('/');
   };
 
   const handleClose = () => {
@@ -103,7 +104,7 @@ export default function AuthModal({ isOpen, onClose }) {
         </button>
 
         <div className="auth-modal-header">
-          <div className="auth-modal-icon">🌾</div>
+          <div className="auth-modal-icon"></div>
           <h2 id="auth-modal-title" className="auth-modal-title">
             {step === 'PHONE' ? 'Farmer Login' : 'First-Time Registration'}
           </h2>
@@ -147,7 +148,7 @@ export default function AuthModal({ isOpen, onClose }) {
                 />
               </div>
               <small className="form-hint">
-                🔒 No passwords or OTP required. New numbers will be asked for a name.
+                 No passwords or OTP required. New numbers will be asked for a name.
               </small>
             </div>
 
@@ -173,7 +174,7 @@ export default function AuthModal({ isOpen, onClose }) {
                   setError('');
                 }}
               >
-                ✏️ Change
+                 Change
               </button>
             </div>
 
@@ -196,7 +197,7 @@ export default function AuthModal({ isOpen, onClose }) {
                 data-testid="modal-name-input"
               />
               <small className="form-hint">
-                🌾 Used to link your agricultural reports with your local officer.
+                 Used to link your agricultural reports with your local officer.
               </small>
             </div>
 
@@ -217,7 +218,7 @@ export default function AuthModal({ isOpen, onClose }) {
           </div>
           <div className="officer-redirect-box">
             <div className="officer-redirect-info">
-              <span className="officer-redirect-icon">🏛️</span>
+              <span className="officer-redirect-icon"></span>
               <div>
                 <strong>Government Agricultural Officer?</strong>
                 <p>Access official incident triage and verified advice portal</p>

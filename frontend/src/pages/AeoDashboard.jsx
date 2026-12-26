@@ -436,7 +436,7 @@ export default function AeoDashboard() {
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '1.6rem' }}>🏛️</span>
+              <span style={{ fontSize: '1.6rem' }}></span>
               <h1 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
                 AEO Field Response Workspace
               </h1>
@@ -451,7 +451,7 @@ export default function AeoDashboard() {
                   borderRadius: '12px',
                 }}
               >
-                📍 {activeJurisdiction}
+                 {activeJurisdiction}
               </span>
             </div>
             <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: '#64748b' }}>
@@ -475,7 +475,7 @@ export default function AeoDashboard() {
               }}
               data-testid="create-announcement-btn"
             >
-              <span>📢</span> + Create Announcement
+              <span></span> + Create Announcement
             </button>
             <button
               type="button"
@@ -526,9 +526,9 @@ export default function AeoDashboard() {
           }}
         >
           {[
-            { id: 'CASES', label: '📋 Complaints Queue', count: filteredIncidents.length },
-            { id: 'MAP', label: '🗺️ Outbreak Clusters', count: clusters.length },
-            { id: 'VISITS', label: '🚗 Scheduled Visits', count: allVisits.length },
+            { id: 'CASES', label: 'Complaints Queue', count: filteredIncidents.length },
+            { id: 'MAP', label: 'Outbreak Clusters', count: clusters.length },
+            { id: 'VISITS', label: 'Scheduled Visits', count: allVisits.length },
           ].map((t) => (
             <button
               key={t.id}
@@ -587,7 +587,7 @@ export default function AeoDashboard() {
                 {/* Search & Filter Bar */}
                 <div className="triage-controls-card">
                   <div className="search-input-wrap">
-                    <span className="search-icon">🔍</span>
+                    <span className="search-icon"></span>
                     <input
                       type="text"
                       className="search-input"
@@ -607,7 +607,7 @@ export default function AeoDashboard() {
                       {[
                         { id: 'all', label: 'All Complaints' },
                         { id: 'new', label: 'New / Unreviewed' },
-                        { id: 'high_priority', label: '⚡ High Priority' },
+                        { id: 'high_priority', label: 'High Priority' },
                         { id: 'in_progress', label: 'In Progress' },
                         { id: 'resolved', label: 'Resolved' },
                         { id: 'rejected', label: 'Rejected' },
@@ -638,7 +638,7 @@ export default function AeoDashboard() {
                         color: '#64748b',
                       }}
                     >
-                      <div style={{ fontSize: '2rem', marginBottom: '8px' }}>🌾</div>
+                      <div style={{ fontSize: '2rem', marginBottom: '8px' }}></div>
                       <div style={{ fontWeight: '700', fontSize: '1rem', color: '#0f172a' }}>No Complaints Found</div>
                       <p style={{ margin: '4px 0 0', fontSize: '0.875rem' }}>
                         No agricultural complaints match your search query and filters.
@@ -683,7 +683,7 @@ export default function AeoDashboard() {
                                   border: isHigh ? '1px solid #fecaca' : '1px solid #fef08a',
                                 }}
                               >
-                                {prio === 'CRITICAL' ? '🔥 CRITICAL' : prio === 'HIGH' ? '⚡ HIGH' : prio}
+                                {prio === 'CRITICAL' ? 'CRITICAL' : prio === 'HIGH' ? 'HIGH' : prio}
                               </span>
                             </div>
 
@@ -691,8 +691,8 @@ export default function AeoDashboard() {
 
                             <div className="complaint-meta-line">
                               <span className="id-meta">{inc.case_id || `KS-2026-${inc.id?.substring(0, 5).toUpperCase()}`}</span>
-                              <span>📍 {formatLocation(inc)}</span>
-                              <span>🕒 {inc.created_at ? new Date(inc.created_at).toLocaleDateString() : 'Recently'}</span>
+                              <span> {formatLocation(inc)}</span>
+                              <span> {inc.created_at ? new Date(inc.created_at).toLocaleDateString() : 'Recently'}</span>
                             </div>
                           </div>
 
@@ -764,7 +764,7 @@ export default function AeoDashboard() {
                               border: '1px solid #bfdbfe',
                             }}
                           >
-                            <span>📞</span>
+                            <span></span>
                             <span>{selectedIncident.farmers?.phone || selectedIncident.farmer_phone}</span>
                           </a>
                         )}
@@ -797,7 +797,7 @@ export default function AeoDashboard() {
                         onClick={() => setShowVisitModal(true)}
                         style={{ fontWeight: '700', fontSize: '0.8125rem' }}
                       >
-                        🚗 Schedule Field Visit
+                         Schedule Field Visit
                       </button>
                       {selectedIncident.status !== 'RESOLVED' && selectedIncident.status !== 'REJECTED' && (
                         <button
@@ -825,7 +825,7 @@ export default function AeoDashboard() {
                     }}
                   >
                     <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#1e40af', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
-                      🌾 Farmer's Reported Problem:
+                       Farmer's Reported Problem:
                     </span>
                     <p style={{ margin: 0, fontSize: '0.9375rem', lineHeight: 1.5, color: '#0f172a', fontWeight: 600 }}>
                       &ldquo;{selectedIncident.description || selectedIncident.ai_analysis?.[0]?.transcript || 'No verbal description provided.'}&rdquo;
@@ -949,7 +949,7 @@ export default function AeoDashboard() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '1rem' }}>🧠</span>
+                    <span style={{ fontSize: '1rem' }}></span>
                     <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#1e293b' }}>
                       Multimodal Evidence Synthesis (Voice + YOLO11 + GLM-5.3-Flash)
                     </span>
@@ -976,7 +976,7 @@ export default function AeoDashboard() {
                     }}
                     data-testid="reanalyze-multimodal-btn"
                   >
-                    <span>{analyzingMultimodal ? '⏳ Analyzing with GLM-5.3-Flash...' : '⚡ Re-run Multimodal AI Analysis'}</span>
+                    <span>{analyzingMultimodal ? '⏳ Analyzing with GLM-5.3-Flash...' : 'Re-run Multimodal AI Analysis'}</span>
                   </button>
                 </div>
 
@@ -1013,7 +1013,7 @@ export default function AeoDashboard() {
                     onClick={() => setActionToolsOpen(!actionToolsOpen)}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '1.25rem' }}>🛠️</span>
+                      <span style={{ fontSize: '1.25rem' }}></span>
                       <div>
                         <strong style={{ fontSize: '0.9375rem', color: '#0f172a' }}>Officer Field Actions &amp; Auxiliary Tools</strong>
                         <span style={{ display: 'block', fontSize: '0.75rem', color: '#64748b' }}>
@@ -1076,7 +1076,7 @@ export default function AeoDashboard() {
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px' }}>
             <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '16px' }}>
               <h3 style={{ margin: '0 0 12px', fontSize: '1.1rem', fontWeight: '700', color: '#0f172a' }}>
-                📍 Outbreak Clusters (7.5km Zone Detection)
+                 Outbreak Clusters (7.5km Zone Detection)
               </h3>
               <IncidentClusterMap
                 incidents={mapIncidents}
@@ -1102,7 +1102,7 @@ export default function AeoDashboard() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: '#0f172a' }}>
-                  🚗 Scheduled Field Visits &amp; Inspections ({allVisits.length})
+                   Scheduled Field Visits &amp; Inspections ({allVisits.length})
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '0.8125rem', color: '#64748b' }}>
                   Visits scheduled across {officerSession?.assigned_area || 'assigned zone'}.
@@ -1112,7 +1112,7 @@ export default function AeoDashboard() {
 
             {allVisits.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '48px', color: '#94a3b8' }}>
-                <div style={{ fontSize: '2rem', marginBottom: '8px' }}>📅</div>
+                <div style={{ fontSize: '2rem', marginBottom: '8px' }}></div>
                 <div style={{ fontWeight: '700', fontSize: '1rem', color: '#0f172a' }}>No Field Visits Scheduled</div>
                 <p style={{ margin: '4px 0 0', fontSize: '0.875rem' }}>
                   Open any complaint in the Complaints Queue to schedule an on-site field inspection.
@@ -1132,7 +1132,7 @@ export default function AeoDashboard() {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <span style={{ fontWeight: '800', fontSize: '0.9375rem', color: '#15803d' }}>
-                        📅 {v.scheduled_date} at {v.scheduled_time}
+                         {v.scheduled_date} at {v.scheduled_time}
                       </span>
                       <span
                         style={{
@@ -1149,7 +1149,7 @@ export default function AeoDashboard() {
                     </div>
 
                     <div style={{ fontSize: '0.9375rem', color: '#0f172a', fontWeight: '700', marginBottom: '4px' }}>
-                      🌾 {v.farmer_name} ({v.farmer_village})
+                       {v.farmer_name} ({v.farmer_village})
                     </div>
                     <div style={{ fontSize: '0.8125rem', color: '#475569', marginBottom: '8px' }}>
                       Phone: <strong>{v.farmer_phone}</strong> &bull; Crop: <strong>{v.crop}</strong>
@@ -1229,7 +1229,7 @@ export default function AeoDashboard() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <h4 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
-                📜 Complaint History: {farmerHistoryData.farmer?.name || 'Farmer'}
+                 Complaint History: {farmerHistoryData.farmer?.name || 'Farmer'}
               </h4>
               <button
                 type="button"
@@ -1278,7 +1278,7 @@ export default function AeoDashboard() {
         <div className="modal-backdrop-clean" data-testid="rejection-modal">
           <div className="modal-dialog-card">
             <div className="modal-dialog-header">
-              <span className="modal-warn-icon">⚠️</span>
+              <span className="modal-warn-icon"></span>
               <h3 className="modal-title">Reject Complaint</h3>
             </div>
 
@@ -1288,7 +1288,7 @@ export default function AeoDashboard() {
 
             {rejectError && (
               <div className="modal-error-banner" data-testid="rejection-error-msg">
-                ⚠️ {rejectError}
+                 {rejectError}
               </div>
             )}
 

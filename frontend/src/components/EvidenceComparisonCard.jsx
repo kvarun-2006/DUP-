@@ -6,12 +6,12 @@ import { synthesizeAgronomicAssessment } from '../utils/agronomicIntelligence';
 /**
  * Phase: Evidence Comparison Card (Clean White UI)
  * Organizes evidence for AEO officers into distinct provenance sections:
- * 1. 🎤 According to Farmer's Voice:
- *    - Option 1: 🔊 Listen to Problem Directly (Original Audio & Spoken Transcript)
- *    - Option 2: 📄 View AI Summary & Meaning (Extracted Symptoms & Structured Findings)
- * 2. 📷 According to Image (Original Photo + YOLO11 Visual Indications)
- * 3. 🧠 AI Assessment (Cross-modality reasoning synthesis / placeholder)
- * 4. 📊 AI Extracted Data (Collapsible structured JSON inspector)
+ * 1. According to Farmer's Voice:
+ * - Option 1: Listen to Problem Directly (Original Audio & Spoken Transcript)
+ * - Option 2: View AI Summary & Meaning (Extracted Symptoms & Structured Findings)
+ * 2. According to Image (Original Photo + YOLO11 Visual Indications)
+ * 3. AI Assessment (Cross-modality reasoning synthesis / placeholder)
+ * 4. AI Extracted Data (Collapsible structured JSON inspector)
  */
 export default function EvidenceComparisonCard({ incident, simplifiedView = false }) {
   const [voiceMode, setVoiceMode] = useState('all'); // 'all' | 'listen' | 'summary'
@@ -209,7 +209,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
       {isRejected && (
         <div className="clean-rejection-banner" data-testid="rejection-banner">
           <div className="rejection-banner-header">
-            <span className="rejection-icon">🚫</span>
+            <span className="rejection-icon"></span>
             <strong>Complaint Rejected by Officer</strong>
           </div>
           {rejectionReason && (
@@ -233,7 +233,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
         <section className="evidence-panel voice-panel" data-testid="voice-evidence-section">
           <div className="evidence-panel-header">
             <div className="panel-title-wrap">
-              <span className="panel-icon">🎤</span>
+              <span className="panel-icon"></span>
               <div>
                 <h3 className="panel-title">According to Farmer&apos;s Voice</h3>
                 <span className="panel-subtitle">Farmer-reported evidence</span>
@@ -255,7 +255,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                       onClick={() => setVoiceMode('listen')}
                       data-testid="voice-mode-listen-btn"
                     >
-                      🔊 Option 1: Listen Directly
+                       Option 1: Listen Directly
                     </button>
                     <button
                       type="button"
@@ -263,7 +263,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                       onClick={() => setVoiceMode('summary')}
                       data-testid="voice-mode-summary-btn"
                     >
-                      📄 Option 2: View Summary
+                       Option 2: View Summary
                     </button>
                     <button
                       type="button"
@@ -271,7 +271,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                       onClick={() => setVoiceMode('all')}
                       data-testid="voice-mode-all-btn"
                     >
-                      📑 Both Modes
+                       Both Modes
                     </button>
                   </div>
                 </div>
@@ -281,7 +281,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                   <div className="audio-source-card" data-testid="voice-audio-player">
                     <div className="audio-card-header">
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '1rem' }}>🔊</span>
+                        <span style={{ fontSize: '1rem' }}></span>
                         <span className="audio-title">Option 1: Original Farmer Voice Recording</span>
                       </div>
                       <span className="source-label">Source Evidence</span>
@@ -325,7 +325,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                   <div className="ai-extracted-meaning-card">
                     <div className="meaning-card-header">
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '1rem' }}>📄</span>
+                        <span style={{ fontSize: '1rem' }}></span>
                         <span className="meaning-title">Option 2: AI-Extracted Summary &amp; Symptoms</span>
                       </div>
                       <span className="ai-source-label">AI Interpretation</span>
@@ -415,7 +415,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                         <div className="symptoms-tag-cloud">
                           {voicePossibleConditions.map((cond, idx) => (
                             <span key={`cond-${idx}`} className="symptom-tag condition-tag" data-testid={`voice-condition-${idx}`}>
-                              🔍 {cond}
+                               {cond}
                             </span>
                           ))}
                         </div>
@@ -425,12 +425,12 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                 )}
 
                 <p className="voice-provenance-footer">
-                  ℹ️ All items above are extracted from the farmer&apos;s voice statement and are not confirmed diagnoses.
+                  ℹ All items above are extracted from the farmer&apos;s voice statement and are not confirmed diagnoses.
                 </p>
               </div>
             ) : (
               <div className="empty-panel-box" data-testid="no-voice-empty-state">
-                <span className="empty-icon">🎙️</span>
+                <span className="empty-icon"></span>
                 <p className="empty-text">No voice report was provided.</p>
               </div>
             )}
@@ -443,7 +443,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
         <section className="evidence-panel image-panel" data-testid="image-evidence-section">
           <div className="evidence-panel-header">
             <div className="panel-title-wrap">
-              <span className="panel-icon">📷</span>
+              <span className="panel-icon"></span>
               <div>
                 <h3 className="panel-title">According to Image</h3>
                 <span className="panel-subtitle">Computer-vision evidence (YOLO11)</span>
@@ -467,7 +467,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
 
                 {!visionStructuredData && (
                   <div className="no-vision-notice" data-testid="no-vision-data-banner">
-                    <span>ℹ️</span>
+                    <span>ℹ</span>
                     <span>No AI visual analysis is available for this incident. Officer visual inspection required.</span>
                   </div>
                 )}
@@ -511,7 +511,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
               </div>
             ) : (
               <div className="empty-panel-box" data-testid="no-photo-empty-state">
-                <span className="empty-icon">📷</span>
+                <span className="empty-icon"></span>
                 <p className="empty-text">No farmer photo was provided.</p>
               </div>
             )}
@@ -526,7 +526,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
       <section className="evidence-panel cross-review-panel" data-testid="ai-assessment-section">
         <div className="evidence-panel-header" style={{ borderLeft: '4px solid #8b5cf6' }}>
           <div className="panel-title-wrap">
-            <span className="panel-icon">⚖️</span>
+            <span className="panel-icon"></span>
             <div>
               <h3 className="panel-title">Voice ↔ Image Cross-Evidence Review</h3>
               <span className="panel-subtitle">Multimodal cross-validation comparing farmer voice and visual evidence</span>
@@ -587,7 +587,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                   {/* Audio Extraction Summary */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <span style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      🗣️ Audio / Voice Findings
+                       Audio / Voice Findings
                     </span>
                     <div style={{ fontSize: '0.8125rem', color: '#0f172a' }}>
                       <strong>Crop:</strong> {voiceCrop || incident.crop || 'Crop'} &bull; <strong>Duration:</strong> {voiceDuration || 'Recently reported'}
@@ -597,7 +597,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                     </div>
                     {voiceProgression && (
                       <div style={{ fontSize: '0.75rem', color: '#b45309', fontWeight: 600 }}>
-                        ⚠️ Progression: {voiceProgression}
+                         Progression: {voiceProgression}
                       </div>
                     )}
                   </div>
@@ -605,7 +605,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                   {/* Vision / YOLO Findings */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <span style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      👁️ Vision / YOLO11 Findings
+                       Vision / YOLO11 Findings
                     </span>
                     <div style={{ fontSize: '0.8125rem', color: '#0f172a' }}>
                       <strong>Detections:</strong>{' '}
@@ -640,7 +640,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
               >
                 <div>
                   <span style={{ fontSize: '0.6875rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    🔬 Suspected Technical Condition (AI Indication)
+                     Suspected Technical Condition (AI Indication)
                   </span>
                   <h4 style={{ margin: '3px 0 2px 0', fontSize: '1.0625rem', color: '#0f172a', fontWeight: 800 }}>
                     {agronomicData.primaryCondition}
@@ -668,7 +668,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                  <span style={{ fontSize: '1rem' }}>🌱</span>
+                  <span style={{ fontSize: '1rem' }}></span>
                   <strong style={{ fontSize: '0.875rem', color: '#1e293b' }}>
                     Agronomic Etiology &amp; Technical Root Cause (Why this disease occurs):
                   </strong>
@@ -702,7 +702,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                 }}
               >
                 <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
-                  🗣️ Farmer Voice &bull; 📷 Visual Evidence Synthesis:
+                   Farmer Voice &bull; Visual Evidence Synthesis:
                 </span>
                 <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.6, color: '#1e293b' }}>
                   {agronomicData.voicePhotoSynthesis}
@@ -721,7 +721,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                   }}
                 >
                   <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
-                    📋 Recommended AEO Field Verification Checklist:
+                     Recommended AEO Field Verification Checklist:
                   </span>
                   <ul style={{ margin: '4px 0 8px 0', paddingLeft: '18px', fontSize: '0.8125rem', color: '#166534', lineHeight: 1.5 }}>
                     {agronomicData.aeoFieldChecks.map((check, ci) => (
@@ -765,7 +765,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                 (mmAssessment?.contradictions && mmAssessment.contradictions.length > 0)) && (
                 <div style={{ marginTop: '10px', marginBottom: '10px', padding: '8px 12px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '6px' }}>
                   <span style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: '#dc2626', marginBottom: '4px' }}>
-                    ⚠️ Potential Contradictions Noted:
+                     Potential Contradictions Noted:
                   </span>
                   <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.8125rem', color: '#b91c1c' }}>
                     {(voiceImageAssessment?.contradictions || mmAssessment?.contradictions).map((c, cIdx) => (
@@ -790,19 +790,19 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                       ]
                   ).map((cond, cIdx) => (
                     <span key={`cond-tag-${cIdx}`} style={{ fontSize: '0.75rem', padding: '3px 8px', background: '#f1f5f9', color: '#0f172a', border: '1px solid #cbd5e1', borderRadius: '4px', fontWeight: 600 }}>
-                      🔍 {cond}
+                       {cond}
                     </span>
                   ))}
                 </div>
               </div>
 
               <div style={{ fontSize: '0.775rem', color: '#64748b', fontStyle: 'italic', borderTop: '1px solid #e2e8f0', marginTop: '10px', paddingTop: '8px' }}>
-                ℹ️ Preliminary AI cross-review based on Fireworks AI (GLM-5.3-Flash) multimodal reasoning. Symptoms and diseases are tentative indications. Final agricultural authority belongs to the Agricultural Extension Officer.
+                ℹ Preliminary AI cross-review based on Fireworks AI (GLM-5.3-Flash) multimodal reasoning. Symptoms and diseases are tentative indications. Final agricultural authority belongs to the Agricultural Extension Officer.
               </div>
             </div>
           ) : (
             <div className="assessment-placeholder-clean" data-testid="ai-assessment-placeholder">
-              <div className="placeholder-icon-wrap">⚡</div>
+              <div className="placeholder-icon-wrap"></div>
               <div>
                 <h4 className="placeholder-title">AI Assessment not available yet.</h4>
                 <p className="placeholder-desc">
@@ -822,7 +822,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
         <section className="evidence-panel safe-approach-panel" data-testid="safe-aeo-approach-section" style={{ marginTop: '16px' }}>
           <div className="evidence-panel-header" style={{ borderLeft: '4px solid #16a34a' }}>
             <div className="panel-title-wrap">
-              <span className="panel-icon">🛡️</span>
+              <span className="panel-icon"></span>
               <div>
                 <h3 className="panel-title" style={{ color: '#15803d' }}>Official AEO Field Verification Guidance</h3>
                 <span className="panel-subtitle">Actionable, non-prescriptive inspection checklist &amp; safety protocol</span>
@@ -837,7 +837,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
               {mmAssessment?.recommended_aeo_checks && mmAssessment.recommended_aeo_checks.length > 0 && (
                 <div style={{ marginBottom: '14px', paddingBottom: '12px', borderBottom: '1px solid #bbf7d0' }}>
                   <span style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 700, color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: '8px' }}>
-                    📋 Recommended On-Field Inspection Checklist for AEO:
+                     Recommended On-Field Inspection Checklist for AEO:
                   </span>
                   <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {mmAssessment.recommended_aeo_checks.map((chk, kIdx) => (
@@ -860,7 +860,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
               </div>
 
               <div style={{ marginTop: '12px', fontSize: '0.8125rem', color: '#15803d', borderTop: '1px solid #dcfce7', paddingTop: '8px' }}>
-                🔒 <strong>Safety Rule:</strong> AI does not prescribe chemical or pesticide dosages. The Agricultural Extension Officer is the final agricultural authority.
+                 <strong>Safety Rule:</strong> AI does not prescribe chemical or pesticide dosages. The Agricultural Extension Officer is the final agricultural authority.
               </div>
             </div>
           </div>
@@ -889,7 +889,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
           data-testid="toggle-json-viewer-btn"
         >
           <div className="panel-title-wrap">
-            <span className="panel-icon">📊</span>
+            <span className="panel-icon"></span>
             <div>
               <h3 className="panel-title">AI Extracted Data Breakdown</h3>
               <span className="panel-subtitle">Structured provenance &amp; diagnostic inspection</span>
@@ -917,14 +917,14 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                   className={`tab-btn ${jsonTab === 'voice' ? 'active' : ''}`}
                   onClick={() => setJsonTab('voice')}
                 >
-                  🎤 Voice Analysis
+                   Voice Analysis
                 </button>
                 <button
                   type="button"
                   className={`tab-btn ${jsonTab === 'vision' ? 'active' : ''}`}
                   onClick={() => setJsonTab('vision')}
                 >
-                  📷 Image Analysis
+                   Image Analysis
                 </button>
               </div>
 
@@ -935,7 +935,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                   onClick={() => setViewFormat('table')}
                   data-testid="format-table-btn"
                 >
-                  📋 Officer Table View
+                   Officer Table View
                 </button>
                 <button
                   type="button"
@@ -943,7 +943,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                   onClick={() => setViewFormat('json')}
                   data-testid="format-json-btn"
                 >
-                  💻 Raw JSON
+                   Raw JSON
                 </button>
               </div>
             </div>
@@ -955,7 +955,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                 {(jsonTab === 'all' || jsonTab === 'voice') && (
                   <div className="provenance-card">
                     <div className="provenance-card-header">
-                      <span>🎤 Farmer Voice Evidence Provenance</span>
+                      <span> Farmer Voice Evidence Provenance</span>
                       <span className="provenance-chip-badge">Voice Extraction</span>
                     </div>
                     <table className="provenance-table">
@@ -1015,7 +1015,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                 {(jsonTab === 'all' || jsonTab === 'vision') && (
                   <div className="provenance-card">
                     <div className="provenance-card-header">
-                      <span>📷 Computer Vision (YOLO11) Provenance</span>
+                      <span> Computer Vision (YOLO11) Provenance</span>
                       <span className="provenance-chip-badge vision">Vision Detection</span>
                     </div>
                     <table className="provenance-table">
@@ -1041,7 +1041,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                               <div>
                                 {visionStructuredData.detections.map((d, i) => (
                                   <span key={i} className="detection-item-row">
-                                    🔍 {d.label.replace(/_/g, ' ')} • {(d.confidence * 100).toFixed(1)}%
+                                     {d.label.replace(/_/g, ' ')} • {(d.confidence * 100).toFixed(1)}%
                                   </span>
                                 ))}
                               </div>
@@ -1091,7 +1091,7 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
       {/* ============================================================== */}
       {!simplifiedView && (
         <div className="clean-authority-banner" data-testid="aeo-authority-banner">
-          <span className="authority-icon">⚠️</span>
+          <span className="authority-icon"></span>
           <div className="authority-text-block">
             <strong>AEO HUMAN REVIEW REQUIRED</strong>
             <p>

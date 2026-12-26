@@ -136,29 +136,29 @@ export default function NearbyCommunityIssues({
     <div className="nearby-community-section" data-testid="nearby-community-section">
       <div className="nearby-community-header">
         <div className="header-title-row">
-          <span className="nearby-icon">👥</span>
+          <span className="nearby-icon"></span>
           <div>
             <h3 className="nearby-title">Similar Community Issues Nearby</h3>
             <span className="nearby-subtitle">Within 3 km of your selected farm location</span>
           </div>
         </div>
         <span className="privacy-badge" title="No exact coordinates or farmer names are exposed">
-          🔒 Privacy Protected
+           Privacy Protected
         </span>
       </div>
 
       {isLoading ? (
         <div className="nearby-loading-state" data-testid="nearby-loading">
-          <span className="spinner-icon">🔄</span>
+          <span className="spinner-icon"></span>
           <span>Checking 3 km agricultural radius for similar complaints...</span>
         </div>
       ) : error ? (
         <div className="nearby-error-state">
-          <span>⚠️ {error}</span>
+          <span> {error}</span>
         </div>
       ) : nearbyIssues.length === 0 ? (
         <div className="nearby-empty-state" data-testid="nearby-empty-state">
-          <span className="empty-icon">📍</span>
+          <span className="empty-icon"></span>
           <div className="empty-text-wrap">
             <strong>No similar issues found nearby.</strong>
             <p>No other complaints recorded within 3 km of your farm location.</p>
@@ -191,7 +191,7 @@ export default function NearbyCommunityIssues({
                   <div className="nearby-card-top">
                     <div className="distance-badge-wrap">
                       <span className="distance-pill" data-testid="distance-badge">
-                        📍 {issue.distance_text || `${issue.distance_km} km away`}
+                         {issue.distance_text || `${issue.distance_km} km away`}
                       </span>
                       <span className="locality-pill">{issue.locality || 'Near your locality'}</span>
                     </div>
@@ -220,7 +220,7 @@ export default function NearbyCommunityIssues({
 
                   <div className="nearby-card-footer">
                     <div className="confirmation-count-stat" data-testid="confirmation-count">
-                      <span className="thumb-icon">👍</span>
+                      <span className="thumb-icon"></span>
                       <span>
                         {confCount > 0
                           ? `${confCount} nearby farmer${confCount > 1 ? 's' : ''} confirmed`
@@ -240,7 +240,7 @@ export default function NearbyCommunityIssues({
                         data-testid={`me-too-btn-${issue.id}`}
                         onClick={(event) => { event.stopPropagation(); handleMeTooClick(issue); }}
                       >
-                        {confirmingId === issue.id ? 'Recording...' : '✋ Me Too'}
+                        {confirmingId === issue.id ? 'Recording...' : 'Me Too'}
                       </button>
                     )}
                   </div>

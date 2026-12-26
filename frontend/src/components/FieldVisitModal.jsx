@@ -137,7 +137,7 @@ export default function FieldVisitModal({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#1e293b' }}>
-              🚗 In-Person Field Inspection
+               In-Person Field Inspection
             </h3>
             <p style={{ margin: '4px 0 0', fontSize: '0.8125rem', color: '#64748b' }}>
               Farmer: <strong>{farmer.name || 'Farmer'}</strong> ({incident.area || 'Mandal Zone'}) &bull; Case ID:{' '}
@@ -197,7 +197,7 @@ export default function FieldVisitModal({
 
         {errorMsg && (
           <div style={{ backgroundColor: '#fef2f2', color: '#dc2626', padding: '10px 14px', borderRadius: '8px', fontSize: '0.875rem', marginBottom: '16px' }}>
-            ⚠️ {errorMsg}
+             {errorMsg}
           </div>
         )}
         {successMsg && (
@@ -315,7 +315,7 @@ export default function FieldVisitModal({
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                       <span style={{ fontWeight: '700', fontSize: '0.875rem', color: '#1e293b' }}>
-                        📅 {v.scheduled_date} at {v.scheduled_time}
+                         {v.scheduled_date} at {v.scheduled_time}
                       </span>
                       <span
                         style={{

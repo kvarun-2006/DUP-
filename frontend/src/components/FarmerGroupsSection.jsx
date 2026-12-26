@@ -52,7 +52,7 @@ export default function FarmerGroupsSection() {
             }}
             data-testid="group-type-crop-btn"
           >
-            <span>🌾 Plant / Crop-wise Groups</span>
+            <span> Plant / Crop-wise Groups</span>
           </button>
           <button
             type="button"
@@ -63,7 +63,7 @@ export default function FarmerGroupsSection() {
             }}
             data-testid="group-type-nearby-btn"
           >
-            <span>📍 Groups Near You</span>
+            <span> Groups Near You</span>
           </button>
         </div>
 
@@ -106,19 +106,19 @@ export default function FarmerGroupsSection() {
                 data-testid={`group-card-${group.id}`}
               >
                 <div className="group-card-header">
-                  <div className="group-avatar-icon">{group.icon || '🌱'}</div>
+                  <div className="group-avatar-icon">{group.icon || ''}</div>
                   <div className="group-header-text">
                     <h3 className="group-title">{groupName}</h3>
                     <div className="group-meta-tags">
-                      <span className="group-members-pill">👥 {group.member_count} farmers</span>
+                      <span className="group-members-pill"> {group.member_count} farmers</span>
                       {group.distance_km && (
                         <span className="group-distance-pill">
-                          📍 {group.distance_km} km away
+                           {group.distance_km} km away
                         </span>
                       )}
                       {group.aeo_present && (
                         <span className="group-aeo-badge" title="Agricultural Extension Officer participates in this group">
-                          🛡️ AEO Participating
+                           AEO Participating
                         </span>
                       )}
                     </div>
@@ -167,15 +167,15 @@ export default function FarmerGroupsSection() {
             </button>
 
             <div className="group-banner-top">
-              <span className="banner-icon-large">{selectedGroup.icon || '🌱'}</span>
+              <span className="banner-icon-large">{selectedGroup.icon || ''}</span>
               <div>
                 <h2>{selectedGroup.name[langKey] || selectedGroup.name.te || selectedGroup.name.en}</h2>
                 <div className="group-banner-meta">
-                  <span>👥 {selectedGroup.member_count} active farmer members</span>
-                  {selectedGroup.distance_km && <span>&bull; 📍 {selectedGroup.distance_km} km radius</span>}
+                  <span> {selectedGroup.member_count} active farmer members</span>
+                  {selectedGroup.distance_km && <span>&bull; {selectedGroup.distance_km} km radius</span>}
                   {selectedGroup.aeo_present && (
                     <span className="badge-aeo-present">
-                      🛡️ {selectedGroup.aeo_name || 'Official AEO Participating'}
+                       {selectedGroup.aeo_name || 'Official AEO Participating'}
                     </span>
                   )}
                 </div>
@@ -196,7 +196,7 @@ export default function FarmerGroupsSection() {
             <div className="voice-room-header">
               <div className="voice-room-title">
                 <span className="voice-live-dot"></span>
-                <strong>🎙️ Live Farmer Voice Channel</strong>
+                <strong> Live Farmer Voice Channel</strong>
                 <small>Listen & speak with local {selectedGroup.crop} growers</small>
               </div>
 
@@ -216,7 +216,7 @@ export default function FarmerGroupsSection() {
                       className={`btn btn-sm ${isMuted ? 'btn-danger' : 'btn-outline'}`}
                       onClick={() => setIsMuted(!isMuted)}
                     >
-                      {isMuted ? '🔇 Unmute' : '🎙️ Mute Mic'}
+                      {isMuted ? 'Unmute' : 'Mute Mic'}
                     </button>
                     <button
                       type="button"
@@ -233,19 +233,19 @@ export default function FarmerGroupsSection() {
             {isVoiceRoomActive && (
               <div className="voice-room-live-grid">
                 <div className="voice-speaker-chip active-speaker">
-                  <span className="speaker-avatar">👨‍🌾</span>
+                  <span className="speaker-avatar">‍</span>
                   <span>Ramesh Reddy (Padamati Sai Guda)</span>
-                  <span className="audio-anim">🔊 Talking...</span>
+                  <span className="audio-anim"> Talking...</span>
                 </div>
                 <div className="voice-speaker-chip">
-                  <span className="speaker-avatar">🛡️</span>
+                  <span className="speaker-avatar"></span>
                   <span>Srinivas Rao (AEO)</span>
-                  <span>🎧 Listening</span>
+                  <span> Listening</span>
                 </div>
                 <div className="voice-speaker-chip">
-                  <span className="speaker-avatar">👨‍🌾</span>
+                  <span className="speaker-avatar">‍</span>
                   <span>You (Connected)</span>
-                  <span>{isMuted ? '🔇 Muted' : '🎙️ Ready'}</span>
+                  <span>{isMuted ? 'Muted' : 'Ready'}</span>
                 </div>
               </div>
             )}
@@ -254,13 +254,13 @@ export default function FarmerGroupsSection() {
           {/* Group Specific Discussions Feed */}
           <div className="group-discussions-stream">
             <div className="stream-heading">
-              <h3>💬 Group Discussions & Guidance</h3>
+              <h3> Group Discussions & Guidance</h3>
               <small>All advice is accessible with instant audio translation</small>
             </div>
 
             <div className="group-discussion-card card">
               <div className="discussion-author-row">
-                <strong>🛡️ Srinivas Rao (Agricultural Extension Officer)</strong>
+                <strong> Srinivas Rao (Agricultural Extension Officer)</strong>
                 <span className="badge-aeo-official">Official Guidance</span>
                 <span className="comment-timestamp">Today at 10:15 AM</span>
               </div>
@@ -283,7 +283,7 @@ export default function FarmerGroupsSection() {
                   )
                 }
               >
-                🔊 Hear in {langKey.toUpperCase()}
+                 Hear in {langKey.toUpperCase()}
               </button>
             </div>
           </div>

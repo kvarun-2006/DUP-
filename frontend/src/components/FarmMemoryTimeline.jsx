@@ -12,25 +12,25 @@ export default function FarmMemoryTimeline({ fieldId, cropCycleId, activities = 
     switch (type) {
       case 'sowing':
       case 'planting':
-        return '🌱';
+        return '';
       case 'irrigation':
-        return '💧';
+        return '';
       case 'fertilizer':
-        return '🧪';
+        return '';
       case 'pesticide':
-        return '🧴';
+        return '';
       case 'pest_report':
-        return '🐛';
+        return '';
       case 'disease_report':
-        return '🍂';
+        return '';
       case 'weather_event':
-        return '🌧️';
+        return '';
       case 'aeo_intervention':
-        return '🛡️';
+        return '';
       case 'harvest':
-        return '🧺';
+        return '';
       default:
-        return '📋';
+        return '';
     }
   };
 
@@ -94,7 +94,7 @@ export default function FarmMemoryTimeline({ fieldId, cropCycleId, activities = 
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '1.3rem' }}>📖</span>
+          <span style={{ fontSize: '1.3rem' }}></span>
           <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>
             {currentLang === 'te' ? 'పొలం డైరీ & హిస్టరీ' : 'Farm Memory & Activity Diary'}
           </h4>
@@ -138,7 +138,7 @@ export default function FarmMemoryTimeline({ fieldId, cropCycleId, activities = 
             gap: '6px',
           }}
         >
-          <span>💧</span> {currentLang === 'te' ? 'నీరు పెట్టాను' : 'Watered'}
+          <span></span> {currentLang === 'te' ? 'నీరు పెట్టాను' : 'Watered'}
         </button>
 
         <button
@@ -160,7 +160,7 @@ export default function FarmMemoryTimeline({ fieldId, cropCycleId, activities = 
             gap: '6px',
           }}
         >
-          <span>🧪</span> {currentLang === 'te' ? 'ఎరువు వేశాను' : 'Fertilized'}
+          <span></span> {currentLang === 'te' ? 'ఎరువు వేశాను' : 'Fertilized'}
         </button>
 
         <button
@@ -182,7 +182,7 @@ export default function FarmMemoryTimeline({ fieldId, cropCycleId, activities = 
             gap: '6px',
           }}
         >
-          <span>🧴</span> {currentLang === 'te' ? 'స్ప్రే చేశాను' : 'Sprayed'}
+          <span></span> {currentLang === 'te' ? 'స్ప్రే చేశాను' : 'Sprayed'}
         </button>
       </div>
 

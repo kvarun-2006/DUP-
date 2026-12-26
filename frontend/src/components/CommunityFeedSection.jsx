@@ -89,10 +89,10 @@ export default function CommunityFeedSection({
 
   const categories = [
     { id: null, label: currentLang === 'te' ? 'అన్నీ' : 'All' },
-    { id: 'pest', label: currentLang === 'te' ? '🐛 పురుగులు' : '🐛 Pests' },
-    { id: 'disease', label: currentLang === 'te' ? '🍄 తెగుళ్లు' : '🍄 Diseases' },
-    { id: 'weather_damage', label: currentLang === 'te' ? '🌦️ వాతావరణం' : '🌦️ Weather' },
-    { id: 'crop_health', label: currentLang === 'te' ? '🌱 పంట లక్షణాలు' : '🌱 Health' },
+    { id: 'pest', label: currentLang === 'te' ? 'పురుగులు' : 'Pests' },
+    { id: 'disease', label: currentLang === 'te' ? 'తెగుళ్లు' : 'Diseases' },
+    { id: 'weather_damage', label: currentLang === 'te' ? 'వాతావరణం' : 'Weather' },
+    { id: 'crop_health', label: currentLang === 'te' ? 'పంట లక్షణాలు' : 'Health' },
   ];
 
   return (
@@ -101,10 +101,10 @@ export default function CommunityFeedSection({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '800', color: '#0f172a' }}>
-            {currentLang === 'te' ? '👥 స్థానిక వ్యవసాయ సమాచారం (Community Intelligence)' : '👥 Local Agricultural Intelligence'}
+            {currentLang === 'te' ? 'స్థానిక వ్యవసాయ సమాచారం (Community Intelligence)' : 'Local Agricultural Intelligence'}
           </h3>
           <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-            📍 {feed?.locality || 'Near your locality'} &bull; {currentLang === 'te' ? 'సమీప రైతుల అనుభవాలు & AEO అధికారిక సలహాలు' : 'Nearby farmer signals & verified guidance'}
+             {feed?.locality || 'Near your locality'} &bull; {currentLang === 'te' ? 'సమీప రైతుల అనుభవాలు & AEO అధికారిక సలహాలు' : 'Nearby farmer signals & verified guidance'}
           </div>
         </div>
 
@@ -127,7 +127,7 @@ export default function CommunityFeedSection({
             boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
           }}
         >
-          <span>📢</span>
+          <span></span>
           <span>{currentLang === 'te' ? '+ నివేదికను పంచుకోండి' : '+ Share with Farmers'}</span>
         </button>
       </div>
@@ -149,7 +149,7 @@ export default function CommunityFeedSection({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '1.2rem' }}>⚠️</span>
+                  <span style={{ fontSize: '1.2rem' }}></span>
                   <span style={{ fontWeight: '800', fontSize: '0.95rem', color: '#92400e' }}>
                     {sig.title || `${sig.crop || 'Crop'} Alert (${sig.report_count || sig.nearby_report_count} nearby)`}
                   </span>
@@ -186,7 +186,7 @@ export default function CommunityFeedSection({
                     gap: '6px',
                   }}
                 >
-                  <span>👨‍🌾 <strong>{currentLang === 'te' ? 'AEO అధికారిక సలహా:' : 'AEO Guidance:'}</strong></span>
+                  <span>‍ <strong>{currentLang === 'te' ? 'AEO అధికారిక సలహా:' : 'AEO Guidance:'}</strong></span>
                   <span>{sig.aeo_guidance || sig.guidance}</span>
                 </div>
               )}
@@ -254,7 +254,7 @@ export default function CommunityFeedSection({
                     {report.crop || report.crop_name}
                   </span>
                   <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                    📍 {report.approx_location}
+                     {report.approx_location}
                   </span>
                 </div>
 
@@ -295,7 +295,7 @@ export default function CommunityFeedSection({
                     marginBottom: '10px',
                   }}
                 >
-                  <strong>👨‍🌾 {report.aeo_verification?.officer_name ? `${report.aeo_verification.officer_name}: ` : (currentLang === 'te' ? 'అధికారిక నివారణ: ' : 'Officer Advice: ')}</strong>
+                  <strong>‍ {report.aeo_verification?.officer_name ? `${report.aeo_verification.officer_name}: ` : (currentLang === 'te' ? 'అధికారిక నివారణ: ' : 'Officer Advice: ')}</strong>
                   {report.aeo_guidance || report.aeo_verification?.guidance}
                 </div>
               )}
@@ -322,7 +322,7 @@ export default function CommunityFeedSection({
                     transition: 'all 0.15s ease',
                   }}
                 >
-                  <span>🙋</span>
+                  <span></span>
                   <span>
                     {currentLang === 'te' ? `నాకూ ఇదే సమస్య (${report.me_too_count})` : `Me Too (${report.me_too_count})`}
                   </span>
@@ -343,7 +343,7 @@ export default function CommunityFeedSection({
                     gap: '4px',
                   }}
                 >
-                  <span>{speakingId === report.id ? '⏹️' : '🔊'}</span>
+                  <span>{speakingId === report.id ? '⏹' : ''}</span>
                   <span>{speakingId === report.id ? (currentLang === 'te' ? 'ఆపు' : 'Stop') : (currentLang === 'te' ? 'వినండి' : 'Listen')}</span>
                 </button>
               </div>

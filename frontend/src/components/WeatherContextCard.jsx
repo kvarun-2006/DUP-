@@ -32,12 +32,12 @@ export default function WeatherContextCard({ weatherData }) {
 
   const getWeatherIcon = (cond) => {
     const c = (cond || '').toLowerCase();
-    if (c.includes('rain') || c.includes('drizzle')) return '🌧️';
-    if (c.includes('thunder')) return '⛈️';
-    if (c.includes('clear') || c.includes('sunny')) return '☀️';
-    if (c.includes('cloud') || c.includes('overcast')) return '⛅';
-    if (c.includes('fog')) return '🌫️';
-    return '⛅';
+    if (c.includes('rain') || c.includes('drizzle')) return '';
+    if (c.includes('thunder')) return '';
+    if (c.includes('clear') || c.includes('sunny')) return '';
+    if (c.includes('cloud') || c.includes('overcast')) return '';
+    if (c.includes('fog')) return '';
+    return '';
   };
 
   return (
@@ -56,7 +56,7 @@ export default function WeatherContextCard({ weatherData }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '1.25rem' }}>🌤️</span>
+          <span style={{ fontSize: '1.25rem' }}></span>
           <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#0369a1' }}>
             {currentLang === 'te' ? 'పొలం వాతావరణం & సలహా' : 'Farm Weather & Agronomic Advisory'}
           </h4>
@@ -114,7 +114,7 @@ export default function WeatherContextCard({ weatherData }) {
             border: '1px solid #e0f2fe',
           }}
         >
-          <div style={{ fontSize: '1.4rem' }}>💧</div>
+          <div style={{ fontSize: '1.4rem' }}></div>
           <div style={{ fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
             {humidity}%
           </div>
@@ -133,7 +133,7 @@ export default function WeatherContextCard({ weatherData }) {
             border: '1px solid #e0f2fe',
           }}
         >
-          <div style={{ fontSize: '1.4rem' }}>🌧️</div>
+          <div style={{ fontSize: '1.4rem' }}></div>
           <div style={{ fontSize: '1.15rem', fontWeight: '800', color: precipProb > 50 ? '#dc2626' : '#0f172a' }}>
             {precipProb}%
           </div>
@@ -152,7 +152,7 @@ export default function WeatherContextCard({ weatherData }) {
             border: '1px solid #e0f2fe',
           }}
         >
-          <div style={{ fontSize: '1.4rem' }}>💨</div>
+          <div style={{ fontSize: '1.4rem' }}></div>
           <div style={{ fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
             {windKmh}
           </div>
@@ -173,7 +173,7 @@ export default function WeatherContextCard({ weatherData }) {
           }}
         >
           <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#0284c7', marginBottom: '4px', textTransform: 'uppercase' }}>
-            🚜 {currentLang === 'te' ? 'ఈ రోజు వ్యవసాయ కార్యాచరణ:' : 'Today Agronomic Context:'}
+             {currentLang === 'te' ? 'ఈ రోజు వ్యవసాయ కార్యాచరణ:' : 'Today Agronomic Context:'}
           </div>
           {hints.map((hint, i) => (
             <div key={i} style={{ fontSize: '0.85rem', color: '#334155', marginTop: '3px', lineHeight: 1.4 }}>

@@ -111,7 +111,7 @@ export default function AnnotatedImageViewer({
   if (photoList.length === 0) {
     return (
       <div className="aeo-image-empty-state" data-testid="missing-photo-placeholder">
-        <span className="empty-state-icon">📷</span>
+        <span className="empty-state-icon"></span>
         <p className="empty-state-text">No photo evidence uploaded for this incident.</p>
       </div>
     );
@@ -157,13 +157,13 @@ export default function AnnotatedImageViewer({
               const categoryNormalized = (p.relevance_category || '').toUpperCase();
 
               if (categoryNormalized === 'NON_AGRICULTURAL' || statusNormalized === 'non_agricultural') {
-                badgeLabel = '⚠ Non-Agricultural';
+                badgeLabel = 'Non-Agricultural';
                 badgeClass = 'status-badge-nonagri';
               } else if (categoryNormalized === 'LIMITED_EVIDENCE' || statusNormalized === 'limited_evidence' || statusNormalized === 'low_quality' || statusNormalized === 'no_reliable_detection') {
-                badgeLabel = '⚠ Limited Evidence';
+                badgeLabel = 'Limited Evidence';
                 badgeClass = 'status-badge-lowquality';
               } else if (categoryNormalized === 'ANALYSIS_FAILED' || statusNormalized === 'analysis_failed') {
-                badgeLabel = '⚠ Analysis Failed';
+                badgeLabel = 'Analysis Failed';
                 badgeClass = 'status-badge-failed';
               } else if (categoryNormalized === 'AGRICULTURE_RELEVANT' || statusNormalized === 'agriculture_relevant' || statusNormalized === 'detected') {
                 badgeLabel = '✓ Agri-Relevant';
@@ -196,7 +196,7 @@ export default function AnnotatedImageViewer({
       <div className="viewer-toolbar">
         <div className="viewer-toolbar-left">
           <span className="viewer-section-title">
-            <span className="icon">🌿</span> Visual Evidence {photoList.length > 1 ? `(Photo ${activePhotoIdx + 1} of ${photoList.length})` : ''}
+            <span className="icon"></span> Visual Evidence {photoList.length > 1 ? `(Photo ${activePhotoIdx + 1} of ${photoList.length})` : ''}
           </span>
           {qualityInfo && (
             <span className={`quality-badge ${qualityInfo.className}`} data-testid="photo-quality-badge">
@@ -268,7 +268,7 @@ export default function AnnotatedImageViewer({
                 style={{ accentColor: '#ef4444', cursor: 'pointer' }}
                 data-testid="toggle-yolo-layer-checkbox"
               />
-              <span>🔴 YOLO11 Findings ({detections.length})</span>
+              <span> YOLO11 Findings ({detections.length})</span>
             </label>
 
             <label
@@ -288,7 +288,7 @@ export default function AnnotatedImageViewer({
                 style={{ accentColor: '#8b5cf6', cursor: 'pointer' }}
                 data-testid="toggle-glm-layer-checkbox"
               />
-              <span>🟣 GLM-5.3-Flash Spatial Mappings ({activeVisualMappings.length})</span>
+              <span> GLM-5.3-Flash Spatial Mappings ({activeVisualMappings.length})</span>
             </label>
           </div>
 
@@ -361,7 +361,7 @@ export default function AnnotatedImageViewer({
                 const y = Math.max(0, bbox.y1);
                 const width = Math.max(1, bbox.x2 - bbox.x1);
                 const height = Math.max(1, bbox.y2 - bbox.y1);
-                const labelText = `🔴 YOLO: ${formatDiseaseLabel(label)} • ${(Number(confidence) * 100).toFixed(1)}%`;
+                const labelText = `YOLO: ${formatDiseaseLabel(label)} • ${(Number(confidence) * 100).toFixed(1)}%`;
 
                 const badgeHeight = Math.max(22, Math.round(imageHeight * 0.035));
                 const badgeWidth = Math.max(110, Math.round(labelText.length * (imageWidth * 0.011)));
@@ -427,7 +427,7 @@ export default function AnnotatedImageViewer({
                 const width = Math.max(2, Math.round((nb.x2 - nb.x1) * imageWidth));
                 const height = Math.max(2, Math.round((nb.y2 - nb.y1) * imageHeight));
                 const shortLabel = mapping.label ? mapping.label.replace(/^Brown circular lesion area observed on /i, 'Lesion on ') : 'Symptom Area';
-                const labelText = `🟣 GLM: ${shortLabel} • ${Math.round((mapping.confidence || 0.85) * 100)}%`;
+                const labelText = `GLM: ${shortLabel} • ${Math.round((mapping.confidence || 0.85) * 100)}%`;
 
                 const badgeHeight = Math.max(22, Math.round(imageHeight * 0.035));
                 const badgeWidth = Math.max(120, Math.round(labelText.length * (imageWidth * 0.0105)));
@@ -493,7 +493,7 @@ export default function AnnotatedImageViewer({
       {/* Visual Status Banners for the Active Photo */}
       {viewMode === 'ai' && isNonAgricultural && (
         <div className="viewer-status-banner banner-non-agri" data-testid="non-agri-banner">
-          <div className="banner-icon">🌾</div>
+          <div className="banner-icon"></div>
           <div className="banner-content">
             <h4 className="banner-title">NON_AGRICULTURAL</h4>
             <p className="banner-description">
@@ -505,7 +505,7 @@ export default function AnnotatedImageViewer({
 
       {viewMode === 'ai' && isLowQuality && (
         <div className="viewer-status-banner banner-low-quality" data-testid="low-quality-banner">
-          <div className="banner-icon">📷</div>
+          <div className="banner-icon"></div>
           <div className="banner-content">
             <h4 className="banner-title">LIMITED_EVIDENCE</h4>
             <p className="banner-description">
@@ -517,7 +517,7 @@ export default function AnnotatedImageViewer({
 
       {viewMode === 'ai' && hasNoDetections && !isLowQuality && (
         <div className="viewer-status-banner banner-no-detection" data-testid="no-detection-banner">
-          <div className="banner-icon">ℹ️</div>
+          <div className="banner-icon">ℹ</div>
           <div className="banner-content">
             <h4 className="banner-title">No reliable visual finding detected (LIMITED_EVIDENCE).</h4>
             <p className="banner-description">
@@ -529,7 +529,7 @@ export default function AnnotatedImageViewer({
 
       {viewMode === 'ai' && isAnalysisFailed && (
         <div className="viewer-status-banner banner-analysis-failed" data-testid="analysis-failed-banner">
-          <div className="banner-icon">⚠️</div>
+          <div className="banner-icon"></div>
           <div className="banner-content">
             <h4 className="banner-title">AI image analysis unavailable for this photo (ANALYSIS_FAILED).</h4>
             <p className="banner-description">
@@ -547,7 +547,7 @@ export default function AnnotatedImageViewer({
             <div className="viewer-detections-list" data-testid="detections-list">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                 <h5 className="detections-list-title" style={{ color: '#f87171', margin: 0 }}>
-                  🔴 Computer Vision Detections (YOLO11) &bull; Photo {activePhotoIdx + 1} ({detections.length})
+                   Computer Vision Detections (YOLO11) &bull; Photo {activePhotoIdx + 1} ({detections.length})
                 </h5>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                   {(() => {
@@ -600,7 +600,7 @@ export default function AnnotatedImageViewer({
                   return (
                     <div key={`item-${idx}`} className="detection-item-card" data-testid={`detection-item-${idx}`}>
                       <div className="item-badge-row">
-                        <span className="item-label-chip">🔍 {formatDiseaseLabel(det.label)}</span>
+                        <span className="item-label-chip"> {formatDiseaseLabel(det.label)}</span>
                         <span className="item-confidence-tag">
                           AI visual indication: {(Number(det.confidence) * 100).toFixed(1)}%
                         </span>
@@ -625,7 +625,7 @@ export default function AnnotatedImageViewer({
               data-testid="glm-mappings-list"
             >
               <h5 className="detections-list-title" style={{ color: '#c4b5fd' }}>
-                🟣 Multimodal Visual Mappings (GLM-5.3-Flash) &bull; Photo {activePhotoIdx + 1} ({activeVisualMappings.length}):
+                 Multimodal Visual Mappings (GLM-5.3-Flash) &bull; Photo {activePhotoIdx + 1} ({activeVisualMappings.length}):
               </h5>
               <div className="detection-items-grid">
                 {activeVisualMappings.map((m, mIdx) => (
@@ -638,7 +638,7 @@ export default function AnnotatedImageViewer({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                         <span style={{ fontWeight: 700, fontSize: '0.875rem', color: '#c4b5fd' }}>
-                          🎯 {m.label || 'Symptom Region'}
+                           {m.label || 'Symptom Region'}
                         </span>
                         <span
                           style={{

@@ -9,12 +9,24 @@ import {
   confirmSimilarIssues,
   validateCropPhoto,
 } from '../services/api';
+import {
+  generateClientSubmissionId,
+  savePendingComplaint,
+  isIndexedDbAvailable,
+} from '../services/offlineComplaintStore';
+import { isUncertainSubmissionError } from '../services/offlineSyncManager';
 import { createPostInCommunity, createCommunityPost } from '../services/communityDataStore';
 
 /**
- * Helper to speak text in the farmer's selected language using browser SpeechSynthesis
+ * Helper to speak text in the farmer's selected language.
+ * Uses backend gTTS (/api/v1/ai/tts) for Indian languages (te, hi, ta, kn, mr)
+ * because Windows/Chrome rarely have native voices for them, with browser
+ * SpeechSynthesis as fallback and for English.
  */
-function speakFarmerText(text, langKey) {
+let _currentFarmerAudio = null;
+const _ttsBaseUrl = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
+
+function _speakBrowserFallback(text, langKey) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
   try {
     window.speechSynthesis.cancel();
@@ -27,7 +39,7 @@ function speakFarmerText(text, langKey) {
       mr: 'mr-IN',
       en: 'en-IN',
     };
-    utterance.lang = langMap[langKey] || 'te-IN';
+    utterance.lang = langMap[langKey] || 'en-IN';
     utterance.rate = 0.95;
     window.speechSynthesis.speak(utterance);
   } catch (e) {
@@ -35,13 +47,46 @@ function speakFarmerText(text, langKey) {
   }
 }
 
+function speakFarmerText(text, langKey) {
+  if (typeof window === 'undefined' || !text) return;
+  try {
+    if (_currentFarmerAudio) {
+      _currentFarmerAudio.pause();
+      _currentFarmerAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  } catch {}
+
+  const cleanLang = (langKey || 'en').toLowerCase().slice(0, 2);
+  if (cleanLang === 'en') {
+    _speakBrowserFallback(text, 'en');
+    return;
+  }
+
+  const params = new URLSearchParams({ text: String(text).slice(0, 500), language: cleanLang });
+  fetch(`${_ttsBaseUrl}/api/v1/ai/tts?${params.toString()}`, { method: 'POST' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (data?.audio_base64 && typeof Audio !== 'undefined') {
+        const audio = new Audio(data.audio_base64);
+        _currentFarmerAudio = audio;
+        audio.play().catch(() => _speakBrowserFallback(text, cleanLang));
+      } else {
+        _speakBrowserFallback(text, cleanLang);
+      }
+    })
+    .catch(() => _speakBrowserFallback(text, cleanLang));
+}
+
 export const POPULAR_CROPS = [
-  { id: 'Paddy', te: 'వరి', hi: 'धान', ta: 'நெல்', kn: 'ಭತ್ತ', mr: 'भात', en: 'Paddy', emoji: '🌾' },
-  { id: 'Cotton', te: 'పత్తి', hi: 'कपास', ta: 'பருத்தி', kn: 'ಹತ್ತಿ', mr: 'कापूस', en: 'Cotton', emoji: '🌿' },
-  { id: 'Chilli', te: 'మిరప', hi: 'मिर्च', ta: 'மிளகாய்', kn: 'ಮೆಣಸಿನಕಾಯಿ', mr: 'मिरची', en: 'Chilli', emoji: '🌶️' },
-  { id: 'Tomato', te: 'టమోటా', hi: 'टमाटर', ta: 'தக்காளி', kn: 'ಟೊಮೆಟೊ', mr: 'टोमॅटो', en: 'Tomato', emoji: '🍅' },
-  { id: 'Maize', te: 'మొక్కజొన్న', hi: 'मक्का', ta: 'மக்காச்சோளம்', kn: 'ಮೆಕ್ಕೆಜೋಳ', mr: 'मका', en: 'Maize', emoji: '🌽' },
-  { id: 'Groundnut', te: 'వేరుశనగ', hi: 'मूंगफली', ta: 'நிலக்கடலை', kn: 'ಕಡಲೆಕಾಯಿ', mr: 'भुईमूग', en: 'Groundnut', emoji: '🥜' },
+  { id: 'Paddy', te: 'వరి', hi: 'धान', ta: 'நெல்', kn: 'ಭತ್ತ', mr: 'भात', en: 'Paddy', emoji: '' },
+  { id: 'Cotton', te: 'పత్తి', hi: 'कपास', ta: 'பருத்தி', kn: 'ಹತ್ತಿ', mr: 'कापूस', en: 'Cotton', emoji: '' },
+  { id: 'Chilli', te: 'మిరప', hi: 'मिर्च', ta: 'மிளகாய்', kn: 'ಮೆಣಸಿನಕಾಯಿ', mr: 'मिरची', en: 'Chilli', emoji: '' },
+  { id: 'Tomato', te: 'టమోటా', hi: 'टमाटर', ta: 'தக்காளி', kn: 'ಟೊಮೆಟೊ', mr: 'टोमॅटो', en: 'Tomato', emoji: '' },
+  { id: 'Maize', te: 'మొక్కజొన్న', hi: 'मक्का', ta: 'மக்காச்சோளம்', kn: 'ಮೆಕ್ಕೆಜೋಳ', mr: 'मका', en: 'Maize', emoji: '' },
+  { id: 'Groundnut', te: 'వేరుశనగ', hi: 'मूंगफली', ta: 'நிலக்கடலை', kn: 'ಕಡಲೆಕಾಯಿ', mr: 'भुईमूग', en: 'Groundnut', emoji: '' },
 ];
 
 export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
@@ -86,6 +131,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
   const [submissionSuccess, setSubmissionSuccess] = useState(null);
+  const [savedOfflineInfo, setSavedOfflineInfo] = useState(null);
   const [sharedToCommunityPost, setSharedToCommunityPost] = useState(null);
   const [isSharingToCommunity, setIsSharingToCommunity] = useState(false);
   const navigate = useNavigate();
@@ -112,6 +158,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
   const livePreviewRef = useRef('');
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
+  const submissionIdRef = useRef(null);
 
   // Acquire high-accuracy GPS in background without blocking farmer
   useEffect(() => {
@@ -481,6 +528,8 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
     setSubStage('AWAITING_VOICE');
     setClarificationActive(false);
     setPhotoRetryNotice('');
+    setSavedOfflineInfo(null);
+    submissionIdRef.current = null;
   };
 
   // Farmer confirms the summary card: move to Photo Guidance ONLY if crop details are complete
@@ -616,6 +665,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
   // INCIDENT SUBMISSION
   // =========================================================================
   const handleSubmitComplaint = async () => {
+    if (isSubmitting) return;
     if (photos.length === 0) {
       setSubmissionError(
         currentLanguage === 'te'
@@ -630,25 +680,36 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
     setIsSubmitting(true);
     setSubmissionError('');
 
-    try {
-      const photoFiles = photos.map((p) => p.file).filter(Boolean);
-      const effectiveCrop =
-        analysisResult?.crop_detected ||
-        analysisResult?.complaint?.crop ||
-        farmer?.crop ||
-        (currentLanguage === 'te' ? 'వరి' : 'Paddy');
+    const photoFiles = photos.map((p) => p.file).filter(Boolean);
+    const effectiveCrop =
+      analysisResult?.crop_detected ||
+      analysisResult?.complaint?.crop ||
+      farmer?.crop ||
+      (currentLanguage === 'te' ? 'వరి' : 'Paddy');
 
+    // Reuse a single client_submission_id across double-clicks and offline retries
+    if (!submissionIdRef.current) {
+      submissionIdRef.current = generateClientSubmissionId();
+    }
+    const clientSubmissionId = submissionIdRef.current;
+
+    const submissionPayload = {
+      farmer_name: farmer?.name || 'Farmer',
+      farmer_phone: farmer?.phone || '',
+      description: transcript || 'Farmer Voice Complaint',
+      crop: effectiveCrop,
+      language: currentLanguageName,
+      latitude: coords.latitude,
+      longitude: coords.longitude,
+    };
+
+    try {
       const response = await submitIncident({
-        farmer_name: farmer?.name || 'Farmer',
-        farmer_phone: farmer?.phone || '',
-        description: transcript || 'Farmer Voice Complaint',
-        crop: effectiveCrop,
-        language: currentLanguageName,
-        latitude: coords.latitude,
-        longitude: coords.longitude,
+        ...submissionPayload,
         photo_file: photoFiles[0] || null,
         photo_files: photoFiles,
         audio_file: recordedAudioFile,
+        client_submission_id: clientSubmissionId,
       });
 
       // Save to localStorage
@@ -718,6 +779,47 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
         setPhotoRetryNotice(retryMsg);
         setPhotos([]); // Clear rejected photos for clean retry
         handleSpeak(retryMsg);
+      } else if (isUncertainSubmissionError(err)) {
+        // Genuine network failure, timeout, or uncertain gateway outcome (502/503/504):
+        // save verified complaint + original attachment Blobs locally for idempotent retry.
+        if (!isIndexedDbAvailable()) {
+          setSubmissionError(
+            'Could not reach the server, and local offline storage is unavailable on this browser. Please keep this page open and try submitting again when connected.'
+          );
+          return;
+        }
+        try {
+          const savedRecord = await savePendingComplaint({
+            client_submission_id: clientSubmissionId,
+            payload: submissionPayload,
+            photos: photoFiles.map((file, idx) => ({
+              name: file.name || `photo_${idx + 1}.jpg`,
+              type: file.type || 'image/jpeg',
+              blob: file,
+            })),
+            audio: recordedAudioFile
+              ? {
+                  name: recordedAudioFile.name || 'farmer_voice.webm',
+                  type: recordedAudioFile.type || 'audio/webm',
+                  blob: recordedAudioFile,
+                }
+              : null,
+          });
+          setSavedOfflineInfo({
+            client_submission_id: savedRecord.client_submission_id,
+            crop: effectiveCrop,
+            saved_at: savedRecord.created_at,
+          });
+          setStage('SCREEN_OFFLINE_SAVED');
+          handleSpeak(
+            'Your complaint has been saved on this device and is waiting for an internet connection.'
+          );
+        } catch (storageErr) {
+          console.error('Failed to persist pending complaint in IndexedDB:', storageErr);
+          setSubmissionError(
+            'Could not reach the server and failed to save this complaint on your device (storage full or unavailable). Please keep this page open and retry when online.'
+          );
+        }
       } else {
         setSubmissionError(err.message || 'Submission failed. Please try again.');
       }
@@ -775,6 +877,8 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
     setPhotoRetryNotice('');
     setSubmissionError('');
     setSubmissionSuccess(null);
+    setSavedOfflineInfo(null);
+    submissionIdRef.current = null;
     setSimilarIssues([]);
     setSelectedSimilarIds([]);
     setIsConfirmingSimilar(false);
@@ -788,23 +892,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
       <div className="farmer-assistant-container" data-testid="farmer-assistant-screen-1">
         <div className="farmer-welcome-hero-card card">
           <div className="assistant-avatar-halo">
-            <span className="assistant-avatar-emoji">🌾</span>
-          </div>
-
-          <div className="farmer-profile-pill-strip">
-            <span className="farmer-profile-pill">
-              👤 <strong>{farmer?.name}</strong> (+91 {farmer?.phone})
-            </span>
-            {onSwitchFarmer && (
-              <button
-                type="button"
-                className="btn-switch-account-inline"
-                onClick={onSwitchFarmer}
-                title="Change mobile number"
-              >
-                🔄
-              </button>
-            )}
+            <span className="assistant-avatar-emoji"></span>
           </div>
 
           <h1 className="farmer-hero-title">
@@ -828,9 +916,79 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
           </div>
 
           <div className="farmer-hero-trust-badges">
-            <span className="trust-badge">🎙️ Speak in your native language</span>
-            <span className="trust-badge">⚡ Instant AI analysis</span>
-            <span className="trust-badge">🛡️ Reviewed by government AEO</span>
+            <span className="trust-badge"> Speak in your native language</span>
+            <span className="trust-badge"> Instant AI analysis</span>
+            <span className="trust-badge"> Reviewed by government AEO</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // RENDER SCREEN: SAVED LOCALLY (PENDING SYNCHRONIZATION — NOT YET SUBMITTED)
+  // =========================================================================
+  if (stage === 'SCREEN_OFFLINE_SAVED' && savedOfflineInfo) {
+    return (
+      <div className="farmer-assistant-container" data-testid="farmer-assistant-offline-saved">
+        <div className="farmer-welcome-hero-card card" style={{ borderColor: '#f59e0b', background: '#fffbeb' }}>
+          <div className="assistant-avatar-halo" style={{ background: '#fef3c7' }}>
+            <span className="assistant-avatar-emoji"></span>
+          </div>
+
+          <span
+            data-testid="offline-pending-badge"
+            style={{
+              display: 'inline-block',
+              padding: '4px 12px',
+              borderRadius: '999px',
+              background: '#fef3c7',
+              border: '1px solid #f59e0b',
+              color: '#92400e',
+              fontWeight: '700',
+              fontSize: '0.8rem',
+              marginBottom: '12px',
+            }}
+          >
+            ⏳ Pending Synchronization — Saved Locally
+          </span>
+
+          <h1 className="farmer-hero-title" style={{ color: '#78350f' }}>
+            Saved on This Device
+          </h1>
+
+          <p className="farmer-hero-description" style={{ color: '#78350f' }}>
+            Your complaint has been saved on this device and is waiting for an internet connection.
+          </p>
+
+          <p style={{ fontSize: '0.85rem', color: '#92400e', marginTop: '8px' }}>
+            This complaint has <strong>not</strong> been officially submitted to your Agricultural Extension Officer yet. It will upload automatically once your connection returns.
+          </p>
+
+          <div
+            style={{
+              margin: '16px 0',
+              padding: '12px 16px',
+              borderRadius: '10px',
+              background: '#ffffff',
+              border: '1px solid #fde68a',
+              textAlign: 'left',
+              fontSize: '0.85rem',
+              color: '#334155',
+            }}
+          >
+            <div><strong>Crop:</strong> {savedOfflineInfo.crop}</div>
+            <div><strong>Status:</strong> Waiting for internet connection</div>
+            <div><strong>Local Queue ID:</strong> <code>{savedOfflineInfo.client_submission_id.slice(0, 8)}</code></div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link to="/my-issues" className="btn btn-primary">
+              View Pending Issues
+            </Link>
+            <button type="button" className="btn btn-secondary" onClick={handleResetAll}>
+              Report Another Problem
+            </button>
           </div>
         </div>
       </div>
@@ -845,7 +1003,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
       <div className="farmer-assistant-container" data-testid="farmer-assistant-similar-issues">
         <div className="similar-issues-card card">
           <div className="similar-header-area">
-            <span className="similar-chip">🔍 {strings.similarIssuesTitle || 'Similar Issues Check'}</span>
+            <span className="similar-chip"> {strings.similarIssuesTitle || 'Similar Issues Check'}</span>
             <h1 className="similar-title">{strings.similarIssuesTitle || 'Similar Issues Check'}</h1>
             <p className="similar-description">
               {strings.similarIssuesIntro ||
@@ -865,8 +1023,8 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 >
                   <div className="similar-case-top">
                     <div className="similar-case-badges">
-                      <span className="badge badge-crop">🌾 {issue.crop}</span>
-                      <span className="badge badge-location">📍 {issue.location_label}</span>
+                      <span className="badge badge-crop"> {issue.crop}</span>
+                      <span className="badge badge-location"> {issue.location_label}</span>
                       {issue.verification_status === 'AEO_VERIFIED' && (
                         <span className="badge badge-verified">✓ {strings.aeoVerifiedBadge || 'Verified by AEO'}</span>
                       )}
@@ -878,7 +1036,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
 
                     {issue.why_similar && (
                       <div className="similar-why-box">
-                        <span className="why-icon">💡</span>
+                        <span className="why-icon"></span>
                         <p className="why-text">{issue.why_similar}</p>
                       </div>
                     )}
@@ -1111,7 +1269,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
           {/* Section 3.2: Share Submitted Problem to Community Card */}
           <div className="share-to-community-panel" data-testid="share-to-community-panel">
             <div className="share-community-text">
-              <span className="community-share-icon">👥</span>
+              <span className="community-share-icon"></span>
               <div>
                 <strong>Share this problem with Farmer Community?</strong>
                 <p>
@@ -1141,7 +1299,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                   gap: '8px',
                 }}
               >
-                <span>{isSharingToCommunity ? '⏳ Sharing to Community...' : '🗳️ Share to Community'}</span>
+                <span>{isSharingToCommunity ? '⏳ Sharing to Community...' : 'Share to Community'}</span>
               </button>
             ) : (
               <div className="shared-community-feedback" style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '10px' }}>
@@ -1165,7 +1323,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
               {strings.btnReportAnother || 'Report Another Problem'}
             </button>
             <Link to="/my-issues" className="btn btn-secondary">
-              {strings.btnViewMyIssues || '📋 My Issues'}
+              {strings.btnViewMyIssues || 'My Issues'}
             </Link>
             <Link to="/" className="btn btn-outline">
               {t.btnBackHome || 'Return to Home'}
@@ -1207,11 +1365,11 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
       {/* Top Header Bar */}
       <div className="assistant-top-bar">
         <div className="assistant-identity">
-          <div className="assistant-avatar-sm">🌾</div>
+          <div className="assistant-avatar-sm"></div>
           <div>
             <h2 className="assistant-heading">{strings.screen1Title || 'Crop Issue Assistant'}</h2>
             <span className="assistant-lang-badge">
-              🗣️ {currentLanguageName}
+               {currentLanguageName}
             </span>
           </div>
         </div>
@@ -1223,7 +1381,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
             onClick={() => setTtsEnabled(!ttsEnabled)}
             title={ttsEnabled ? 'Voice output ON' : 'Voice output OFF'}
           >
-            {ttsEnabled ? '🔊' : '🔇'}
+            {ttsEnabled ? '' : ''}
           </button>
         </div>
       </div>
@@ -1232,7 +1390,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
       <div className="conversation-thread" data-testid="conversation-thread">
         {/* 1. Initial AI Bubble: Greeting */}
         <div className="chat-bubble-row ai-row" data-testid="ai-bubble-greeting">
-          <div className="bubble-avatar">🌾</div>
+          <div className="bubble-avatar"></div>
           <div className="bubble ai-bubble">
             <div className="bubble-content-row">
               <p className="bubble-text">
@@ -1244,7 +1402,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 onClick={() => handleSpeak(strings.greeting)}
                 title="Listen to this message"
               >
-                🔊
+                
               </button>
             </div>
           </div>
@@ -1270,14 +1428,14 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 </div>
               )}
             </div>
-            <div className="bubble-avatar farmer-avatar">👤</div>
+            <div className="bubble-avatar farmer-avatar"></div>
           </div>
         )}
 
         {/* 3. Processing Indicators */}
         {(isProcessingAsr || isAnalyzingIntent) && (
           <div className="chat-bubble-row ai-row processing-row" data-testid="ai-processing-bubble">
-            <div className="bubble-avatar">🌾</div>
+            <div className="bubble-avatar"></div>
             <div className="bubble ai-bubble processing-bubble">
               <div className="processing-spinner-row">
                 <span className="inline-spinner"></span>
@@ -1297,14 +1455,14 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
             <div className="bubble farmer-bubble">
               <p className="bubble-text">{transcript}</p>
             </div>
-            <div className="bubble-avatar farmer-avatar">👤</div>
+            <div className="bubble-avatar farmer-avatar"></div>
           </div>
         )}
 
         {/* 5. AI Response Bubble */}
         {analysisResult && (
           <div className="chat-bubble-row ai-row" data-testid="ai-response-bubble">
-            <div className="bubble-avatar">🌾</div>
+            <div className="bubble-avatar"></div>
             <div className="bubble ai-bubble">
               <div className="bubble-content-row">
                 <p className="bubble-text">
@@ -1316,7 +1474,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                   onClick={() => handleSpeak(analysisResult.conversational_response)}
                   title="Listen"
                 >
-                  🔊
+                  
                 </button>
               </div>
 
@@ -1336,7 +1494,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                     onClick={handleRecordAgain}
                     data-testid="record-again-btn"
                   >
-                    {strings.btnRecordAgain || '🔄 Record Again'}
+                    {strings.btnRecordAgain || 'Record Again'}
                   </button>
                 </div>
               )}
@@ -1356,7 +1514,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                     onClick={handleRecordAgain}
                     data-testid="record-again-btn"
                   >
-                    {strings.btnRecordAgain || '🔄 Record Again'}
+                    {strings.btnRecordAgain || 'Record Again'}
                   </button>
                 </div>
               )}
@@ -1366,7 +1524,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 <div className="farmer-summary-card" data-testid="farmer-summary-card">
                   <div className="summary-card-header">
                     <span className="summary-card-title">
-                      📋 {strings.summaryHeading || 'Your Complaint Details'}
+                       {strings.summaryHeading || 'Your Complaint Details'}
                     </span>
                   </div>
 
@@ -1376,7 +1534,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                       <strong className={`summary-item-val ${!hasValidCrop ? 'is-missing-crop text-warning font-semibold' : ''}`}>
                         {hasValidCrop
                           ? (summaryData.crop_value || rawCrop)
-                          : (currentLanguage === 'te' ? '⚠️ పేర్కొనలేదు (ఎంచుకోండి)' : currentLanguage === 'hi' ? '⚠️ उल्लेख नहीं (चुनें)' : '⚠️ Not specified (Please select)')}
+                          : (currentLanguage === 'te' ? 'పేర్కొనలేదు (ఎంచుకోండి)' : currentLanguage === 'hi' ? 'उल्लेख नहीं (चुनें)' : 'Not specified (Please select)')}
                       </strong>
                     </div>
 
@@ -1400,7 +1558,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                   {!isDetailsComplete && subStage === 'VOICE_REVIEW' && (
                     <div className="missing-details-alert-card" data-testid="missing-details-notice">
                       <div className="missing-header">
-                        <span className="missing-icon">⚠️</span>
+                        <span className="missing-icon"></span>
                         <div>
                           <strong className="missing-title">
                             {currentLanguage === 'te' ? 'పంట వివరాలు అవసరం' : currentLanguage === 'hi' ? 'फसल की जानकारी आवश्यक है' : 'Crop Details Required'}
@@ -1459,7 +1617,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                       {!isDetailsComplete ? (
                         <div className="incomplete-gate-box" data-testid="incomplete-gate-notice">
                           <p className="incomplete-gate-instruction">
-                            ⚠️ {currentLanguage === 'te'
+                             {currentLanguage === 'te'
                               ? 'ఫోటోలు తీయడానికి ముందు దయచేసి పైన ఉన్న పంటను ఎంచుకోండి.'
                               : currentLanguage === 'hi'
                               ? 'फोटो लेने से पहले कृपया ऊपर फसल का नाम चुनें।'
@@ -1481,7 +1639,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                               onClick={handleRecordAgain}
                               data-testid="edit-summary-btn"
                             >
-                              {strings.btnEditSummary || '✏️ Edit / Record Again'}
+                              {strings.btnEditSummary || 'Edit / Record Again'}
                             </button>
                           </div>
                         </div>
@@ -1505,7 +1663,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                               onClick={handleRecordAgain}
                               data-testid="edit-summary-btn"
                             >
-                              {strings.btnEditSummary || '✏️ Edit / Record Again'}
+                              {strings.btnEditSummary || 'Edit / Record Again'}
                             </button>
                           </div>
                         </>
@@ -1521,7 +1679,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
         {/* 6. Photo Guidance (Revealed ONLY after farmer clicks [Yes, Continue]) */}
         {subStage === 'PHOTO_GUIDANCE' && isAgriRelated && (
           <div className="chat-bubble-row ai-row" data-testid="ai-photo-guidance-bubble">
-            <div className="bubble-avatar">🌾</div>
+            <div className="bubble-avatar"></div>
             <div className="bubble ai-bubble photo-guidance-bubble">
               <div className="bubble-content-row">
                 <p className="bubble-text">
@@ -1539,14 +1697,14 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                   }
                   title="Listen"
                 >
-                  🔊
+                  
                 </button>
               </div>
 
               {/* 1 to 3 dynamic complaint tips */}
               {analysisResult?.photo_guidance && analysisResult.photo_guidance.length > 0 && (
                 <div className="dynamic-tips-card">
-                  <strong className="tips-title">💡 Tips for helpful photos:</strong>
+                  <strong className="tips-title"> Tips for helpful photos:</strong>
                   <ul className="tips-list">
                     {analysisResult.photo_guidance.map((tip, idx) => (
                       <li key={idx} className="tip-item">{tip}</li>
@@ -1559,7 +1717,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
               {photoRetryNotice && (
                 <div className="alert alert-warning photo-retry-box" data-testid="photo-retry-banner">
                   <div className="retry-content">
-                    <span className="retry-icon">📷</span>
+                    <span className="retry-icon"></span>
                     <div>
                       <strong className="retry-title">
                         {strings.photoRetryTitle || (currentLanguage === 'te' ? 'మరొక ఫోటో అవసరం' : 'Clearer Photo Required')}
@@ -1604,7 +1762,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                       disabled={isValidatingPhoto}
                       data-testid="take-photo-btn"
                     >
-                      {isValidatingPhoto ? '⏳ Verifying...' : (strings.btnTakePhoto || '📷 Take Photo')}
+                      {isValidatingPhoto ? '⏳ Verifying...' : (strings.btnTakePhoto || 'Take Photo')}
                     </button>
                     <button
                       type="button"
@@ -1613,7 +1771,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                       disabled={isValidatingPhoto}
                       data-testid="choose-photo-btn"
                     >
-                      {isValidatingPhoto ? '⏳ Verifying...' : (strings.btnChooseGallery || '🖼️ Choose Photo')}
+                      {isValidatingPhoto ? '⏳ Verifying...' : (strings.btnChooseGallery || 'Choose Photo')}
                     </button>
                   </div>
                 )}
@@ -1623,10 +1781,10 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                     <span style={{ display: 'inline-block', width: '16px', height: '16px', border: '2px solid #bfdbfe', borderTopColor: '#2563eb', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }}></span>
                     <span>
                       {currentLanguage === 'te'
-                        ? '🤖 AI (GLM) మీ వాయిస్ కంప్లైంట్ తో ఫోటోను విశ్లేషిస్తోంది...'
+                        ? 'AI (GLM) మీ వాయిస్ కంప్లైంట్ తో ఫోటోను విశ్లేషిస్తోంది...'
                         : currentLanguage === 'hi'
-                        ? '🤖 AI (GLM) आपकी आवाज की शिकायत के साथ फोटो का विश्लेषण कर रहा है...'
-                        : '🤖 AI (GLM) is analyzing this photo against your voice complaint...'}
+                        ? 'AI (GLM) आपकी आवाज की शिकायत के साथ फोटो का विश्लेषण कर रहा है...'
+                        : 'AI (GLM) is analyzing this photo against your voice complaint...'}
                     </span>
                   </div>
                 )}
@@ -1680,7 +1838,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 {/* Submission Error Banner */}
                 {submissionError && (
                   <div className="alert alert-error" style={{ marginTop: '12px' }}>
-                    <span>⚠️ {submissionError}</span>
+                    <span> {submissionError}</span>
                   </div>
                 )}
 
@@ -1696,7 +1854,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                     {isSubmitting ? (
                       <span>⏳ {strings.submittingText || 'Submitting complaint & inspecting photos...'}</span>
                     ) : (
-                      <span>{strings.btnSubmitComplaint || '🚀 Submit to Agricultural Officer'}</span>
+                      <span>{strings.btnSubmitComplaint || 'Submit to Agricultural Officer'}</span>
                     )}
                   </button>
                 </div>
@@ -1711,7 +1869,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
         <div className="assistant-recorder-footer" data-testid="assistant-recorder-footer">
           {recorderError && (
             <div className="alert alert-error alert-sm" style={{ marginBottom: '10px' }}>
-              <span>⚠️ {recorderError}</span>
+              <span> {recorderError}</span>
             </div>
           )}
 
@@ -1724,7 +1882,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 disabled={isProcessingAsr || isAnalyzingIntent}
                 data-testid="record-voice-btn"
               >
-                <span className="record-mic-icon">🎙️</span>
+                <span className="record-mic-icon"></span>
                 <span className="record-text">
                   {strings.btnRecordVoice || 'Record Voice Problem'}
                 </span>
@@ -1745,7 +1903,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 onClick={stopRecording}
                 data-testid="stop-voice-btn"
               >
-                <span className="record-stop-icon">⏹️</span>
+                <span className="record-stop-icon">⏹</span>
                 <span className="record-text">
                   {strings.btnStopRecording || 'Done Speaking'}
                 </span>

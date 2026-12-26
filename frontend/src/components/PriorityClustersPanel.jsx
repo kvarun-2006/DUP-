@@ -13,7 +13,7 @@ export default function PriorityClustersPanel({
     <div className="priority-clusters-card" data-testid="priority-clusters-panel">
       <div className="clusters-header">
         <div className="clusters-title-wrap">
-          <span className="clusters-hdr-icon">⚡</span>
+          <span className="clusters-hdr-icon"></span>
           <div>
             <h3 className="clusters-title">Priority &amp; Emerging Areas</h3>
             <span className="clusters-subtitle">
@@ -34,7 +34,7 @@ export default function PriorityClustersPanel({
           </div>
         ) : clusters.length === 0 ? (
           <div className="clusters-empty-state" data-testid="clusters-empty-state">
-            <span className="empty-icon">🌱</span>
+            <span className="empty-icon"></span>
             <h4>No Emerging Clusters</h4>
             <p>Complaints are currently distributed without dense localized clusters.</p>
           </div>
@@ -53,25 +53,25 @@ export default function PriorityClustersPanel({
                   <div className="cluster-card-top">
                     <div className="cluster-badge-row">
                       <span className="cluster-reports-pill" data-testid="cluster-reports-pill">
-                        📊 <strong>{count}</strong> {count === 1 ? 'report' : 'reports'}
+                         <strong>{count}</strong> {count === 1 ? 'report' : 'reports'}
                       </span>
                       {cluster.crop && (
                         <span className="cluster-crop-pill">
-                          🌾 {cluster.crop}
+                           {cluster.crop}
                         </span>
                       )}
                       <span
                         className={`priority-badge priority-badge-${(cluster.priority || 'MEDIUM').toLowerCase()}`}
                         data-testid={`cluster-priority-tag-${cluster.cluster_id}`}
                       >
-                        {cluster.priority === 'HIGH' ? '⚡ HIGH' : (cluster.priority || 'MEDIUM')}
+                        {cluster.priority === 'HIGH' ? 'HIGH' : (cluster.priority || 'MEDIUM')}
                       </span>
                     </div>
                   </div>
 
                   <div className="cluster-card-content">
                     <h4 className="cluster-area-title">
-                      📍 {cluster.area || 'Telangana Agricultural Zone'}
+                       {cluster.area || 'Telangana Agricultural Zone'}
                     </h4>
                     <p className="cluster-issue-text">
                       {cluster.common_issue || 'Concentration of agricultural complaints'}
@@ -100,7 +100,7 @@ export default function PriorityClustersPanel({
 
       <div className="clusters-footer">
         <span className="cluster-safety-notice">
-          ℹ️ <em>Clusters represent complaint concentrations to guide officer inspection, not verified disease diagnoses.</em>
+          ℹ <em>Clusters represent complaint concentrations to guide officer inspection, not verified disease diagnoses.</em>
         </span>
       </div>
     </div>

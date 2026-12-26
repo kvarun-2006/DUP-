@@ -51,7 +51,7 @@ export default function AeoAnnouncementModal({ isOpen, onClose, onCreated }) {
       <div className="modal-card aeo-announcement-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-header-icon-title">
-            <span className="modal-icon">📢</span>
+            <span className="modal-icon"></span>
             <div>
               <h2>Issue Official AEO Announcement / Advisory</h2>
               <small>Broadcast verified guidance directly to registered farmers in target mandals</small>
@@ -92,11 +92,11 @@ export default function AeoAnnouncementModal({ isOpen, onClose, onCreated }) {
                   onChange={(e) => setCrop(e.target.value)}
                 >
                   <option value="All Crops (Broad Advisory)">All Crops (Broad Advisory)</option>
-                  <option value="Paddy / Rice">🌾 Paddy / Rice</option>
-                  <option value="Tomato">🍅 Tomato</option>
-                  <option value="Chilli">🌶️ Chilli</option>
-                  <option value="Cotton">🌿 Cotton</option>
-                  <option value="Mango">🥭 Mango</option>
+                  <option value="Paddy / Rice"> Paddy / Rice</option>
+                  <option value="Tomato"> Tomato</option>
+                  <option value="Chilli"> Chilli</option>
+                  <option value="Cotton"> Cotton</option>
+                  <option value="Mango"> Mango</option>
                 </select>
               </div>
 
@@ -109,7 +109,7 @@ export default function AeoAnnouncementModal({ isOpen, onClose, onCreated }) {
                 >
                   <option value="Normal">Normal (Information / Subsidy)</option>
                   <option value="High">High (Seasonal Weather / Sowing)</option>
-                  <option value="Urgent">🚨 Urgent (Outbreak / Calamity)</option>
+                  <option value="Urgent"> Urgent (Outbreak / Calamity)</option>
                 </select>
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function AeoAnnouncementModal({ isOpen, onClose, onCreated }) {
                 data-testid="announcement-message-input"
               />
               <small className="form-hint">
-                🔒 Marked with 🛡️ OFFICIAL AEO ANNOUNCEMENT verification stamp in farmer feeds.
+                 Marked with OFFICIAL AEO ANNOUNCEMENT verification stamp in farmer feeds.
               </small>
             </div>
 
@@ -151,7 +151,7 @@ export default function AeoAnnouncementModal({ isOpen, onClose, onCreated }) {
                 disabled={isSubmitting || !title.trim() || !message.trim()}
                 data-testid="submit-announcement-btn"
               >
-                {isSubmitting ? 'Publishing...' : '📢 Publish & Notify Farmers'}
+                {isSubmitting ? 'Publishing...' : 'Publish & Notify Farmers'}
               </button>
             </div>
           </form>

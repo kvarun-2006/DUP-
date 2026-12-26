@@ -374,7 +374,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
       <div className="modal-card create-post-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-header-icon-title">
-            <span className="modal-icon">🌱</span>
+            <span className="modal-icon"></span>
             <div>
               <h2>Share Field Problem / Experience</h2>
               <small>Discuss with nearby farmers &bull; Powered by AI4Bharat IndicConformer ASR</small>
@@ -401,7 +401,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
               fontWeight: '600',
             }}
           >
-            <span>⚠️</span>
+            <span></span>
             <span>{errorMsg}</span>
           </div>
         )}
@@ -416,12 +416,12 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
               onChange={(e) => setCrop(e.target.value)}
               data-testid="post-crop-select"
             >
-              <option value="Cotton">🌿 Cotton (పత్తి / कपास)</option>
-              <option value="Rice">🌾 Rice / Paddy (వరి / धान)</option>
-              <option value="Chilli">🌶️ Chilli (మిరప / मिर्च)</option>
-              <option value="Mango">🥭 Mango (మామిడి / आम)</option>
-              <option value="Tomato">🍅 Tomato (టమాటా / टमाटर)</option>
-              <option value="Other">🌱 Other Agriculture Crop</option>
+              <option value="Cotton"> Cotton (పత్తి / कपास)</option>
+              <option value="Rice"> Rice / Paddy (వరి / धान)</option>
+              <option value="Chilli"> Chilli (మిరప / मिर्च)</option>
+              <option value="Mango"> Mango (మామిడి / आम)</option>
+              <option value="Tomato"> Tomato (టమాటా / टमाटर)</option>
+              <option value="Other"> Other Agriculture Crop</option>
             </select>
           </div>
 
@@ -432,7 +432,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
                 Problem Description *
               </label>
               <span className="voice-first-sublabel">
-                🎙️ AI4Bharat IndicConformer ({langName})
+                 AI4Bharat IndicConformer ({langName})
               </span>
             </div>
 
@@ -455,7 +455,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
                   onClick={startRecording}
                   data-testid="speak-post-btn"
                 >
-                  <span className="mic-pulse-dot">🎙️</span>
+                  <span className="mic-pulse-dot"></span>
                   <span>Speak via Microphone (AI4Bharat IndicConformer)</span>
                 </button>
               )}
@@ -473,7 +473,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
                     onClick={stopRecording}
                     data-testid="stop-recording-btn"
                   >
-                    ⏹️ Done / Transcribe with IndicConformer
+                    ⏹ Done / Transcribe with IndicConformer
                   </button>
                 </div>
               )}
@@ -493,7 +493,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
                     fontWeight: '600',
                   }}
                 >
-                  <span style={{ fontSize: '1.25rem', animation: 'spin 1s linear infinite' }}>⚙️</span>
+                  <span style={{ fontSize: '1.25rem', animation: 'spin 1s linear infinite' }}></span>
                   <span>AI4Bharat IndicConformer is transcribing your exact audio in {langName}...</span>
                 </div>
               )}
@@ -501,7 +501,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
               {recordedAudioAvailable && !isProcessingAsr && (
                 <div className="recorded-voice-tray">
                   <div className="recorded-voice-meta">
-                    <span className="voice-badge-icon">🎙️</span>
+                    <span className="voice-badge-icon"></span>
                     <span>Voice Recorded ({formatSeconds(recordingSeconds)})</span>
                   </div>
                   <div className="recorded-voice-btns">
@@ -511,7 +511,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
                         className="btn btn-sm btn-outline"
                         onClick={handleToggleAudioPlay}
                       >
-                        {isPlayingPreview ? '⏸️ Pause' : '▶️ Play'}
+                        {isPlayingPreview ? '⏸ Pause' : '▶ Play'}
                       </button>
                     )}
                     <button
@@ -519,7 +519,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
                       className="btn btn-sm btn-outline-danger"
                       onClick={handleDeleteVoice}
                     >
-                      🗑️ Re-record
+                       Re-record
                     </button>
                   </div>
                 </div>
@@ -554,7 +554,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
                 value={approxLocation}
                 onChange={(e) => setApproxLocation(e.target.value)}
               />
-              <small className="form-hint">🔒 Exact GPS coordinates remain private.</small>
+              <small className="form-hint"> Exact GPS coordinates remain private.</small>
             </div>
 
             <div className="form-group">
@@ -594,7 +594,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
                   transition: 'all 0.15s ease',
                 }}
               >
-                📁 Choose File
+                 Choose File
                 <input
                   type="file"
                   accept="image/*"
@@ -717,7 +717,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
                 e.currentTarget.style.borderColor = '#15803d';
               }}
             >
-              {isSubmitting ? '⏳ Publishing...' : '🌱 Post to Community'}
+              {isSubmitting ? '⏳ Publishing...' : 'Post to Community'}
             </button>
           </div>
         </form>

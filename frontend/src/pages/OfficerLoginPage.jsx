@@ -124,7 +124,7 @@ export default function OfficerLoginPage() {
               fontSize: '1.75rem',
             }}
           >
-            🏛️
+            
           </div>
           <h1 style={{ margin: '0 0 6px', fontSize: '1.35rem', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.02em' }}>
             AEO Officer Workspace
@@ -149,7 +149,7 @@ export default function OfficerLoginPage() {
               }}
               data-testid="login-error-message"
             >
-              ⚠️ {errorMessage}
+               {errorMessage}
             </div>
           )}
 

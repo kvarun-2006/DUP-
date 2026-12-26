@@ -19,8 +19,14 @@ export default function CommunityPage() {
     return 'FEED';
   });
 
-  const [posts, setPosts] = useState(() => getAllPosts());
+  const [posts, setPosts] = useState([]);
   const [cropFilter, setCropFilter] = useState('ALL');
+  const [feedScope, setFeedScope] = useState('nearby'); // 'nearby' (5 km) | 'all'
+  const [gpsCoords, setGpsCoords] = useState(null);
+  const [locationRequired, setLocationRequired] = useState(false);
+  const [locationSource, setLocationSource] = useState(null);
+  const [locationError, setLocationError] = useState('');
+  const [feedError, setFeedError] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
 
@@ -31,29 +37,74 @@ export default function CommunityPage() {
     }
   }, [location.state]);
 
+  const loadFeed = (opts = {}) => {
+    const scope = opts.scope || feedScope;
+    const coords = opts.coords !== undefined ? opts.coords : gpsCoords;
+    setIsSyncing(true);
+    setFeedError('');
+    fetchLiveCommunityPosts({
+      latitude: coords?.latitude ?? null,
+      longitude: coords?.longitude ?? null,
+      radiusKm: 5.0,
+      scope,
+    })
+      .then((result) => {
+        if (result && Array.isArray(result.posts)) {
+          setPosts(result.posts);
+          setLocationRequired(Boolean(result.location_required));
+          setLocationSource(result.location_source || null);
+        } else {
+          setPosts(getAllPosts());
+        }
+        setIsSyncing(false);
+      })
+      .catch((err) => {
+        setFeedError(err?.message || 'Could not load community posts.');
+        setIsSyncing(false);
+      });
+  };
+
   const refreshPosts = () => {
     setPosts(getAllPosts());
   };
 
-  // Sync real database posts on mount
-  useEffect(() => {
-    let mounted = true;
-    setIsSyncing(true);
-    fetchLiveCommunityPosts()
-      .then(() => {
-        if (mounted) {
-          setPosts(getAllPosts());
-          setIsSyncing(false);
-        }
-      })
-      .catch(() => {
-        if (mounted) setIsSyncing(false);
-      });
+  const handleUseGpsLocation = () => {
+    setLocationError('');
+    if (!navigator.geolocation) {
+      setLocationError(
+        currentLang === 'te'
+          ? 'ఈ బ్రౌజర్‌లో GPS అందుబాటులో లేదు.'
+          : currentLang === 'hi'
+          ? 'इस ब्राउज़र में GPS उपलब्ध नहीं है।'
+          : 'GPS is not supported in this browser.'
+      );
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+        setGpsCoords(coords);
+        setFeedScope('nearby');
+        loadFeed({ scope: 'nearby', coords });
+      },
+      () => {
+        setLocationError(
+          currentLang === 'te'
+            ? 'GPS అనుమతి నిరాకరించబడింది. మీ సేవ్ చేసిన లేదా రిపోర్ట్ చేసిన లొకేషన్ ఉపయోగించబడుతుంది.'
+            : currentLang === 'hi'
+            ? 'GPS अनुमति अस्वीकार कर दी गई। आपकी सेव की गई लोकेशन का उपयोग होगा।'
+            : 'GPS permission denied. Falling back to your saved / reported farm location.'
+        );
+        loadFeed({ scope: 'nearby', coords: null });
+      },
+      { timeout: 8000 }
+    );
+  };
 
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  // Sync real database posts on mount and when scope changes
+  useEffect(() => {
+    loadFeed({ scope: feedScope, coords: gpsCoords });
+  }, [feedScope]);
 
   useEffect(() => {
     const handleStorageUpdate = () => {
@@ -92,7 +143,7 @@ export default function CommunityPage() {
       <header className="community-main-header">
         <div className="header-brand-block">
           <div className="brand-pill">
-            <span className="brand-emoji">🌾</span>
+            <span className="brand-emoji"></span>
             <span>Krishi Sahayak Field Network</span>
           </div>
           <h1 className="community-page-title">Farmer Community</h1>
@@ -102,9 +153,24 @@ export default function CommunityPage() {
         </div>
 
         <div className="header-right-actions">
-          <div className="locality-pill" title="Your approximate detected agricultural mandal">
-            <span>📍 Ghatkesar Mandal, Medchal–Malkajgiri</span>
-          </div>
+          <button
+            type="button"
+            className="locality-pill"
+            onClick={handleUseGpsLocation}
+            title="Use your GPS location to find farmers within 5 km"
+            data-testid="use-gps-location-btn"
+            style={{ cursor: 'pointer', border: '1px solid #cbd5e1', background: '#f8fafc' }}
+          >
+            <span>
+              {locationSource === 'gps'
+                ? 'GPS Active (5 km)'
+                : locationSource === 'reported_incident'
+                ? 'Reported Location (5 km)'
+                : locationSource === 'saved_profile'
+                ? 'Saved Farm Location (5 km)'
+                : 'Use My Location (5 km)'}
+            </span>
+          </button>
 
           <button
             type="button"
@@ -125,7 +191,7 @@ export default function CommunityPage() {
           onClick={() => setActiveTab('FEED')}
           data-testid="tab-feed"
         >
-          <span className="tab-icon">📰</span>
+          <span className="tab-icon"></span>
           <span className="tab-text">Community Feed</span>
         </button>
 
@@ -135,7 +201,7 @@ export default function CommunityPage() {
           onClick={() => setActiveTab('GROUPS')}
           data-testid="tab-groups"
         >
-          <span className="tab-icon">👥</span>
+          <span className="tab-icon"></span>
           <span className="tab-text">Farmer Groups</span>
         </button>
 
@@ -145,7 +211,7 @@ export default function CommunityPage() {
           onClick={() => setActiveTab('PROBLEMS')}
           data-testid="tab-problems"
         >
-          <span className="tab-icon">🔍</span>
+          <span className="tab-icon"></span>
           <span className="tab-text">Local Problems</span>
         </button>
       </nav>
@@ -158,7 +224,7 @@ export default function CommunityPage() {
             {/* Quick summary banner */}
             <div className="feed-banner-card card">
               <div className="feed-banner-left">
-                <span className="banner-emoji">💬</span>
+                <span className="banner-emoji"></span>
                 <div>
                   <h3>What are farmers experiencing and discussing?</h3>
                   <p>
@@ -167,15 +233,35 @@ export default function CommunityPage() {
                 </div>
               </div>
 
+              {/* Scope switcher: Nearby (5 km) vs All Community */}
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                <button
+                  type="button"
+                  data-testid="scope-nearby-btn"
+                  className={`btn-crop-chip ${feedScope === 'nearby' ? 'active' : ''}`}
+                  onClick={() => setFeedScope('nearby')}
+                >
+                  {currentLang === 'te' ? 'సమీపంలో (5 కి.మీ)' : currentLang === 'hi' ? 'पास में (5 किमी)' : 'Nearby (5 km)'}
+                </button>
+                <button
+                  type="button"
+                  data-testid="scope-all-btn"
+                  className={`btn-crop-chip ${feedScope === 'all' ? 'active' : ''}`}
+                  onClick={() => setFeedScope('all')}
+                >
+                  {currentLang === 'te' ? 'అన్ని పోస్ట్‌లు' : currentLang === 'hi' ? 'सभी पोस्ट' : 'All Community'}
+                </button>
+              </div>
+
               {/* Quick Crop filter pills */}
               <div className="crop-filter-chips">
                 {[
                   { label: 'All Crops', val: 'ALL' },
-                  { label: '🌿 Cotton', val: 'Cotton' },
-                  { label: '🌾 Rice / Paddy', val: 'Rice' },
-                  { label: '🌶️ Chilli', val: 'Chilli' },
-                  { label: '🍅 Tomato', val: 'Tomato' },
-                  { label: '🥭 Mango', val: 'Mango' },
+                  { label: 'Cotton', val: 'Cotton' },
+                  { label: 'Rice / Paddy', val: 'Rice' },
+                  { label: 'Chilli', val: 'Chilli' },
+                  { label: 'Tomato', val: 'Tomato' },
+                  { label: 'Mango', val: 'Mango' },
                 ].map((c) => (
                   <button
                     key={c.val}
@@ -230,7 +316,7 @@ export default function CommunityPage() {
                   flexShrink: 0,
                 }}
               >
-                🌱
+                
               </div>
               <div
                 style={{
@@ -266,17 +352,62 @@ export default function CommunityPage() {
 
             {/* Posts Stream */}
             <div className="posts-stream">
-              {filteredPosts.length === 0 ? (
+              {locationError && (
+                <div className="card" style={{ padding: '10px 14px', marginBottom: '10px', background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', fontSize: '0.85rem' }}>
+                  {locationError}
+                </div>
+              )}
+              {feedError && (
+                <div className="card" style={{ padding: '12px 14px', marginBottom: '10px', background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', fontSize: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>{feedError}</span>
+                  <button type="button" className="btn btn-sm btn-outline" onClick={() => loadFeed()}>Retry</button>
+                </div>
+              )}
+              {isSyncing && posts.length === 0 ? (
                 <div className="empty-community-state card">
-                  <span>🌱 No posts found for {cropFilter}. Be the first to share an experience!</span>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    style={{ marginTop: '14px' }}
-                    onClick={() => setIsCreateModalOpen(true)}
-                  >
-                    ＋ Share Problem / Create Post
-                  </button>
+                  <span>{currentLang === 'te' ? 'సమీప రైతుల పోస్ట్‌లు లోడ్ అవుతున్నాయి…' : 'Loading nearby farmer posts…'}</span>
+                </div>
+              ) : feedScope === 'nearby' && locationRequired ? (
+                <div className="empty-community-state card" data-testid="community-location-required">
+                  <span>
+                    {currentLang === 'te'
+                      ? '5 కి.మీ పరిధిలో ఉన్న రైతుల పోస్ట్‌లు చూడటానికి మీ లొకేషన్ అవసరం.'
+                      : currentLang === 'hi'
+                      ? '5 किमी के भीतर किसानों की पोस्ट देखने के लिए आपकी लोकेशन आवश्यक है।'
+                      : 'Location is required to show farmer posts within a 5 km radius.'}
+                  </span>
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <button type="button" className="btn btn-primary" onClick={handleUseGpsLocation}>
+                       Use My GPS Location
+                    </button>
+                    <button type="button" className="btn btn-outline" onClick={() => setFeedScope('all')}>
+                       Explore All Community
+                    </button>
+                  </div>
+                </div>
+              ) : filteredPosts.length === 0 ? (
+                <div className="empty-community-state card">
+                  <span>
+                    {feedScope === 'nearby'
+                      ? currentLang === 'te'
+                        ? 'మీ 5 కి.మీ పరిధిలో ప్రస్తుతం పోస్ట్‌లు లేవు.'
+                        : 'No farmer posts found within 5 km of your location yet.'
+                      : `No posts found for ${cropFilter}. Be the first to share an experience!`}
+                  </span>
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    {feedScope === 'nearby' && (
+                      <button type="button" className="btn btn-outline" onClick={() => setFeedScope('all')}>
+                         Explore All Community
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => setIsCreateModalOpen(true)}
+                    >
+                      ＋ Share Problem / Create Post
+                    </button>
+                  </div>
                 </div>
               ) : (
                 filteredPosts.map((post) => (

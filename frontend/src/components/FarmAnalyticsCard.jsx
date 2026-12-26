@@ -41,7 +41,7 @@ export default function FarmAnalyticsCard({ farmerPhone = '9876543210' }) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-        <span style={{ fontSize: '1.4rem' }}>📊</span>
+        <span style={{ fontSize: '1.4rem' }}></span>
         <div>
           <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
             {currentLang === 'te' ? 'వ్యవసాయ గణాంకాలు & సారాంశం' : 'Farm Overview & Summary Metrics'}
@@ -61,7 +61,7 @@ export default function FarmAnalyticsCard({ farmerPhone = '9876543210' }) {
         }}
       >
         <div style={{ backgroundColor: '#f8fafc', padding: '14px', borderRadius: '14px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.3rem' }}>🌾</div>
+          <div style={{ fontSize: '1.3rem' }}></div>
           <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#0f172a', marginTop: '4px' }}>
             {analytics?.total_farm_area_acres || 4.0} <span style={{ fontSize: '0.8rem', fontWeight: '600' }}>Acres</span>
           </div>
@@ -71,7 +71,7 @@ export default function FarmAnalyticsCard({ farmerPhone = '9876543210' }) {
         </div>
 
         <div style={{ backgroundColor: '#f0fdf4', padding: '14px', borderRadius: '14px', border: '1px solid #86efac', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.3rem' }}>💧</div>
+          <div style={{ fontSize: '1.3rem' }}></div>
           <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#166534', marginTop: '4px' }}>
             {analytics?.total_irrigations || 6}
           </div>
@@ -81,7 +81,7 @@ export default function FarmAnalyticsCard({ farmerPhone = '9876543210' }) {
         </div>
 
         <div style={{ backgroundColor: '#eff6ff', padding: '14px', borderRadius: '14px', border: '1px solid #bfdbfe', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.3rem' }}>🧪</div>
+          <div style={{ fontSize: '1.3rem' }}></div>
           <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#1e40af', marginTop: '4px' }}>
             {analytics?.total_fertilizers || 3}
           </div>

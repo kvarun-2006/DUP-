@@ -14,6 +14,7 @@ import MandiIntelligencePanel from './components/MandiIntelligencePanel';
 import AuthModal from './components/AuthModal';
 import FarmerNotificationDrawer from './components/FarmerNotificationDrawer';
 import { getUnreadNotificationsCount } from './services/communityDataStore';
+import { startOfflineSyncListeners, OFFLINE_SYNCED_EVENT } from './services/offlineSyncManager';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 
 function MandiPage() {
@@ -34,7 +35,9 @@ function MainLayout() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isNotifDrawerOpen, setIsNotifDrawerOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(() => getUnreadNotificationsCount());
+  const [syncNotification, setSyncNotification] = useState(null);
   const [authSession, setAuthSession] = useState(() => {
     try {
       const farmer = JSON.parse(localStorage.getItem('kisaansathi_farmer_profile') || 'null');
@@ -62,13 +65,31 @@ function MainLayout() {
     window.addEventListener('kisaansathi_open_auth_modal', handleOpenAuth);
     const syncNotifs = () => setUnreadCount(getUnreadNotificationsCount());
     window.addEventListener('krishi_community_storage_updated', syncNotifs);
+    const handleOfflineSynced = (event) => {
+      const refId = event?.detail?.reference_id;
+      setSyncNotification({
+        message: refId
+          ? `Your saved complaint was synchronized with the server (Reference ID: ${refId}).`
+          : 'Your saved complaint was synchronized with the server.',
+        refId,
+      });
+    };
+    window.addEventListener(OFFLINE_SYNCED_EVENT, handleOfflineSynced);
+    const stopOfflineListeners = startOfflineSyncListeners();
     return () => {
       window.removeEventListener('storage', syncAuth);
       window.removeEventListener('kisaansathi_auth_changed', syncAuth);
       window.removeEventListener('kisaansathi_open_auth_modal', handleOpenAuth);
       window.removeEventListener('krishi_community_storage_updated', syncNotifs);
+      window.removeEventListener(OFFLINE_SYNCED_EVENT, handleOfflineSynced);
+      stopOfflineListeners();
     };
   }, []);
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setIsProfileMenuOpen(false);
+  }, [location.pathname]);
 
   const handleFarmerLogout = () => {
     localStorage.removeItem('kisaansathi_farmer_profile');
@@ -122,7 +143,7 @@ function MainLayout() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <span style={{ fontSize: '1.5rem' }}>🏛️</span>
+            <span style={{ fontSize: '1.5rem' }}></span>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span style={{ fontWeight: '800', fontSize: '1.05rem', color: '#ffffff', letterSpacing: '-0.01em' }}>
@@ -172,7 +193,7 @@ function MainLayout() {
               onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#b91c1c')}
               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#dc2626')}
             >
-              <span>🚪</span> Logout
+              Logout
             </button>
           </div>
         </header>
@@ -181,35 +202,39 @@ function MainLayout() {
         <header className="navbar">
           <div className="navbar-left">
             <Link to="/" className="navbar-brand">
-              <span className="brand-logo">🌱</span>
+              <span className="brand-logo"></span>
               <span className="brand-name">{t.appName || 'DharVani'}</span>
             </Link>
 
-            <nav className="nav-links">
+            <nav className={`nav-links ${isMobileMenuOpen ? 'is-mobile-open' : ''}`} id="primary-nav-links">
               <NavLink
                 to="/farm"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
                 style={{ fontWeight: '800', color: '#16a34a' }}
+                onClick={() => setIsMobileMenuOpen(false)}
               >
-                🌾 {t.navMyFarm || 'My Farm'}
+                 {t.navMyFarm || 'My Farm'}
               </NavLink>
               <NavLink
                 to="/my-issues"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                onClick={() => setIsMobileMenuOpen(false)}
               >
-                📋 My Issues
+                 My Issues
               </NavLink>
               <NavLink
                 to="/community"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                onClick={() => setIsMobileMenuOpen(false)}
               >
-                👥 Community
+                 Community
               </NavLink>
               <NavLink
                 to="/plan-my-crop"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                onClick={() => setIsMobileMenuOpen(false)}
               >
-                🌱 Plan My Crop
+                 Plan My Crop
               </NavLink>
               <NavLink
                 to="/mandi"
@@ -221,6 +246,7 @@ function MainLayout() {
               <Link
                 to="/report"
                 className="nav-link nav-link-highlight"
+                onClick={() => setIsMobileMenuOpen(false)}
               >
                 Report a Problem
               </Link>
@@ -354,7 +380,7 @@ function MainLayout() {
                           {authSession.farmer.name}
                         </div>
                         <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
-                          🌾 Registered Farmer
+                           Registered Farmer
                         </div>
                       </div>
 
@@ -376,7 +402,7 @@ function MainLayout() {
                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f8fafc')}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                       >
-                        <span>📋</span> My Issues
+                        My Issues
                       </Link>
 
                       <button
@@ -408,7 +434,7 @@ function MainLayout() {
                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fee2e2')}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#fef2f2')}
                       >
-                        <span>🚪</span> Logout
+                        Logout
                       </button>
                     </div>
                   </>
@@ -435,7 +461,7 @@ function MainLayout() {
                     cursor: 'pointer',
                   }}
                 >
-                  🏛️
+                  
                 </button>
 
                 {isProfileMenuOpen && (
@@ -487,7 +513,7 @@ function MainLayout() {
                           textDecoration: 'none',
                         }}
                       >
-                        <span>🏛️</span> AEO Workspace
+                        AEO Workspace
                       </Link>
 
                       <button
@@ -515,7 +541,7 @@ function MainLayout() {
                           cursor: 'pointer',
                         }}
                       >
-                        <span>🚪</span> Logout
+                        Logout
                       </button>
                     </div>
                   </>
@@ -531,8 +557,58 @@ function MainLayout() {
                 Login
               </button>
             )}
+
+            {/* 4. Mobile Hamburger Menu Toggle (hidden on desktop via CSS) */}
+            <button
+              type="button"
+              className="btn-mobile-menu"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="primary-nav-links"
+              data-testid="mobile-menu-toggle-btn"
+            >
+              {isMobileMenuOpen ? '✕' : ''}
+            </button>
           </div>
         </header>
+      )}
+
+      {/* Offline Sync Confirmation Toast */}
+      {syncNotification && (
+        <div
+          role="status"
+          data-testid="offline-sync-toast"
+          style={{
+            backgroundColor: '#f0fdf4',
+            borderBottom: '1px solid #86efac',
+            color: '#166534',
+            padding: '10px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontSize: '0.875rem',
+            fontWeight: '600',
+          }}
+        >
+          <span>✅ {syncNotification.message}</span>
+          <button
+            type="button"
+            onClick={() => setSyncNotification(null)}
+            aria-label="Dismiss sync notification"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#166534',
+              cursor: 'pointer',
+              fontWeight: '800',
+              fontSize: '0.9rem',
+            }}
+          >
+            ✕
+          </button>
+        </div>
       )}
 
       {/* Main Content */}
@@ -554,27 +630,6 @@ function MainLayout() {
           <Route path="/dashboard" element={<AeoDashboard />} />
         </Routes>
       </main>
-
-      {/* Footer (hidden on AEO workspace) */}
-      {!isAeoRoute && (
-        <footer className="footer">
-          <div className="footer-content">
-            <div className="footer-brand">
-              <span className="brand-logo">🌱</span>
-              <strong>{t.appName || 'DharVani'}</strong>
-              <span className="footer-tagline">&mdash; {t.footerTitle}</span>
-            </div>
-            <p className="footer-subtext">
-              {t.footerSubtext}
-            </p>
-            <div className="footer-links">
-              <Link to="/">{t.navHome}</Link>
-              <Link to="/report">{t.navReport}</Link>
-              <Link to="/officer-login">{t.navOfficerLogin}</Link>
-            </div>
-          </div>
-        </footer>
-      )}
     </div>
   );
 }

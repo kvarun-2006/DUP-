@@ -91,17 +91,17 @@ export default function TodayPlanCard({
   const getIcon = (type) => {
     switch (type) {
       case 'IRRIGATION':
-        return '💧';
+        return '';
       case 'FERTILIZER':
-        return '🧪';
+        return '';
       case 'WEATHER_RISK':
-        return '🌦️';
+        return '';
       case 'COMMUNITY_RISK':
-        return '⚠️';
+        return '';
       case 'CROP_HEALTH':
-        return '🌱';
+        return '';
       default:
-        return '📋';
+        return '';
     }
   };
 
@@ -121,7 +121,7 @@ export default function TodayPlanCard({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: '#0f172a' }}>
-            {currentLang === 'te' ? '📅 ఈరోజు చేయవలసిన పనులు (Today’s Plan)' : "📅 Today's Farm Plan"}
+            {currentLang === 'te' ? 'ఈరోజు చేయవలసిన పనులు (Today’s Plan)' : "Today's Farm Plan"}
           </h3>
           <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '2px' }}>
             {plan?.date || new Date().toLocaleDateString()} &bull;{' '}
@@ -149,7 +149,7 @@ export default function TodayPlanCard({
             }}
             title="Listen to today's advice"
           >
-            <span>{isPlayingAudio ? '🔊' : '🔈'}</span>
+            <span>{isPlayingAudio ? '' : ''}</span>
             <span>{isPlayingAudio ? (currentLang === 'te' ? 'వింటున్నారు...' : 'Playing...') : (currentLang === 'te' ? 'వినండి' : 'Listen')}</span>
           </button>
           <button
@@ -165,7 +165,7 @@ export default function TodayPlanCard({
             }}
             title="Refresh plan"
           >
-            🔄
+            
           </button>
         </div>
       </div>
@@ -218,7 +218,7 @@ export default function TodayPlanCard({
 
                 {item.reasoning && (
                   <div style={{ fontSize: '0.75rem', color: '#64748b', fontStyle: 'italic' }}>
-                    💡 {item.reasoning}
+                     {item.reasoning}
                   </div>
                 )}
 

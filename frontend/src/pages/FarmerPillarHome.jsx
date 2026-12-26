@@ -17,6 +17,12 @@ import CropHealthCheckCard from '../components/CropHealthCheckCard';
 import TodayPlanCard from '../components/TodayPlanCard';
 import CommunityFeedSection from '../components/CommunityFeedSection';
 import MandiIntelligencePanel from '../components/MandiIntelligencePanel';
+import MyFarmPortfolioOverview from '../components/MyFarmPortfolioOverview';
+import {
+  getCachedFarmContext,
+  setCachedFarmContext,
+  clearCachedFarmContext,
+} from '../services/farmContextCache';
 
 export default function FarmerPillarHome() {
   const { currentLang, t } = useLanguage();
@@ -40,29 +46,72 @@ export default function FarmerPillarHome() {
     }
   });
 
-  const [farmContext, setFarmContext] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [farmContext, setFarmContext] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kisaansathi_farmer_profile') || 'null');
+      return saved?.phone ? getCachedFarmContext(saved.phone) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [selectedFieldId, setSelectedFieldId] = useState(null);
+  const [selectedCropCycleId, setSelectedCropCycleId] = useState(null);
+  const [loading, setLoading] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kisaansathi_farmer_profile') || 'null');
+      return saved?.phone ? !getCachedFarmContext(saved.phone) : false;
+    } catch {
+      return false;
+    }
+  });
 
   // Sync auth events from navbar or other pages
   useEffect(() => {
     const handleAuth = () => {
       try {
         const saved = localStorage.getItem('kisaansathi_farmer_profile');
-        if (saved) setFarmer(JSON.parse(saved));
-      } catch {}
+        const parsed = saved ? JSON.parse(saved) : null;
+        setFarmer(parsed);
+        if (!parsed?.phone) {
+          clearCachedFarmContext();
+          setFarmContext(null);
+        } else {
+          setFarmContext(getCachedFarmContext(parsed.phone));
+        }
+      } catch {
+        clearCachedFarmContext();
+        setFarmer(null);
+        setFarmContext(null);
+      }
     };
     window.addEventListener('kisaansathi_auth_changed', handleAuth);
     return () => window.removeEventListener('kisaansathi_auth_changed', handleAuth);
   }, []);
 
-  // Fetch Unified Farm Context
-  const loadContext = async (phone) => {
-    setLoading(true);
+  // Fetch Unified Farm Context (stale-while-revalidate: never blanks out existing plan while refreshing)
+  const loadContext = async (phone, opts = {}) => {
+    const p = phone || farmer?.phone;
+    if (!p) {
+      setFarmContext(null);
+      setLoading(false);
+      return;
+    }
+    const cached = getCachedFarmContext(p);
+    if (!cached && !farmContext) {
+      setLoading(true);
+    }
     try {
-      const p = phone || farmer?.phone || '9876543210';
-      const ctx = await getUnifiedFarmContext({ phone: p });
+      const ctx = await getUnifiedFarmContext({
+        phone: p,
+        fieldId: opts.fieldId !== undefined ? opts.fieldId : selectedFieldId,
+        cropCycleId: opts.cropCycleId !== undefined ? opts.cropCycleId : selectedCropCycleId,
+      });
       if (ctx.success) {
         setFarmContext(ctx);
+        // Only cache the default farm view (not an explicit alternate cycle click)
+        if (!opts.cropCycleId) {
+          setCachedFarmContext(p, ctx);
+        }
         if (ctx.farmer && (!farmer?.name || farmer?.name === 'Farmer')) {
           const updated = { ...farmer, ...ctx.farmer };
           setFarmer(updated);
@@ -87,11 +136,23 @@ export default function FarmerPillarHome() {
     }
   };
 
-  const activeCropName = farmContext?.crop?.crop_name || farmer?.active_crop || farmer?.crop || (farmContext?.crop_cycles?.[0]?.crop_name) || 'Cotton';
-  const cropAge = farmContext?.cropStage?.crop_age_days ?? farmContext?.crop?.crop_age_days ?? 1;
-  const fieldId = farmContext?.field?.id || 'demo-field-1';
-  const cropCycleId = farmContext?.crop?.id || 'demo-crop-1';
-  const hasActiveCrop = Boolean(farmContext?.crop || farmer?.active_crop || farmContext?.crop_cycles?.length > 0);
+  // Handle switching active plot / crop cycle from My Farm Overview
+  const handleSelectCycle = ({ field_id, crop_cycle_id }) => {
+    setSelectedFieldId(field_id || null);
+    setSelectedCropCycleId(crop_cycle_id || null);
+    loadContext(farmer?.phone, { fieldId: field_id || null, cropCycleId: crop_cycle_id || null });
+  };
+
+  // Use backend's authoritative active crop cycle only (never fall back to stale cancelled crops)
+  const activeCropName = farmContext
+    ? farmContext.crop?.crop_name || farmContext.active_crop_cycles?.[0]?.crop_name || ''
+    : '';
+  const cropAge = farmContext?.crop
+    ? (farmContext?.cropStage?.crop_age_days ?? farmContext?.crop?.crop_age_days ?? null)
+    : null;
+  const fieldId = farmContext?.field?.id || null;
+  const cropCycleId = farmContext?.crop?.id || null;
+  const hasActiveCrop = Boolean(farmContext?.crop);
 
   return (
     <div className="farmer-pillar-container" style={{ maxWidth: activePillar === 'MANDI' ? '1180px' : '720px', margin: '0 auto', padding: '16px 16px 80px' }}>
@@ -113,7 +174,7 @@ export default function FarmerPillarHome() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '1.75rem' }}>🌱</span>
+            <span style={{ fontSize: '1.75rem' }}></span>
             <div>
               <div style={{ fontWeight: '900', fontSize: '1.0625rem', color: '#14532d' }}>
                 {currentLang === 'te' ? 'పంట విజయవంతంగా జోడించబడింది!' : 'Crop Plan Added to My Farm!'}
@@ -144,11 +205,19 @@ export default function FarmerPillarHome() {
         </div>
       )}
 
+      {/* MULTI-PLOT, ACTIVE CYCLES, ENTERPRISES & HISTORY OVERVIEW (Stage 3) */}
+      <MyFarmPortfolioOverview
+        farmContext={farmContext}
+        selectedCropCycleId={selectedCropCycleId}
+        onSelectCycle={handleSelectCycle}
+        language={currentLang}
+      />
+
       {/* MULTI-FIELD SWITCHER BAR IF MULTIPLE FIELDS EXIST */}
       {farmContext?.fields && farmContext.fields.length > 1 && (
         <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '10px 14px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.875rem', fontWeight: '700', color: '#334155' }}>
-            <span>🏡</span>
+            <span></span>
             <span>{currentLang === 'te' ? 'పొలం ఎంపిక:' : 'Active Field:'}</span>
             <span style={{ color: '#15803d' }}>{farmContext.field?.name || 'Field 1'} ({farmContext.field?.area_acres || 2} acres)</span>
           </div>
@@ -163,7 +232,7 @@ export default function FarmerPillarHome() {
 
       {/* Voice-First Assistant Hero */}
       <VoiceAssistantHero
-        farmer={farmContext?.farmer || farmer || { name: 'రమేష్', phone: '9876543210', village: 'మేడ్చల్' }}
+        farmer={farmContext?.farmer || farmer || { name: 'Farmer', phone: '', village: '' }}
         activeCrop={activeCropName}
         cropAge={cropAge}
         farmContext={farmContext}

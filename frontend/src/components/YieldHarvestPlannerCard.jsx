@@ -78,7 +78,7 @@ export default function YieldHarvestPlannerCard({
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '1.4rem' }}>🌾</span>
+          <span style={{ fontSize: '1.4rem' }}></span>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
               {currentLang === 'te' ? 'దిగుబడి అంచనా & కోత ప్రణాళిక' : 'Yield Estimation & Harvest Planning'}
@@ -146,7 +146,7 @@ export default function YieldHarvestPlannerCard({
               </div>
 
               <div style={{ fontSize: '0.75rem', color: '#64748b', fontStyle: 'italic', marginBottom: '12px' }}>
-                ℹ️ {yieldData.disclaimer}
+                ℹ {yieldData.disclaimer}
               </div>
 
               {/* Factors */}
@@ -155,7 +155,7 @@ export default function YieldHarvestPlannerCard({
                   {yieldData.factors.map((f, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#334155' }}>
                       <span style={{ color: f.impact === 'POSITIVE' ? '#16a34a' : f.impact === 'NEGATIVE' ? '#dc2626' : '#64748b', fontWeight: '800' }}>
-                        {f.impact === 'POSITIVE' ? '✓' : f.impact === 'NEGATIVE' ? '⚠' : '•'}
+                        {f.impact === 'POSITIVE' ? '✓' : f.impact === 'NEGATIVE' ? '' : '•'}
                       </span>
                       <span><strong>{f.name}:</strong> {f.description}</span>
                     </div>
@@ -176,7 +176,7 @@ export default function YieldHarvestPlannerCard({
               }}
             >
               <div style={{ fontWeight: '800', fontSize: '0.95rem', color: '#854d0e', marginBottom: '6px' }}>
-                🌾 {currentLang === 'te' ? 'అంచనా కోత సమయం & వాతావరణం' : 'Harvest Window & Preparation'}
+                 {currentLang === 'te' ? 'అంచనా కోత సమయం & వాతావరణం' : 'Harvest Window & Preparation'}
               </div>
 
               <div style={{ fontSize: '0.85rem', color: '#713f12', marginBottom: '6px' }}>
@@ -184,12 +184,12 @@ export default function YieldHarvestPlannerCard({
               </div>
 
               <div style={{ fontSize: '0.8rem', color: '#713f12', marginBottom: '8px' }}>
-                🌦️ <strong>{currentLang === 'te' ? 'వాతావరణ పరిశీలన:' : 'Weather Consideration:'}</strong> {harvestPlan.weather_consideration}
+                 <strong>{currentLang === 'te' ? 'వాతావరణ పరిశీలన:' : 'Weather Consideration:'}</strong> {harvestPlan.weather_consideration}
               </div>
 
               {harvestPlan.market_hint && (
                 <div style={{ fontSize: '0.8rem', color: '#15803d', fontWeight: '600' }}>
-                  💰 <strong>Mandi:</strong> {harvestPlan.market_hint}
+                   <strong>Mandi:</strong> {harvestPlan.market_hint}
                 </div>
               )}
             </div>

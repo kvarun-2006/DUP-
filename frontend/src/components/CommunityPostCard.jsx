@@ -18,6 +18,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
   // Comment Form state
   const [isCommentBoxOpen, setIsCommentBoxOpen] = useState(false);
   const [commentText, setCommentText] = useState('');
+  const [commentError, setCommentError] = useState('');
   const [isRecordingComment, setIsRecordingComment] = useState(false);
   const [commentVoiceRecorded, setCommentVoiceRecorded] = useState(false);
   const [recordingTimer, setRecordingTimer] = useState(0);
@@ -111,7 +112,11 @@ export default function CommunityPostCard({ post, onUpdate }) {
   // Submit comment
   const handleSubmitComment = (e) => {
     e.preventDefault();
-    if (!commentText.trim()) return;
+    if (!commentText.trim()) {
+      setCommentError('Please write or speak a comment before posting.');
+      return;
+    }
+    setCommentError('');
 
     // Retrieve active farmer or default
     let authorName = 'Fellow Farmer';
@@ -123,7 +128,6 @@ export default function CommunityPostCard({ post, onUpdate }) {
     addCommentToPost(post.id, {
       author: {
         name: authorName,
-        village: 'Ghatkesar Mandal',
         role: 'Farmer',
         is_officer: false,
       },
@@ -153,13 +157,13 @@ export default function CommunityPostCard({ post, onUpdate }) {
       <div className="post-header-row">
         <div className="author-identity-block">
           <div className="author-avatar-badge">
-            {post.crop_icon || '🌱'}
+            {post.crop_icon || ''}
           </div>
           <div>
             <div className="author-name-row">
               <strong className="author-name">{post.author?.name || 'Farmer'}</strong>
-              <span className="author-locality-badge">
-                📍 {post.approximate_location || 'Ghatkesar'}
+              <span className="author-locality-badge" data-testid={`post-distance-${post.id}`}>
+                 {post.distance_km != null ? `${Number(post.distance_km).toFixed(1)} km away` : (post.approximate_location || 'Nearby')}
               </span>
             </div>
             <div className="post-meta-sub">
@@ -176,7 +180,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
         {/* Origin indicator if from submitted problem */}
         {post.is_submitted_problem && (
           <div className="submitted-origin-tag" title="Originated from a verified field problem report">
-            <span>📋 From Field Report</span>
+            <span> From Field Report</span>
             {post.related_incident_ref && <small>#{post.related_incident_ref}</small>}
           </div>
         )}
@@ -185,7 +189,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
       {/* 2. Crop & Title */}
       <div className="post-crop-banner">
         <span className="crop-pill">
-          {post.crop_icon || '🌱'} {post.crop}
+          {post.crop_icon || ''} {post.crop}
         </span>
         <h3 className="post-headline">{post.title || `${post.crop || 'Field'} Observation`}</h3>
       </div>
@@ -205,12 +209,12 @@ export default function CommunityPostCard({ post, onUpdate }) {
           >
             {isPlayingAudio ? (
               <>
-                <span className="audio-wave-anim">🔊 ⏹️</span>
+                <span className="audio-wave-anim"> ⏹</span>
                 <span>Stop Listening</span>
               </>
             ) : (
               <>
-                <span>🔊 Hear in {langKey.toUpperCase()}</span>
+                <span> Hear in {langKey.toUpperCase()}</span>
               </>
             )}
           </button>
@@ -222,7 +226,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
               onClick={() => setShowOriginal(!showOriginal)}
               data-testid={`translate-toggle-${post.id}`}
             >
-              {showOriginal ? `🌐 Show Translated (${langKey.toUpperCase()})` : `🌐 View Original (${originalLangName})`}
+              {showOriginal ? `Show Translated (${langKey.toUpperCase()})` : `View Original (${originalLangName})`}
             </button>
           )}
         </div>
@@ -232,7 +236,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
       {post.has_voice && (
         <div className="post-voice-note-card" data-testid={`post-voice-note-${post.id}`}>
           <div className="voice-note-info">
-            <span className="voice-mic-icon">🎙️</span>
+            <span className="voice-mic-icon"></span>
             <div>
               <strong>Original Farmer Voice Description</strong>
               <small>Recorded in field ({post.voice_duration || '0:28'})</small>
@@ -243,7 +247,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
             className="btn btn-sm btn-voice-play"
             onClick={handleToggleVoicePlayback}
           >
-            {isPlayingVoiceRecord ? `⏸️ Pause (${voicePlaybackSeconds}s)` : '▶️ Play Voice'}
+            {isPlayingVoiceRecord ? `⏸ Pause (${voicePlaybackSeconds}s)` : '▶ Play Voice'}
           </button>
         </div>
       )}
@@ -258,7 +262,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
             loading="lazy"
             onClick={() => setIsImageOpen(true)}
           />
-          <small className="photo-caption">🔍 Click photo to expand crop symptom view</small>
+          <small className="photo-caption"> Click photo to expand crop symptom view</small>
         </div>
       )}
 
@@ -286,7 +290,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
           onClick={handlePostWorkedForMe}
           data-testid={`worked-for-me-post-${post.id}`}
         >
-          <span>👍</span>
+          <span></span>
           <strong>Worked for Me</strong>
           <span className="worked-count-badge">{post.worked_for_me_count || 0} farmers</span>
         </button>
@@ -297,7 +301,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
           onClick={() => setIsCommentBoxOpen(!isCommentBoxOpen)}
           data-testid={`toggle-comments-${post.id}`}
         >
-          <span>💬</span>
+          <span></span>
           <span>Comments ({sortedComments.length})</span>
         </button>
       </div>
@@ -317,6 +321,11 @@ export default function CommunityPostCard({ post, onUpdate }) {
               />
             </div>
 
+            {commentError && (
+              <div style={{ color: '#b91c1c', fontSize: '0.8rem', marginBottom: '6px', fontWeight: '600' }}>
+                {commentError}
+              </div>
+            )}
             <div className="comment-voice-action-row">
               <button
                 type="button"
@@ -324,7 +333,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
                 onClick={handleStartVoiceComment}
                 disabled={isRecordingComment}
               >
-                {isRecordingComment ? `🎙️ Listening (${recordingTimer}s)...` : '🎙️ Speak Comment Instead'}
+                {isRecordingComment ? `Listening (${recordingTimer}s)...` : 'Speak Comment Instead'}
               </button>
 
               {commentVoiceRecorded && (
@@ -346,7 +355,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
         {sortedComments.length > 0 && (
           <div className="comments-stream">
             <div className="comments-header-label">
-              <span>🌾 Practical Farmer Solutions & Official AEO Guidance</span>
+              <span> Practical Farmer Solutions & Official AEO Guidance</span>
               <small>Sorted by highest "Worked for Me" confirmation</small>
             </div>
 
@@ -366,11 +375,11 @@ export default function CommunityPostCard({ post, onUpdate }) {
                       <strong>{comment.author?.name}</strong>
                       {comment.is_officer ? (
                         <span className="badge-aeo-official">
-                          🛡️ Official AEO Guidance
+                           Official AEO Guidance
                         </span>
                       ) : (
                         <span className="badge-farmer-role">
-                          {comment.author?.village ? `📍 ${comment.author.village}` : '🌾 Farmer'}
+                          {comment.author?.village ? ` ${comment.author.village}` : 'Farmer'}
                         </span>
                       )}
                     </div>
@@ -388,7 +397,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
                       onClick={() => handleCommentWorkedForMe(comment.id)}
                       data-testid={`worked-for-me-comment-${comment.id}`}
                     >
-                      <span>👍 Worked for Me</span>
+                      <span> Worked for Me</span>
                       <b>{comment.worked_for_me_count || 0} farmers</b>
                     </button>
 
@@ -398,7 +407,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
                       onClick={() => speakText(commentDisplay, langKey)}
                       title="Hear this comment"
                     >
-                      🔊 Hear
+                       Hear
                     </button>
                   </div>
                 </div>

@@ -84,7 +84,7 @@ export default function CommunityConfirmationSection({
     <section className="evidence-panel community-panel" data-testid="community-confirmation-section">
       <div className="evidence-panel-header">
         <div className="panel-title-wrap">
-          <span className="panel-icon">👥</span>
+          <span className="panel-icon"></span>
           <div>
             <h3 className="panel-title">Community Confirmation</h3>
             <span className="panel-subtitle">Nearby farmer feedback &amp; corroboration</span>
@@ -98,11 +98,11 @@ export default function CommunityConfirmationSection({
         <div className="community-context-row" data-testid="community-context-row">
           {hasNearby ? (
             <div className="nearby-alert-pill">
-              📍 <strong>{nearbyCount > 0 ? `${nearbyCount} nearby complaint${nearbyCount > 1 ? 's' : ''}` : 'Nearby complaints'}</strong> reported in this area
+               <strong>{nearbyCount > 0 ? `${nearbyCount} nearby complaint${nearbyCount > 1 ? 's' : ''}` : 'Nearby complaints'}</strong> reported in this area
             </div>
           ) : (
             <div className="isolated-notice-pill">
-              🌱 Single isolated report &bull; No other nearby complaints recorded yet
+               Single isolated report &bull; No other nearby complaints recorded yet
             </div>
           )}
         </div>
@@ -112,28 +112,28 @@ export default function CommunityConfirmationSection({
           <div className="comm-stat-cell comm-stat-yes" data-testid="comm-stat-yes">
             <span className="comm-count" data-testid="comm-yes-count">{yes}</span>
             <span className="comm-label">
-              <span className="comm-icon">👍</span> Farmers Confirmed (Yes)
+              <span className="comm-icon"></span> Farmers Confirmed (Yes)
             </span>
           </div>
 
           <div className="comm-stat-cell comm-stat-no" data-testid="comm-stat-no">
             <span className="comm-count" data-testid="comm-no-count">{no}</span>
             <span className="comm-label">
-              <span className="comm-icon">👎</span> Said No
+              <span className="comm-icon"></span> Said No
             </span>
           </div>
 
           <div className="comm-stat-cell comm-stat-notsure" data-testid="comm-stat-notsure">
             <span className="comm-count" data-testid="comm-notsure-count">{notSure}</span>
             <span className="comm-label">
-              <span className="comm-icon">❓</span> Said Not Sure
+              <span className="comm-icon"></span> Said Not Sure
             </span>
           </div>
 
           <div className="comm-stat-cell comm-stat-total" data-testid="comm-stat-total">
             <span className="comm-count" data-testid="comm-total-count">{total}</span>
             <span className="comm-label">
-              <span className="comm-icon">📊</span> Total Responses
+              <span className="comm-icon"></span> Total Responses
             </span>
           </div>
         </div>
@@ -164,7 +164,7 @@ export default function CommunityConfirmationSection({
 
               {submitError && (
                 <div className="form-error-banner" data-testid="confirmation-error-msg">
-                  ⚠️ {submitError}
+                   {submitError}
                 </div>
               )}
 
@@ -188,7 +188,7 @@ export default function CommunityConfirmationSection({
                       onChange={(e) => setSelectedResponse(e.target.value)}
                       data-testid="radio-response-yes"
                     />
-                    <span className="choice-title">👍 YES</span>
+                    <span className="choice-title"> YES</span>
                     <span className="choice-sub">I&apos;ve seen this</span>
                   </label>
 
@@ -203,7 +203,7 @@ export default function CommunityConfirmationSection({
                       onChange={(e) => setSelectedResponse(e.target.value)}
                       data-testid="radio-response-no"
                     />
-                    <span className="choice-title">👎 NO</span>
+                    <span className="choice-title"> NO</span>
                     <span className="choice-sub">Haven&apos;t seen this</span>
                   </label>
 
@@ -218,7 +218,7 @@ export default function CommunityConfirmationSection({
                       onChange={(e) => setSelectedResponse(e.target.value)}
                       data-testid="radio-response-notsure"
                     />
-                    <span className="choice-title">❓ NOT SURE</span>
+                    <span className="choice-title"> NOT SURE</span>
                     <span className="choice-sub">Uncertain</span>
                   </label>
                 </div>
@@ -282,7 +282,7 @@ export default function CommunityConfirmationSection({
 
         {/* Safety Disclaimer Banner */}
         <div className="community-safety-note" data-testid="community-safety-note">
-          <span className="safety-icon">ℹ️</span>
+          <span className="safety-icon">ℹ</span>
           <span className="safety-text">
             <strong>Supporting Field Evidence:</strong> Community confirmations are farmer observations from nearby fields. This is not a confirmed disease or outbreak diagnosis. Official advisory requires AEO verification.
           </span>

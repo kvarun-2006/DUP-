@@ -298,7 +298,7 @@ export default function AudioRecorder({
     <div className="voice-recorder-card">
       {/* Header with Language Display */}
       <div className="voice-recorder-header">
-        <span className="voice-badge-title">🎙️ Voice Complaint</span>
+        <span className="voice-badge-title"> Voice Complaint</span>
         <span className="voice-language-pill">
           Language: <strong>{currentLanguageName}</strong>
         </span>
@@ -306,7 +306,7 @@ export default function AudioRecorder({
 
       {recorderError && (
         <div className="alert alert-error alert-sm" style={{ margin: '10px 14px' }}>
-          <span>⚠️ {recorderError}</span>
+          <span> {recorderError}</span>
         </div>
       )}
 
@@ -340,14 +340,14 @@ export default function AudioRecorder({
         <div className="voice-center-stage recording-mode">
           <div className="recording-status-banner">
             <span className="live-pulse-dot"></span>
-            <span className="recording-label">🔴 Recording...</span>
+            <span className="recording-label"> Recording...</span>
             <span className="live-timer-text">{formatDuration(recordingDuration)}</span>
           </div>
 
           <div className="live-transcript-box">
             <span className="live-label">LIVE PREVIEW (WHILE SPEAKING):</span>
             <p className="live-text-content">
-              {liveTranscript ? `"${liveTranscript}"` : '🎙️ Listening to your voice... Speak now in your language'}
+              {liveTranscript ? `"${liveTranscript}"` : 'Listening to your voice... Speak now in your language'}
             </p>
           </div>
 
@@ -411,7 +411,7 @@ export default function AudioRecorder({
                 </div>
               )}
 
-              {/* Action Buttons: [ ✏️ Edit ] [ 🔄 Record Again ] [ ✓ Confirm ] */}
+              {/* Action Buttons: [ Edit ] [ Record Again ] [ ✓ Confirm ] */}
               {!isConfirmed && (
                 <div className="transcript-verification-actions">
                   {!isEditing ? (
@@ -420,7 +420,7 @@ export default function AudioRecorder({
                       onClick={() => setIsEditing(true)}
                       className="btn btn-secondary btn-sm"
                     >
-                      ✏️ Edit
+                       Edit
                     </button>
                   ) : (
                     <button
@@ -438,7 +438,7 @@ export default function AudioRecorder({
                     className="btn btn-outline-danger btn-sm"
                     disabled={disabled}
                   >
-                    🔄 Record Again
+                     Record Again
                   </button>
 
                   <button
@@ -468,7 +468,7 @@ export default function AudioRecorder({
           ) : (
             <div className="transcript-fallback-card" style={{ marginTop: '14px', background: 'var(--color-bg-card, #f8fafc)', padding: '16px', borderRadius: '12px', border: '1px solid var(--color-border, #e2e8f0)' }}>
               <label className="edit-label" style={{ fontWeight: 600, display: 'block', marginBottom: '8px', color: 'var(--color-text-primary, #1e293b)' }}>
-                ✍️ Type or refine the issue from your voice recording:
+                 Type or refine the issue from your voice recording:
               </label>
               <textarea
                 className="form-textarea edit-transcript-input"
@@ -493,7 +493,7 @@ export default function AudioRecorder({
                   className="btn btn-secondary btn-sm"
                   disabled={disabled}
                 >
-                  🔄 Re-record Voice
+                   Re-record Voice
                 </button>
                 <button
                   type="button"
@@ -501,7 +501,7 @@ export default function AudioRecorder({
                   className="btn btn-outline-danger btn-sm"
                   disabled={disabled}
                 >
-                  🗑 Remove Audio
+                   Remove Audio
                 </button>
               </div>
             </div>
@@ -518,7 +518,7 @@ export default function AudioRecorder({
           {isConfirmed && extractedInsights && extractedInsights.agriculture_related === false && (
             <div className="alert alert-warning" style={{ marginTop: '16px', padding: '14px', borderRadius: '8px', border: '1px solid #fde68a', backgroundColor: '#fffbeb' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <span style={{ fontSize: '1.4rem' }}>🌾</span>
+                <span style={{ fontSize: '1.4rem' }}></span>
                 <div>
                   <strong style={{ display: 'block', marginBottom: '4px', fontSize: '0.95rem', color: '#78350f' }}>
                     Please describe an agricultural or farming problem:
@@ -532,7 +532,7 @@ export default function AudioRecorder({
                     className="btn btn-sm btn-primary"
                     style={{ fontSize: '0.85rem' }}
                   >
-                    🔄 Record Voice Again
+                     Record Voice Again
                   </button>
                 </div>
               </div>
@@ -582,7 +582,7 @@ export default function AudioRecorder({
             onClick={onToggleManualText}
             className="toggle-link-btn"
           >
-            ✍️ {isManualTextVisible ? 'Hide manual text box' : 'Prefer typing descriptions manually?'}
+             {isManualTextVisible ? 'Hide manual text box' : 'Prefer typing descriptions manually?'}
           </button>
         </div>
       )}

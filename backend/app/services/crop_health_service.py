@@ -24,7 +24,7 @@ from app.services.context_engine_service import get_farm_context
 from app.services.crop_knowledge_base import get_crop_knowledge
 from app.services.ai_provider_service import call_multimodal_vision, _clean_json_response
 from app.database.session import get_supabase_client
-from app.services.farm_service import create_activity
+from app.services.farm_service import record_farm_activity
 
 logger = logging.getLogger("rythubandhu.crop_health_service")
 
@@ -245,7 +245,7 @@ async def assess_crop_health(
     # 4. Record Activity in Farm Memory
     if field_id:
         try:
-            await create_activity(
+            await record_farm_activity(
                 field_id=field_id,
                 crop_cycle_id=crop_cycle_id,
                 activity_type="crop_health_check",

@@ -34,9 +34,22 @@ export async function submitIncident({
   photo_files = [],
   photos = [],
   audio_file = null,
+  client_submission_id = null,
+  timeout_ms = 90000,
 }) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  let timeoutId = null;
+
   try {
     let response;
+    const headers = {};
+    if (client_submission_id) {
+      headers['Idempotency-Key'] = client_submission_id;
+    }
+
+    if (controller && timeout_ms > 0) {
+      timeoutId = setTimeout(() => controller.abort(), timeout_ms);
+    }
 
     const allPhotoFiles = [...(photo_files || [])];
     if (photo_file && !allPhotoFiles.includes(photo_file)) {
@@ -52,6 +65,7 @@ export async function submitIncident({
       if (language) formData.append('language', language);
       if (latitude !== null && latitude !== undefined) formData.append('latitude', latitude);
       if (longitude !== null && longitude !== undefined) formData.append('longitude', longitude);
+      if (client_submission_id) formData.append('client_submission_id', client_submission_id);
 
       // Append all photos up to 4
       allPhotoFiles.slice(0, 4).forEach((file) => {
@@ -59,10 +73,16 @@ export async function submitIncident({
       });
       if (audio_file) formData.append('audio', audio_file);
 
-      response = await fetch(`${API_BASE_URL}/api/v1/incidents/upload`, {
+      const fetchOpts = {
         method: 'POST',
         body: formData,
-      });
+        signal: controller ? controller.signal : undefined,
+      };
+      if (Object.keys(headers).length > 0) {
+        fetchOpts.headers = headers;
+      }
+
+      response = await fetch(`${API_BASE_URL}/api/v1/incidents/upload`, fetchOpts);
     } else {
       const payload = {
         farmer_name: farmer_name.trim(),
@@ -74,17 +94,27 @@ export async function submitIncident({
         longitude: longitude !== null && longitude !== undefined ? parseFloat(longitude) : null,
         photos: photos && photos.length > 0 ? photos.slice(0, 4) : undefined,
       };
+      if (client_submission_id) {
+        payload.client_submission_id = client_submission_id;
+      }
 
       response = await fetch(`${API_BASE_URL}/api/v1/incidents`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...headers,
         },
         body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined,
       });
     }
 
-    const data = await response.json();
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
 
     if (!response.ok) {
       let errorMessage = 'Failed to submit incident. Please check your details.';
@@ -100,6 +130,10 @@ export async function submitIncident({
         errorMessage = data.message;
       }
       const err = new Error(errorMessage);
+      err.status = response.status;
+      const isUncertainGateway = response.status === 502 || response.status === 503 || response.status === 504;
+      err.isOfflineError = isUncertainGateway;
+      err.isUncertainOutcome = isUncertainGateway;
       if (data && typeof data.detail === 'object') {
         err.photo_retry_required = Boolean(data.detail.photo_retry_required);
         err.image_evaluations = data.detail.image_evaluations || [];
@@ -110,8 +144,16 @@ export async function submitIncident({
 
     return data;
   } catch (error) {
+    if (error?.name === 'AbortError' || error instanceof TypeError) {
+      error.isOfflineError = true;
+      error.isUncertainOutcome = true;
+    }
     console.error('Error submitting incident:', error);
     throw error;
+  } finally {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+    }
   }
 }
 
@@ -428,11 +470,18 @@ function communityProfilePayload() {
   }
 }
 
-export async function getCommunityPosts(limit = 30) {
+export async function getCommunityPosts(limit = 30, options = {}) {
+  const opts = typeof options === 'object' && options !== null ? options : {};
   const profile = communityProfilePayload();
   const params = new URLSearchParams({ limit: String(limit) });
   if (profile.farmer_id) params.set('current_farmer_id', profile.farmer_id);
   if (profile.farmer_phone) params.set('current_farmer_phone', profile.farmer_phone);
+  if (opts.latitude != null && opts.longitude != null) {
+    params.set('latitude', String(opts.latitude));
+    params.set('longitude', String(opts.longitude));
+  }
+  if (opts.radiusKm != null) params.set('radius_km', String(opts.radiusKm));
+  if (opts.scope) params.set('scope', String(opts.scope));
   const response = await fetch(`${API_BASE_URL}/api/v1/community/posts?${params.toString()}`);
   const data = await response.json();
   if (!response.ok) throw new Error(data?.detail?.message || data?.message || 'Failed to load farmer community');
@@ -532,6 +581,20 @@ export async function markCommunityCommentHelpful(commentId, overrides = {}) {
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data?.detail?.message || data?.message || 'Failed to mark comment Helpful');
+  return data;
+}
+
+export async function deleteCommunityComment(commentId, overrides = {}) {
+  const profile = { ...communityProfilePayload(), ...overrides };
+  const params = new URLSearchParams();
+  if (profile.farmer_id) params.set('farmer_id', profile.farmer_id);
+  if (profile.farmer_phone) params.set('farmer_phone', profile.farmer_phone);
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/community/comments/${encodeURIComponent(commentId)}?${params.toString()}`,
+    { method: 'DELETE' }
+  );
+  const data = await response.json();
+  if (!response.ok) throw new Error(data?.detail?.message || data?.message || 'Failed to delete comment');
   return data;
 }
 
@@ -1266,13 +1329,15 @@ export async function getWeatherContext({ latitude = null, longitude = null } = 
   }
 }
 
-export async function getUnifiedFarmContext({ farmerId = null, phone = null, fieldId = null } = {}) {
+export async function getUnifiedFarmContext({ farmerId = null, phone = null, fieldId = null, cropCycleId = null } = {}) {
   try {
     let url = `${API_BASE_URL}/api/v1/farmer/context`;
+    const params = new URLSearchParams();
+    if (cropCycleId) params.append('crop_cycle_id', cropCycleId);
     if (fieldId) {
-      url = `${API_BASE_URL}/api/v1/fields/${fieldId}/context`;
+      const qs = params.toString();
+      url = `${API_BASE_URL}/api/v1/fields/${fieldId}/context${qs ? `?${qs}` : ''}`;
     } else {
-      const params = new URLSearchParams();
       if (farmerId) params.append('farmer_id', farmerId);
       if (phone) params.append('phone', phone);
       url += `?${params.toString()}`;
@@ -2109,6 +2174,114 @@ export default {
   updateAeoCaseOutcome,
   API_BASE_URL,
 };
+
+/**
+ * Plan My Crop 2.0 — Smart Farm Portfolio APIs
+ */
+export async function recommendFarmPortfolios(payload) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/portfolios/recommend`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.detail?.message || data?.detail || 'Failed to generate portfolio recommendations.');
+  }
+  return data;
+}
+
+export async function validatePortfolioAllocations(payload) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/portfolios/validate-allocations`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.detail?.message || data?.detail || 'Failed to validate allocations.');
+  }
+  return data;
+}
+
+export async function createPortfolioPlan(payload) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/portfolios`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.detail?.message || data?.detail || 'Failed to create portfolio plan.');
+  }
+  return data;
+}
+
+export async function approvePortfolioPlan(portfolioId, payload = {}) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/portfolios/${portfolioId}/approve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.detail?.message || data?.detail || 'Failed to approve portfolio plan.');
+  }
+  return data;
+}
+
+export async function listFarmPortfolios(farmId) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/portfolios/farms/${farmId}`);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.detail?.message || data?.detail || 'Failed to load portfolios.');
+  }
+  return data;
+}
+
+export async function approveUnifiedPlan(payload) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/portfolios/approve-unified`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.detail?.message || data?.detail || 'Failed to save approved plan.');
+  }
+  return data;
+}
+
+export async function getCropCycleDailyPlan({ cropCycleId, language = 'en' }) {
+  if (!cropCycleId) {
+    throw new Error('cropCycleId is required');
+  }
+  const params = new URLSearchParams({ language: language || 'en' });
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/portfolios/crop-cycles/${encodeURIComponent(cropCycleId)}/daily-plan?${params.toString()}`
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.detail?.message || data?.detail || 'Failed to load daily plan.');
+  }
+  return data;
+}
+
+export async function getEnterpriseDailyPlan({ enterpriseId, language = 'en' }) {
+  if (!enterpriseId) {
+    throw new Error('enterpriseId is required');
+  }
+  const params = new URLSearchParams({ language: language || 'en' });
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/portfolios/enterprises/${encodeURIComponent(enterpriseId)}/daily-plan?${params.toString()}`
+  );
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.detail?.message || data?.detail || 'Failed to load enterprise daily plan.');
+  }
+  return data;
+}
+
 
 
 

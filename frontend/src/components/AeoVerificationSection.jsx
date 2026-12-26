@@ -123,7 +123,7 @@ export default function AeoVerificationSection({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.4rem' }}>🛡️</span>
+            <span style={{ fontSize: '1.4rem' }}></span>
             <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '700', color: '#1e293b' }}>
               Official AEO Verification &amp; Authority Decision
             </h3>
@@ -191,7 +191,7 @@ export default function AeoVerificationSection({
             fontSize: '0.875rem',
           }}
         >
-          ⚠️ {errorMsg}
+           {errorMsg}
         </div>
       )}
 
@@ -204,9 +204,9 @@ export default function AeoVerificationSection({
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             {[
               { id: 'CONFIRMED', label: 'Confirm AI Hypothesis', icon: '✓', color: '#10b981' },
-              { id: 'MODIFIED', label: 'Modify / Correct Diagnosis', icon: '✏️', color: '#3b82f6' },
+              { id: 'MODIFIED', label: 'Modify / Correct Diagnosis', icon: '', color: '#3b82f6' },
               { id: 'REJECTED', label: 'Reject / Inconclusive Evidence', icon: '✕', color: '#ef4444' },
-              { id: 'ESCALATED', label: 'Escalate to Specialist / DAO', icon: '⬆️', color: '#8b5cf6' },
+              { id: 'ESCALATED', label: 'Escalate to Specialist / DAO', icon: '⬆', color: '#8b5cf6' },
             ].map((opt) => (
               <button
                 key={opt.id}
@@ -281,10 +281,10 @@ export default function AeoVerificationSection({
                 boxSizing: 'border-box',
               }}
             >
-              <option value="CRITICAL">🔴 CRITICAL (Immediate Multi-Acre Intervention Required)</option>
-              <option value="HIGH">🟠 HIGH (Urgent Action within 24 Hours)</option>
-              <option value="MEDIUM">🟡 MEDIUM (Routine Visit / Advisory within 48 Hours)</option>
-              <option value="LOW">🟢 LOW (Standard Monitoring / Minor Symptoms)</option>
+              <option value="CRITICAL"> CRITICAL (Immediate Multi-Acre Intervention Required)</option>
+              <option value="HIGH"> HIGH (Urgent Action within 24 Hours)</option>
+              <option value="MEDIUM"> MEDIUM (Routine Visit / Advisory within 48 Hours)</option>
+              <option value="LOW"> LOW (Standard Monitoring / Minor Symptoms)</option>
             </select>
           </div>
         </div>
@@ -420,7 +420,7 @@ export default function AeoVerificationSection({
         {/* Grounded Government Support Recommendation */}
         <div style={{ marginBottom: '20px', padding: '14px', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
           <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#1e293b', marginBottom: '6px' }}>
-            🏛️ Endorse Eligible Government Programs
+             Endorse Eligible Government Programs
           </label>
           <p style={{ margin: '0 0 10px', fontSize: '0.75rem', color: '#64748b' }}>
             Check schemes to include in the farmer's official advisory note for insurance claims and input assistance.

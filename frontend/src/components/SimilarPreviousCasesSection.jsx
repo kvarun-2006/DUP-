@@ -65,7 +65,7 @@ export default function SimilarPreviousCasesSection({ incident }) {
     <div className="card aeo-similar-cases-card" data-testid="aeo-similar-previous-cases">
       <div className="aeo-section-header">
         <div className="header-title-group">
-          <span className="section-icon">🔄</span>
+          <span className="section-icon"></span>
           <div>
             <h3 className="section-title">Similar Previous Cases</h3>
             <p className="section-subtitle">
@@ -86,7 +86,7 @@ export default function SimilarPreviousCasesSection({ incident }) {
         </div>
       ) : confirmations.length === 0 ? (
         <div className="empty-similar-state">
-          <span className="empty-icon">ℹ️</span>
+          <span className="empty-icon">ℹ</span>
           <p>No similar historical cases were confirmed by the farmer for this complaint.</p>
           <small className="text-muted">
             The Similar Issues Check is optional and does not affect normal AEO investigation.
@@ -105,7 +105,7 @@ export default function SimilarPreviousCasesSection({ incident }) {
                 <div className="confirmed-item-header">
                   <div className="confirmed-case-ref">
                     <strong className="case-ref-code">Case #{shortId}</strong>
-                    <span className="crop-tag">🌾 {conf.matched_crop || incident.crop || 'Crop'}</span>
+                    <span className="crop-tag"> {conf.matched_crop || incident.crop || 'Crop'}</span>
                     <span className={`status-tag status-${(conf.matched_status || 'REPORTED').toLowerCase()}`}>
                       {conf.matched_status || 'RECORDED'}
                     </span>

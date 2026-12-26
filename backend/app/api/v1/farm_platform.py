@@ -338,7 +338,10 @@ async def get_weather(
 # ==============================================================================
 
 @router.get("/fields/{field_id}/context", summary="Get Complete Farm Context for a Field")
-async def get_context_for_field(field_id: str = Path(...)):
+async def get_context_for_field(
+    field_id: str = Path(...),
+    crop_cycle_id: Optional[str] = Query(None),
+):
     field = await get_field_by_id(field_id)
     if not field:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Field not found.")
@@ -346,19 +349,20 @@ async def get_context_for_field(field_id: str = Path(...)):
     farm = await get_farm_by_id(field["farm_id"])
     farmer_id = farm.get("farmer_id") if farm else None
 
-    ctx = await get_farm_context(farmer_id=farmer_id, field_id=field_id)
+    ctx = await get_farm_context(farmer_id=farmer_id, field_id=field_id, crop_cycle_id=crop_cycle_id)
     return ctx
 
 
 @router.get("/farmer/context", summary="Get Unified Farm Context for a Farmer")
 async def get_context_for_farmer(
     farmer_id: Optional[str] = Query(None),
-    phone: Optional[str] = Query(None)
+    phone: Optional[str] = Query(None),
+    crop_cycle_id: Optional[str] = Query(None),
 ):
     if not farmer_id and not phone:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="farmer_id or phone required.")
 
-    ctx = await get_farm_context(farmer_id=farmer_id, farmer_phone=phone)
+    ctx = await get_farm_context(farmer_id=farmer_id, farmer_phone=phone, crop_cycle_id=crop_cycle_id)
     return ctx
 
 

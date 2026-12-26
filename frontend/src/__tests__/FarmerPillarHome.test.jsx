@@ -155,7 +155,7 @@ describe('Foundation Layer: Three-Pillar Farm Decision Platform', () => {
     );
 
     expect(screen.getByText('Red soil')).toBeInTheDocument();
-    expect(screen.getByText('📝 Farmer Stated')).toBeInTheDocument();
+    expect(screen.getByText('Farmer Stated')).toBeInTheDocument();
     expect(screen.getByText(/ఖచ్చితమైన pH & N-P-K|Exact pH & NPK/i)).toBeInTheDocument();
   });
 

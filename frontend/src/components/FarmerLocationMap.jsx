@@ -184,7 +184,7 @@ export default function FarmerLocationMap({ incident }) {
             align-items: center;
             justify-content: center;
           ">
-            <span style="transform: rotate(45deg); font-size: 18px;">🌾</span>
+            <span style="transform: rotate(45deg); font-size: 18px;"></span>
           </div>
         `,
         iconSize: [38, 38],
@@ -208,8 +208,8 @@ export default function FarmerLocationMap({ incident }) {
         .bindPopup(`
           <div style="font-family: inherit; min-width: 180px; padding: 4px;">
             <strong style="color: #0f172a; font-size: 14px; display: block;">${farmerName}&apos;s Field</strong>
-            <span style="color: #15803d; font-weight: 700; font-size: 12px;">🌾 Crop: ${crop}</span><br />
-            <span style="color: #64748b; font-size: 11px;">📍 ${village}, ${district}</span><br />
+            <span style="color: #15803d; font-weight: 700; font-size: 12px;"> Crop: ${crop}</span><br />
+            <span style="color: #64748b; font-size: 11px;"> ${village}, ${district}</span><br />
             <span style="color: #334155; font-size: 10px; font-family: monospace;">GPS: ${coords.lat.toFixed(5)}° N, ${coords.lng.toFixed(5)}° E</span>
           </div>
         `)
@@ -256,7 +256,7 @@ export default function FarmerLocationMap({ incident }) {
       {/* Map Card Header */}
       <div className="map-card-header">
         <div className="map-title-wrap">
-          <span className="map-hdr-icon">🛰️</span>
+          <span className="map-hdr-icon"></span>
           <div>
             <h3 className="map-title">Farmer&apos;s Field Real-Time Location Map</h3>
             <span className="map-subtitle">
@@ -274,7 +274,7 @@ export default function FarmerLocationMap({ incident }) {
               onClick={() => handleLayerSwitch('satellite')}
               data-testid="map-satellite-btn"
             >
-              🛰️ Satellite View
+               Satellite View
             </button>
             <button
               type="button"
@@ -282,7 +282,7 @@ export default function FarmerLocationMap({ incident }) {
               onClick={() => handleLayerSwitch('street')}
               data-testid="map-street-btn"
             >
-              🗺️ Street Map
+               Street Map
             </button>
           </div>
 
@@ -293,7 +293,7 @@ export default function FarmerLocationMap({ incident }) {
             className="btn btn-sm btn-outline btn-google-maps"
             data-testid="open-google-maps-btn"
           >
-            📍 Open in Google Maps ↗
+             Open in Google Maps ↗
           </a>
         </div>
       </div>
@@ -307,14 +307,14 @@ export default function FarmerLocationMap({ incident }) {
       <div className="map-card-footer">
         <div className="coord-chips-row">
           <span className="coord-chip" data-testid="coord-lat-lng">
-            📍 <strong>Latitude:</strong> {coords.lat.toFixed(5)}° N &bull; <strong>Longitude:</strong> {coords.lng.toFixed(5)}° E
+             <strong>Latitude:</strong> {coords.lat.toFixed(5)}° N &bull; <strong>Longitude:</strong> {coords.lng.toFixed(5)}° E
           </span>
           <span className="source-chip">
-            📡 Source: <strong>{incident?.location_source || (coords.isFallback ? 'Telangana Agricultural Zone' : 'High-Accuracy GPS')}</strong>
+             Source: <strong>{incident?.location_source || (coords.isFallback ? 'Telangana Agricultural Zone' : 'High-Accuracy GPS')}</strong>
           </span>
         </div>
         <span className="accuracy-note">
-          🌱 Radius indicator shows approx 120m agricultural plot boundary around the farm coordinates.
+           Radius indicator shows approx 120m agricultural plot boundary around the farm coordinates.
         </span>
       </div>
     </div>
