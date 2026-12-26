@@ -592,9 +592,17 @@ async def list_portfolios_for_farm(farm_id: str) -> List[Dict[str, Any]]:
             p_res = client.table("portfolio_plans").select("*").eq("farm_id", farm_id).order("created_at", desc=True).execute()
             if p_res.data is not None:
                 results = []
+                portfolio_ids = [p["id"] for p in p_res.data]
+                grouped = {}
+                if portfolio_ids:
+                    a_res = client.table("land_allocations").select("*").in_("portfolio_id", portfolio_ids).execute()
+                    for a in (a_res.data or []):
+                        grouped.setdefault(str(a.get("portfolio_id")), []).append(a)
                 for p in p_res.data:
-                    a_res = client.table("land_allocations").select("*").eq("portfolio_id", p["id"]).execute()
-                    results.append({**p, "allocations": a_res.data or []})
+                    allocs = grouped.get(str(p["id"]), [])
+                    if not allocs:
+                        allocs = grouped.get(p["id"], [])
+                    results.append({**p, "allocations": allocs})
                 return results
         except Exception as e:
             logger.warning(f"[PortfolioService] Supabase list portfolios fallback: {e}")

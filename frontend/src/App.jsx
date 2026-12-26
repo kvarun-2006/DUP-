@@ -1,21 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
-import FarmerPage from './pages/FarmerPage';
 import OfficerLoginPage from './pages/OfficerLoginPage';
-import AeoDashboard from './pages/AeoDashboard';
-import CommunityPage from './pages/CommunityPage';
-import MyIssuesPage from './pages/MyIssuesPage';
-import ComplaintJourneyPage from './pages/ComplaintJourneyPage';
-import PlanMyCropPage from './pages/PlanMyCropPage';
-import FarmerPillarHome from './pages/FarmerPillarHome';
 import LanguageSelector from './components/LanguageSelector';
-import MandiIntelligencePanel from './components/MandiIntelligencePanel';
 import AuthModal from './components/AuthModal';
 import FarmerNotificationDrawer from './components/FarmerNotificationDrawer';
 import { getUnreadNotificationsCount } from './services/communityDataStore';
 import { startOfflineSyncListeners, OFFLINE_SYNCED_EVENT } from './services/offlineSyncManager';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
+
+// Route-level code splitting: heavy pages load on demand so the initial
+// bundle stays small. LandingPage / login stay eager for first paint.
+const FarmerPage = lazy(() => import('./pages/FarmerPage'));
+const AeoDashboard = lazy(() => import('./pages/AeoDashboard'));
+const CommunityPage = lazy(() => import('./pages/CommunityPage'));
+const MyIssuesPage = lazy(() => import('./pages/MyIssuesPage'));
+const ComplaintJourneyPage = lazy(() => import('./pages/ComplaintJourneyPage'));
+const PlanMyCropPage = lazy(() => import('./pages/PlanMyCropPage'));
+const FarmerPillarHome = lazy(() => import('./pages/FarmerPillarHome'));
+const MandiIntelligencePanel = lazy(() => import('./components/MandiIntelligencePanel'));
 
 function MandiPage() {
   return (
@@ -613,6 +616,13 @@ function MainLayout() {
 
       {/* Main Content */}
       <main className="main-content">
+        <Suspense
+          fallback={
+            <div style={{ padding: '40px 16px', textAlign: 'center', color: '#64748b', fontWeight: 600 }}>
+              Loading…
+            </div>
+          }
+        >
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/farm" element={<FarmerPillarHome />} />
@@ -629,6 +639,7 @@ function MainLayout() {
           <Route path="/aeo" element={<AeoDashboard />} />
           <Route path="/dashboard" element={<AeoDashboard />} />
         </Routes>
+        </Suspense>
       </main>
     </div>
   );

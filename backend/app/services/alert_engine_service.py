@@ -86,7 +86,7 @@ class AlertEngineService:
         # EVENT 2: COMMUNITY RISK ALERT
         # ----------------------------------------------------------------------
         for sig in community_signals:
-            if sig.get("crop", "").lower() == crop_name.lower():
+            if (sig.get("crop") or "").lower() == crop_name.lower():
                 report_count = sig.get("nearbyReportCount") or sig.get("report_count") or 5
                 time_win = sig.get("timeWindow", "recent")
                 
