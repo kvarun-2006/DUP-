@@ -117,7 +117,7 @@ function MainLayout() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span style={{ fontWeight: '800', fontSize: '1.05rem', color: '#ffffff', letterSpacing: '-0.01em' }}>
-                  KisaanSaathi
+                  DharVani
                 </span>
                 <span
                   style={{
@@ -173,7 +173,7 @@ function MainLayout() {
           <div className="navbar-left">
             <Link to="/" className="navbar-brand">
               <span className="brand-logo">🌱</span>
-              <span className="brand-name">{t.appName || 'KisaanSathi'}</span>
+              <span className="brand-name">{t.appName || 'DharVani'}</span>
             </Link>
 
             <nav className="nav-links">
@@ -544,7 +544,7 @@ function MainLayout() {
           <div className="footer-content">
             <div className="footer-brand">
               <span className="brand-logo">🌱</span>
-              <strong>{t.appName || 'KisaanSathi'}</strong>
+              <strong>{t.appName || 'DharVani'}</strong>
               <span className="footer-tagline">&mdash; {t.footerTitle}</span>
             </div>
             <p className="footer-subtext">

@@ -187,7 +187,7 @@ describe('Foundation Layer: Three-Pillar Farm Decision Platform', () => {
     );
 
     expect(screen.getByTestId('voice-hero-mic-btn')).toBeInTheDocument();
-    expect(screen.getByText(/ASK KISAANSAATHI|కిసాన్‌సాథి తో మాట్లాడండి/i)).toBeInTheDocument();
+    expect(screen.getByText(/ASK DHARVANI|ధ్‌వాణి తో మాట్లాడండి/i)).toBeInTheDocument();
     expect(screen.getAllByText(/మిరప ఉంది|Chilli/i).length).toBeGreaterThanOrEqual(1);
   });
 });

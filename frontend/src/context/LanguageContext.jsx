@@ -14,7 +14,7 @@ export const LANGUAGES = [
 export const translations = {
   en: {
     // Brand & Nav
-    appName: 'KisaanSathi',
+    appName: 'DharVani',
     tagline: 'Smart Crop Companion',
     navHome: 'Home',
     navServices: 'Services',
@@ -29,7 +29,7 @@ export const translations = {
 
     // Landing Page Hero
     heroBadge: 'Standing with farmers, at every step',
-    heroBrand: 'KisaanSathi',
+    heroBrand: 'DharVani',
     heroTitle: 'Smart Companion for Your Crop',
     heroDescription: 'Powered by multimodal AI to understand crop symptoms via voice, video & photos, delivering rapid, verified remedies from agricultural officers.',
     heroCta: 'Got a Problem? Report Now →',
@@ -37,7 +37,7 @@ export const translations = {
     
     // How It Works / User Flow
     howItWorksTitle: 'Our Workflow',
-    howItWorksSubtitle: 'How KisaanSathi turns crop questions into verified solutions in 4 simple steps',
+    howItWorksSubtitle: 'How DharVani turns crop questions into verified solutions in 4 simple steps',
     step1Num: '1',
     step1Title: 'Report Problem',
     step1Text: 'Describe your issue easily using voice recording, video scan, photos, or text in your native language.',
@@ -54,7 +54,7 @@ export const translations = {
     // AI Feature Deep Dive
     aiFeatureBadge: 'Multimodal AI Intelligence',
     aiFeatureTitle: 'A New Era for Agriculture Powered by AI',
-    aiFeatureDesc: 'Never struggle to identify complex pests or leaf diseases. With KisaanSathi, you can simply speak in your local language or record a short video of the affected crop.',
+    aiFeatureDesc: 'Never struggle to identify complex pests or leaf diseases. With DharVani, you can simply speak in your local language or record a short video of the affected crop.',
     aiFeature1: 'Accurate analysis powered by advanced multimodal AI vision & speech models',
     aiFeature2: 'Full support for Voice, Video scans, High-res Photos, and Text in regional dialects',
     aiFeature3: 'Instant preliminary guidance backed by official Agricultural Officer validation',
@@ -68,7 +68,7 @@ export const translations = {
     traditionalItem2: 'Accurate diagnostic data and remedies are hard to find',
     traditionalItem3: 'High travel and consultation expenses',
     traditionalItem4: 'Delayed advisory often leads to severe crop damage',
-    kisaanTitle: 'KisaanSathi',
+    kisaanTitle: 'DharVani',
     kisaanItem1: 'Instant 24/7 assistance anytime, anywhere from your farm',
     kisaanItem2: 'Cutting-edge AI + verified Agriculture Extension Officer advice',
     kisaanItem3: 'Zero cost & ultra easy to use in your native mother tongue',
@@ -86,7 +86,7 @@ export const translations = {
 
     // Bottom CTA Banner
     ctaBannerTitle: 'No more waiting for crop solutions!',
-    ctaBannerSubtitle: 'Take a step forward with KisaanSathi and secure your harvest today.',
+    ctaBannerSubtitle: 'Take a step forward with DharVani and secure your harvest today.',
     ctaBannerBtn: 'Report Issue Now →',
 
     // Farmer Page / Form
@@ -231,7 +231,7 @@ export const translations = {
 
   te: {
     // Brand & Nav
-    appName: 'కిసాన్‌సాథి',
+    appName: 'ధ్‌వాణి',
     tagline: 'రైతు సేవలు',
     navHome: 'హోమ్',
     navServices: 'సేవలు',
@@ -246,7 +246,7 @@ export const translations = {
 
     // Landing Page Hero
     heroBadge: 'రైతుకి తోడుగా, ప్రతి అడుగులో',
-    heroBrand: 'KisaanSathi',
+    heroBrand: 'DharVani',
     heroTitle: 'మీ పంటకు తెలివైన తోడు',
     heroDescription: 'AI ఆధారిత సాంకేతికతతో మీ సమస్యను అర్థం చేసుకుని, వేగంగా పరిష్కారాలను అందించే మీ నమ్మకమైన వ్యవసాయ సహకారి.',
     heroCta: 'సమస్య ఉందా? నివేదించండి →',
@@ -254,7 +254,7 @@ export const translations = {
 
     // How It Works / User Flow
     howItWorksTitle: 'మా పని విధానం',
-    howItWorksSubtitle: 'KisaanSathi తో 4 సులభమైన దశల్లో మీ పంట సమస్యకు పరిష్కారం పొందండి',
+    howItWorksSubtitle: 'DharVani తో 4 సులభమైన దశల్లో మీ పంట సమస్యకు పరిష్కారం పొందండి',
     step1Num: '1',
     step1Title: 'సమస్య నమోదు',
     step1Text: 'ఆడియో / వీడియో / ఫోటో / టెక్స్ట్ ద్వారా మీ పంట సమస్యను సులభంగా నమోదు చేయండి.',
@@ -279,13 +279,13 @@ export const translations = {
 
     // Comparison Section
     comparisonTitle: 'సంప్రదాయ విధానాలతో పోలిస్తే మనం ఎందుకు మెరుగ్గా?',
-    comparisonSubtitle: 'పాత పద్ధతులతో ఆలస్యం, ఖర్చు కాకుండా KisaanSathi తో వేగవంతమైన ప్రయోజనాలు',
+    comparisonSubtitle: 'పాత పద్ధతులతో ఆలస్యం, ఖర్చు కాకుండా DharVani తో వేగవంతమైన ప్రయోజనాలు',
     traditionalTitle: 'సంప్రదాయ విధానం',
     traditionalItem1: 'నిపుణులను కలిసేందుకు చాలా రోజుల సమయం పడుతుంది',
     traditionalItem2: 'ఖచ్చితమైన మరియు విశ్వసనీయ సమాచారం లభ్యం కాదు',
     traditionalItem3: 'ప్రయాణ ఖర్చులు, సమయం వృధా ఎక్కువ',
     traditionalItem4: 'సలహాలు ఆలస్యంగా లభించి పంట నష్టం పెరుగుతుంది',
-    kisaanTitle: 'KisaanSathi',
+    kisaanTitle: 'DharVani',
     kisaanItem1: 'ఎప్పుడైనా, ఎక్కడి నుంచైనా 24/7 తక్షణ సహాయం',
     kisaanItem2: 'AI & వ్యవసాయ విస్తరణ అధికారుల (AEO) అత్యుత్తమ సలహాలు',
     kisaanItem3: 'వాయిస్ లేదా యాప్‌లో మీ సొంత భాషలో సులభంగా ఉపయోగించండి',
@@ -303,7 +303,7 @@ export const translations = {
 
     // Bottom CTA Banner
     ctaBannerTitle: 'మీ పంట సమస్యకు ఇక వెయిట్ చేయాల్సిన అవసరం లేదు!',
-    ctaBannerSubtitle: 'KisaanSathi తో కలిసి ముందడుగు వేయండి, మీ పంటను కాపాడుకోండి.',
+    ctaBannerSubtitle: 'DharVani తో కలిసి ముందడుగు వేయండి, మీ పంటను కాపాడుకోండి.',
     ctaBannerBtn: 'ఇప్పుడే నమోదు చేయండి →',
 
     // Farmer Page / Form
@@ -381,7 +381,7 @@ export const translations = {
     btnReturnFarmer: '← రైతు సమస్య నమోదు పేజీకి వెళ్లండి',
 
     // Footer
-    footerTitle: 'కిసాన్‌సాథి &mdash; AI ఆధారిత రైతు సమస్యల పరిష్కార వేదిక',
+    footerTitle: 'ధ్‌వాణి &mdash; AI ఆధారిత రైతు సమస్యల పరిష్కార వేదిక',
     footerSubtext: 'రైతుల సమస్యలను నేరుగా వ్యవసాయ అధికారులకు మరియు AI ద్వారా వేగంగా చేరవేసే వేదిక.',
 
     // Crops List
@@ -463,7 +463,7 @@ export const translations = {
 
     // Landing Page Hero
     heroBadge: 'किसान के साथ, हर कदम पर',
-    heroBrand: 'KisaanSathi',
+    heroBrand: 'DharVani',
     heroTitle: 'आपकी फसल का स्मार्ट साथी',
     heroDescription: 'AI आधारित तकनीक से फसल की समस्याओं को समझकर तुरंत समाधान और कृषि अधिकारियों से विश्वसनीय सलाह प्रदान करने वाला मंच।',
     heroCta: 'समस्या है? अभी दर्ज करें →',
@@ -471,7 +471,7 @@ export const translations = {
 
     // How It Works / User Flow
     howItWorksTitle: 'हमारी कार्य प्रणाली',
-    howItWorksSubtitle: 'KisaanSathi के साथ 4 आसान चरणों में पाएं सटीक समाधान',
+    howItWorksSubtitle: 'DharVani के साथ 4 आसान चरणों में पाएं सटीक समाधान',
     step1Num: '1',
     step1Title: 'समस्या दर्ज करें',
     step1Text: 'आवाज (वॉयस), वीडियो स्कैन, फोटो या लिखकर आसानी से फसल की समस्या बताएं।',
@@ -496,13 +496,13 @@ export const translations = {
 
     // Comparison Section
     comparisonTitle: 'पारंपरिक तरीकों की तुलना में हम बेहतर क्यों?',
-    comparisonSubtitle: 'धीमे और महंगे तरीकों को छोड़ें, KisaanSathi से पाएं तुरंत समाधान',
+    comparisonSubtitle: 'धीमे और महंगे तरीकों को छोड़ें, DharVani से पाएं तुरंत समाधान',
     traditionalTitle: 'पारंपरिक तरीका',
     traditionalItem1: 'अधिकारियों या विशेषज्ञों से मिलने में कई दिन लग जाते हैं',
     traditionalItem2: 'सटीक और विश्वसनीय जानकारी मिलना कठिन',
     traditionalItem3: 'यात्रा व परामर्श का अधिक खर्च',
     traditionalItem4: 'देरी से समाधान मिलने पर फसल खराब हो जाती है',
-    kisaanTitle: 'KisaanSathi',
+    kisaanTitle: 'DharVani',
     kisaanItem1: 'खेत से कभी भी, कहीं भी 24/7 तत्काल सहायता',
     kisaanItem2: 'AI + प्रमाणित कृषि विस्तार अधिकारी की विशेषज्ञ सलाह',
     kisaanItem3: 'वॉयस या मोबाइल ऐप में अपनी भाषा में आसान उपयोग',
@@ -520,7 +520,7 @@ export const translations = {
 
     // Bottom CTA Banner
     ctaBannerTitle: 'फसल की समस्या के लिए अब इंतजार क्यों?',
-    ctaBannerSubtitle: 'KisaanSathi के साथ कदम बढ़ाएं और अपनी फसल को सुरक्षित करें।',
+    ctaBannerSubtitle: 'DharVani के साथ कदम बढ़ाएं और अपनी फसल को सुरक्षित करें।',
     ctaBannerBtn: 'अभी समस्या दर्ज करें →',
 
     // Farmer Page / Form
@@ -665,7 +665,7 @@ export const translations = {
 
   ta: {
     // Brand & Nav
-    appName: 'KisaanSathi',
+    appName: 'DharVani',
     tagline: 'உழவர் தளம்',
     navHome: 'முகப்பு',
     navServices: 'சேவைகள்',
@@ -680,7 +680,7 @@ export const translations = {
 
     // Landing Page Hero
     heroBadge: 'நேரடி உழவர் உதவி',
-    heroBrand: 'KisaanSathi',
+    heroBrand: 'DharVani',
     heroTitle: 'உங்கள் பயிருக்கான ஸ்மார்ட் துணை',
     heroDescription: 'குரல், வீடியோ மற்றும் புகைப்படங்கள் மூலம் பயிர் நோய்களை AI ஆய்வு செய்து விவசாய அதிகாரிகளிடமிருந்து விரைவான தீர்வுகளை வழங்குகிறது.',
     heroCta: 'சந்தேகம் உள்ளதா? புகாரளிக்கவும் →',
@@ -713,13 +713,13 @@ export const translations = {
 
     // Comparison Section
     comparisonTitle: 'பாரம்பரிய முறைகளை விட நாம் ஏன் சிறந்தது?',
-    comparisonSubtitle: 'பழைய மெதுவான முறைகளுக்கு பதிலாக KisaanSathi மூலம் விரைவான பலன்கள்',
+    comparisonSubtitle: 'பழைய மெதுவான முறைகளுக்கு பதிலாக DharVani மூலம் விரைவான பலன்கள்',
     traditionalTitle: 'பாரம்பரிய முறை',
     traditionalItem1: 'அதிகாரிகளை நேரில் சந்திக்க பல நாட்கள் ஆகலாம்',
     traditionalItem2: 'துல்லியமான தகவல்கள் கிடைப்பது கடினம்',
     traditionalItem3: 'பயணச் செலவுகள் அதிகம்',
     traditionalItem4: 'தாமதமான ஆலோசனை பயிர் சேதத்தை அதிகரிக்கிறது',
-    kisaanTitle: 'KisaanSathi',
+    kisaanTitle: 'DharVani',
     kisaanItem1: 'வயலில் இருந்தே 24/7 உடனடி உதவி',
     kisaanItem2: 'AI மற்றும் வேளாண் அதிகாரிகளின் நிபுணர் வழிகாட்டுதல்',
     kisaanItem3: 'உங்கள் தாய்மொழியில் மிக எளிய பயன்பாடு',
@@ -737,7 +737,7 @@ export const translations = {
 
     // Bottom CTA Banner
     ctaBannerTitle: 'பயிர் சிக்கலுக்கு இனி காத்திருக்க வேண்டாம்!',
-    ctaBannerSubtitle: 'KisaanSathi உடன் இணைந்து பயிரை பாதுகாத்துக் கொள்ளுங்கள்.',
+    ctaBannerSubtitle: 'DharVani உடன் இணைந்து பயிரை பாதுகாத்துக் கொள்ளுங்கள்.',
     ctaBannerBtn: 'இப்போதே பதிவு செய்யவும் →',
 
     // Farmer Page / Form
@@ -815,7 +815,7 @@ export const translations = {
     btnReturnFarmer: '← உழவர் புகார் பக்கத்திற்குத் திரும்பவும்',
 
     // Footer
-    footerTitle: 'KisaanSathi &mdash; AI வேளாண் ஆலோசனை மற்றும் தீர்வு தளம்',
+    footerTitle: 'DharVani &mdash; AI வேளாண் ஆலோசனை மற்றும் தீர்வு தளம்',
     footerSubtext: 'விவசாயிகளின் புகார்களை நேரடியாக வேளாண் அதிகாரிகளுக்கு கொண்டு சேர்க்கிறது.',
 
     // Crops List

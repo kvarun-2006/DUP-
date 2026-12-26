@@ -17,7 +17,7 @@ export default function LandingPage() {
             </div>
 
             <h1 className="hero-main-title">
-              <span className="hero-brand-name">KisaanSathi</span>
+              <span className="hero-brand-name">DharVani</span>
               <span className="hero-headline-text">{t.heroTitle}</span>
             </h1>
 
@@ -45,7 +45,7 @@ export default function LandingPage() {
             <div className="hero-photo-card">
               <img
                 src="/images/hero_farmer.jpg"
-                alt="Farmer using KisaanSathi mobile app in field"
+                alt="Farmer using DharVani mobile app in field"
                 className="hero-farmer-img"
               />
             </div>
@@ -56,7 +56,7 @@ export default function LandingPage() {
                 <div className="phone-speaker"></div>
                 <div className="phone-screen">
                   <div className="phone-header">
-                    <span className="phone-brand">🌱 KisaanSathi</span>
+                    <span className="phone-brand">🌱 DharVani</span>
                     <span className="phone-signal">5G 📶</span>
                   </div>
 
@@ -283,7 +283,7 @@ export default function LandingPage() {
               <span>VS</span>
             </div>
 
-            {/* KisaanSathi Card */}
+            {/* DharVani Card */}
             <div className="comp-card comp-card-kisaan">
               <div className="comp-card-header">
                 <span className="comp-header-badge green-badge">🌱 {t.kisaanTitle}</span>

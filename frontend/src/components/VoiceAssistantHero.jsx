@@ -419,7 +419,7 @@ export default function VoiceAssistantHero({
         <div style={{ fontWeight: '800', fontSize: '1.2rem', letterSpacing: '-0.01em', marginBottom: '4px' }}>
           {isListening
             ? (currentLang === 'te' ? `మాట్లాడండి... (${recordingSeconds}s)` : `Listening... (${recordingSeconds}s)`)
-            : (currentLang === 'te' ? 'కిసాన్‌సాథి తో మాట్లాడండి' : 'ASK KISAANSAATHI')}
+            : (currentLang === 'te' ? 'ధ్‌వాణి తో మాట్లాడండి' : 'ASK DHARVANI')}
         </div>
         <div style={{ fontSize: '0.85rem', opacity: 0.85, maxWidth: '340px', lineHeight: 1.4 }}>
           {isListening
