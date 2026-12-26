@@ -39,13 +39,13 @@ export default function CropLifecycleCard({ cropData, cropStageData }) {
 
   const getCropIcon = (name) => {
     const n = (name || '').toLowerCase();
-    if (n.includes('chilli') || n.includes('mirchi')) return '🌶️';
-    if (n.includes('paddy') || n.includes('rice')) return '🌾';
-    if (n.includes('cotton') || n.includes('patti')) return '🌿';
-    if (n.includes('tomato')) return '🍅';
-    if (n.includes('maize') || n.includes('corn')) return '🌽';
-    if (n.includes('groundnut') || n.includes('peanut')) return '🥜';
-    return '🌱';
+    if (n.includes('chilli') || n.includes('mirchi')) return '';
+    if (n.includes('paddy') || n.includes('rice')) return '';
+    if (n.includes('cotton') || n.includes('patti')) return '';
+    if (n.includes('tomato')) return '';
+    if (n.includes('maize') || n.includes('corn')) return '';
+    if (n.includes('groundnut') || n.includes('peanut')) return '';
+    return '';
   };
 
   return (
@@ -225,7 +225,7 @@ export default function CropLifecycleCard({ cropData, cropStageData }) {
 
         {harvestWindow && (
           <div style={{ marginTop: '10px', fontSize: '0.825rem', color: '#475569', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>📅</span>
+            <span></span>
             <span>
               <strong>{currentLang === 'te' ? 'అంచనా కోత సమయం:' : 'Harvest Window:'}</strong> {harvestWindow}
             </span>
@@ -236,7 +236,7 @@ export default function CropLifecycleCard({ cropData, cropStageData }) {
         {careActivities.length > 0 && (
           <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed #cbd5e1' }}>
             <div style={{ fontSize: '0.8rem', fontWeight: '800', color: '#166534', marginBottom: '6px' }}>
-              🛡️ {currentLang === 'te' ? 'ఈ దశలో కీలక జాగ్రత్తలు:' : 'Key Care for this Stage:'}
+               {currentLang === 'te' ? 'ఈ దశలో కీలక జాగ్రత్తలు:' : 'Key Care for this Stage:'}
             </div>
             <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.825rem', color: '#334155', lineHeight: 1.5 }}>
               {careActivities.map((act, i) => (

@@ -104,7 +104,7 @@ export default function CropHealthCheckCard({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '1.6rem' }}>🔍</span>
+          <span style={{ fontSize: '1.6rem' }}></span>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
               {currentLang === 'te' ? 'పంట ఆరోగ్య నిర్ధారణ (Crop Health Check)' : 'Crop Health Diagnosis'}
@@ -174,7 +174,7 @@ export default function CropHealthCheckCard({
                 fontWeight: '600',
               }}
             >
-              <span style={{ fontSize: '1.2rem', marginBottom: '2px' }}>📷</span>
+              <span style={{ fontSize: '1.2rem', marginBottom: '2px' }}></span>
               <span>{selectedImages.length === 0 ? (currentLang === 'te' ? 'ఫోటో' : 'Photo') : '+ ఫోటో'}</span>
               <input
                 type="file"
@@ -252,7 +252,7 @@ export default function CropHealthCheckCard({
           </>
         ) : (
           <>
-            <span>🌱</span>
+            <span></span>
             <span>{currentLang === 'te' ? 'పంట ఆరోగ్యాన్ని తనిఖీ చేయండి' : 'Diagnose Crop Health'}</span>
           </>
         )}
@@ -282,7 +282,7 @@ export default function CropHealthCheckCard({
               }}
             >
               <div style={{ fontWeight: '800', marginBottom: '4px' }}>
-                📷 {currentLang === 'te' ? 'చిత్రం అస్పష్టంగా ఉంది' : 'Photo Quality Insufficient'}
+                 {currentLang === 'te' ? 'చిత్రం అస్పష్టంగా ఉంది' : 'Photo Quality Insufficient'}
               </div>
               <div>
                 {result.farmer_response ||
@@ -339,7 +339,7 @@ export default function CropHealthCheckCard({
                       border: '1px solid #fde68a',
                     }}
                   >
-                    {currentLang === 'te' ? '👨‍🌾 AEO సమీక్షకు పంపబడింది' : '👨‍🌾 Sent for AEO Review'}
+                    {currentLang === 'te' ? '‍ AEO సమీక్షకు పంపబడింది' : '‍ Sent for AEO Review'}
                   </span>
                 )}
               </div>

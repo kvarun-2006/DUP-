@@ -71,23 +71,43 @@ async def get_farm_context(
     farms = await list_farms_by_farmer(resolved_farmer_id)
     active_farm = farms[0] if farms else None
 
-    # 3. Resolve Field
-    active_field = None
-    if field_id:
-        active_field = await get_field_by_id(field_id)
-    elif active_farm:
-        fields = await list_fields_by_farm(active_farm["id"])
-        if fields:
-            active_field = fields[0]
+    # 3. Resolve Fields & Authoritative Active Crop Cycle (ONLY status == 'active', newest first!)
+    all_fields_for_farm = await list_fields_by_farm(active_farm["id"]) if active_farm else []
+    all_cycles_for_farm = []
+    for fld in all_fields_for_farm:
+        fld_cycles = await list_crop_cycles_by_field(fld["id"])
+        for cyc in fld_cycles:
+            all_cycles_for_farm.append({
+                **cyc,
+                "field_name": fld.get("name") or "Field",
+                "field_area": fld.get("area") or fld.get("area_acres"),
+            })
 
-    # 4. Resolve Crop Cycle
+    # Sort strictly newest-first so the most recently planned active crop is deterministic
+    active_cycles_sorted = sorted(
+        [c for c in all_cycles_for_farm if c.get("status") == "active"],
+        key=lambda c: (str(c.get("created_at") or ""), str(c.get("sowing_date") or "")),
+        reverse=True,
+    )
+
+    active_field = None
     active_cycle = None
+
     if crop_cycle_id:
-        active_cycle = await get_crop_cycle_by_id(crop_cycle_id)
-    elif active_field:
-        cycles = await list_crop_cycles_by_field(active_field["id"])
-        active_list = [c for c in cycles if c.get("status") == "active"]
-        active_cycle = active_list[0] if active_list else (cycles[0] if cycles else None)
+        matched = next((c for c in all_cycles_for_farm if str(c.get("id")) == str(crop_cycle_id) and c.get("status") == "active"), None)
+        if matched:
+            active_cycle = matched
+            active_field = next((f for f in all_fields_for_farm if str(f.get("id")) == str(matched.get("field_id"))), None)
+
+    if not active_cycle and active_cycles_sorted:
+        active_cycle = active_cycles_sorted[0]
+        active_field = next((f for f in all_fields_for_farm if str(f.get("id")) == str(active_cycle.get("field_id"))), None)
+
+    if not active_field:
+        if field_id:
+            active_field = next((f for f in all_fields_for_farm if str(f.get("id")) == str(field_id)), None) or await get_field_by_id(field_id)
+        elif all_fields_for_farm:
+            active_field = all_fields_for_farm[0]
 
     # 5. Crop Stage & Age Analysis
     crop_stage_data = {
@@ -183,10 +203,43 @@ async def get_farm_context(
     except Exception as e:
         logger.warning(f"[ContextEngine] Error gathering community signals: {e}")
 
-    # 11. Multi-Field List
+    # 11. Multi-Field List, All Crop Cycles (active + historical), & Enterprises
     all_fields = []
+    all_crop_cycles = []
+    active_crop_cycles = []
+    historical_crop_cycles = []
+    all_enterprises = []
+    total_farm_area_acres = None
+
     if active_farm:
         all_fields = await list_fields_by_farm(active_farm["id"])
+        sum_plot_area = 0.0
+        for fld in all_fields:
+            sum_plot_area += float(fld.get("area") or fld.get("area_acres") or 0)
+            fld_cycles = await list_crop_cycles_by_field(fld["id"])
+            for cyc in fld_cycles:
+                enriched = {
+                    **cyc,
+                    "field_name": fld.get("name") or "Field",
+                    "field_area": fld.get("area") or fld.get("area_acres"),
+                }
+                all_crop_cycles.append(enriched)
+                if cyc.get("status") == "active":
+                    active_crop_cycles.append(enriched)
+                elif cyc.get("status") in ("harvested", "cancelled"):
+                    historical_crop_cycles.append(enriched)
+
+        total_farm_area_acres = (
+            float(active_farm["total_area"])
+            if active_farm.get("total_area") is not None
+            else (round(sum_plot_area, 2) if sum_plot_area > 0 else None)
+        )
+
+        try:
+            from app.services.portfolio_service import list_enterprises_for_farm
+            all_enterprises = await list_enterprises_for_farm(active_farm["id"])
+        except Exception as ent_err:
+            logger.warning(f"[ContextEngine] Error loading farm enterprises: {ent_err}")
 
     # 12. Matched AEO Suggestions
     matched_aeo_suggestions = []
@@ -212,9 +265,15 @@ async def get_farm_context(
             "state": farmer.get("state"),
         },
         "farm": active_farm,
+        "farms": farms,
+        "total_farm_area_acres": total_farm_area_acres,
         "field": active_field,
         "fields": all_fields,
         "crop": active_cycle,
+        "crop_cycles": all_crop_cycles,
+        "active_crop_cycles": active_crop_cycles,
+        "historical_crop_cycles": historical_crop_cycles,
+        "enterprises": all_enterprises,
         "cropStage": crop_stage_data,
         "soil": soil_data,
         "weather": weather,

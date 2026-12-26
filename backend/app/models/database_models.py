@@ -12,6 +12,7 @@ class IncidentSubmissionRequest(BaseModel):
     longitude: Optional[float] = None
     photo_url: Optional[str] = None
     photos: Optional[List[str]] = None
+    client_submission_id: Optional[str] = None
 
     class Config:
         extra = "allow"

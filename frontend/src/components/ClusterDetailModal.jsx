@@ -31,7 +31,7 @@ export default function ClusterDetailModal({
         {/* Modal Header */}
         <div className="modal-dialog-header cluster-modal-header">
           <div className="cluster-modal-title-row">
-            <span className="cluster-modal-icon">🌾</span>
+            <span className="cluster-modal-icon"></span>
             <div>
               <h3 className="modal-title">
                 Agricultural Cluster Overview &bull; {cluster.area || 'Telangana Zone'}
@@ -55,11 +55,11 @@ export default function ClusterDetailModal({
         <div className="cluster-meta-strip">
           <div className="cluster-meta-item">
             <span className="meta-lbl">Area / Village</span>
-            <span className="meta-val">📍 {cluster.area || 'Telangana Agricultural Zone'}</span>
+            <span className="meta-val"> {cluster.area || 'Telangana Agricultural Zone'}</span>
           </div>
           <div className="cluster-meta-item">
             <span className="meta-lbl">Reported Crop</span>
-            <span className="meta-val">🌾 {cluster.crop || 'Mixed / Unspecified'}</span>
+            <span className="meta-val"> {cluster.crop || 'Mixed / Unspecified'}</span>
           </div>
           <div className="cluster-meta-item">
             <span className="meta-lbl">Concentration Issue</span>
@@ -72,14 +72,14 @@ export default function ClusterDetailModal({
                 className={`priority-badge priority-badge-${(cluster.priority || 'MEDIUM').toLowerCase()}`}
                 data-testid="cluster-modal-priority-badge"
               >
-                {cluster.priority === 'HIGH' ? '⚡ HIGH' : (cluster.priority || 'MEDIUM')}
+                {cluster.priority === 'HIGH' ? 'HIGH' : (cluster.priority || 'MEDIUM')}
               </span>
             </span>
           </div>
           {cluster.priority_reason && (
             <div className="cluster-meta-item">
               <span className="meta-lbl">Why this Priority</span>
-              <span className="meta-val">ℹ️ {cluster.priority_reason}</span>
+              <span className="meta-val">ℹ {cluster.priority_reason}</span>
             </div>
           )}
         </div>
@@ -115,7 +115,7 @@ export default function ClusterDetailModal({
                         <strong className="item-farmer-name">
                           {inc.farmers?.name || inc.farmer_name || 'Farmer'}
                         </strong>
-                        {inc.crop && <span className="crop-pill-sm">🌾 {inc.crop}</span>}
+                        {inc.crop && <span className="crop-pill-sm"> {inc.crop}</span>}
                         <span
                           className={`status-pill-sm ${
                             isRej
@@ -130,17 +130,17 @@ export default function ClusterDetailModal({
                         <span
                           className={`priority-badge priority-badge-${(inc.priority || 'LOW').toLowerCase()}`}
                         >
-                          {inc.priority === 'HIGH' ? '⚡ HIGH' : (inc.priority || 'LOW')}
+                          {inc.priority === 'HIGH' ? 'HIGH' : (inc.priority || 'LOW')}
                         </span>
                       </div>
                       <p className="item-description-text">{inc.description}</p>
                       <div className="item-meta-sub">
                         <span>ID: {inc.id.slice(0, 8).toUpperCase()}</span>
                         <span>
-                          📅 {new Date(inc.created_at).toLocaleDateString()}
+                           {new Date(inc.created_at).toLocaleDateString()}
                         </span>
-                        {inc.photo_url && <span>📷 Photo Attached</span>}
-                        {inc.audio_url && <span>🎙️ Voice Attached</span>}
+                        {inc.photo_url && <span> Photo Attached</span>}
+                        {inc.audio_url && <span> Voice Attached</span>}
                       </div>
                     </div>
 
@@ -167,7 +167,7 @@ export default function ClusterDetailModal({
         {/* Modal Footer */}
         <div className="modal-actions-row cluster-modal-footer">
           <span className="cluster-footer-note">
-            🛡️ RythuBandhu geospatial cluster grouping &bull; All farmer complaints remain individual and actionable.
+             RythuBandhu geospatial cluster grouping &bull; All farmer complaints remain individual and actionable.
           </span>
           <button
             type="button"

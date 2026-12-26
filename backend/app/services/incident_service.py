@@ -109,6 +109,88 @@ def get_or_create_farmer(name: str, phone: str, preferred_language: Optional[str
     return str(new_farmer["id"]), True
 
 
+def normalize_client_submission_id(client_submission_id: Optional[str]) -> Optional[str]:
+    """
+    Normalizes and validates an optional client-generated idempotency key.
+    Raises ValueError if a non-empty key exceeds 128 characters.
+    """
+    if client_submission_id is None:
+        return None
+    cleaned = str(client_submission_id).strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > 128:
+        raise ValueError("client_submission_id must be 128 characters or fewer.")
+    return cleaned
+
+
+def _build_incident_submission_response(
+    incident: Dict[str, Any],
+    farmer_id: Optional[str] = None,
+    photos: Optional[List[str]] = None,
+    photo_url: Optional[str] = None,
+    idempotent_replay: bool = False,
+) -> Dict[str, Any]:
+    incident_id = str(incident["id"])
+    resolved_farmer_id = str(farmer_id or incident.get("farmer_id") or "")
+    resolved_photos = photos if photos is not None else (
+        incident.get("photos") if isinstance(incident.get("photos"), list) else []
+    )
+    resolved_photo_url = photo_url if photo_url is not None else incident.get("photo_url")
+    if not resolved_photo_url and resolved_photos:
+        resolved_photo_url = resolved_photos[0]
+
+    response: Dict[str, Any] = {
+        "success": True,
+        "incident_id": incident_id,
+        "farmer_id": resolved_farmer_id,
+        "reference_id": f"RB-{incident_id[:8].upper()}",
+        "photos": resolved_photos,
+        "photo_url": resolved_photo_url,
+        "message": "Your problem has been reported successfully.",
+        "incident": incident,
+    }
+    if incident.get("client_submission_id"):
+        response["client_submission_id"] = incident["client_submission_id"]
+    if idempotent_replay:
+        response["idempotent_replay"] = True
+    return response
+
+
+def get_incident_by_client_submission_id(client_submission_id: Optional[str]) -> Optional[Dict[str, Any]]:
+    """
+    Looks up an existing incident by client_submission_id for idempotent replay.
+    Returns a standardized submission response dict with idempotent_replay=True
+    if found, or None if not found.
+    """
+    normalized_key = normalize_client_submission_id(client_submission_id)
+    if not normalized_key:
+        return None
+
+    client = get_supabase_client()
+    if not client:
+        return None
+
+    response = (
+        client.table("incidents")
+        .select("*")
+        .eq("client_submission_id", normalized_key)
+        .limit(1)
+        .execute()
+    )
+    if response.data and len(response.data) > 0:
+        return _build_incident_submission_response(
+            incident=response.data[0],
+            idempotent_replay=True,
+        )
+    return None
+
+
+def _is_unique_violation(exc: Exception) -> bool:
+    err_str = str(exc).lower()
+    return "23505" in err_str or "duplicate key" in err_str or "unique constraint" in err_str
+
+
 def create_farmer_incident(
     farmer_name: str,
     farmer_phone: str,
@@ -128,6 +210,7 @@ def create_farmer_incident(
     audio_url: Optional[str] = None,
     audio_file: Optional[UploadFile] = None,
     audio_bytes: Optional[bytes] = None,
+    client_submission_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Phase 3: End-to-end farmer incident submission workflow.
@@ -150,6 +233,7 @@ def create_farmer_incident(
     
     # Normalizes phone and raises ValueError if invalid
     normalized_phone = normalize_phone(farmer_phone)
+    normalized_submission_id = normalize_client_submission_id(client_submission_id)
 
     # 1b. Check photo count limits early
     raw_photo_count = (1 if (photo_bytes is not None or photo_file is not None) else 0) + (len(photos_bytes) if photos_bytes else 0) + (len(photos_files) if photos_files else 0) + (len(photos) if photos else (1 if photo_url else 0))
@@ -272,33 +356,41 @@ def create_farmer_incident(
         "assigned_aeo_id": None,
         "risk_score": None
     }
-    
+    if normalized_submission_id:
+        incident_payload["client_submission_id"] = normalized_submission_id
+
     try:
         payload_with_photos = dict(incident_payload)
         payload_with_photos["photos"] = uploaded_photo_urls
         incident_response = client.table("incidents").insert(payload_with_photos).execute()
     except Exception as e:
+        if normalized_submission_id and _is_unique_violation(e):
+            existing = get_incident_by_client_submission_id(normalized_submission_id)
+            if existing:
+                return existing
+            raise e
         if "photos" in str(e) or "PGRST204" in str(e):
-            incident_response = client.table("incidents").insert(incident_payload).execute()
+            try:
+                incident_response = client.table("incidents").insert(incident_payload).execute()
+            except Exception as inner_e:
+                if normalized_submission_id and _is_unique_violation(inner_e):
+                    existing = get_incident_by_client_submission_id(normalized_submission_id)
+                    if existing:
+                        return existing
+                raise inner_e
         else:
             raise e
     if not incident_response.data or len(incident_response.data) == 0:
         raise RuntimeError("Failed to create incident record in database")
-    
+
     incident = incident_response.data[0]
-    incident_id = str(incident["id"])
-    reference_id = f"RB-{incident_id[:8].upper()}"
-    
-    return {
-        "success": True,
-        "incident_id": incident_id,
-        "farmer_id": farmer_id,
-        "reference_id": reference_id,
-        "photos": uploaded_photo_urls,
-        "photo_url": final_photo_url,
-        "message": "Your problem has been reported successfully.",
-        "incident": incident
-    }
+    return _build_incident_submission_response(
+        incident=incident,
+        farmer_id=farmer_id,
+        photos=uploaded_photo_urls,
+        photo_url=final_photo_url,
+        idempotent_replay=False,
+    )
 
 
 def is_incident_rejected(inc: Optional[Dict[str, Any]]) -> bool:

@@ -720,7 +720,6 @@ async def select_crop_for_farm(
             active_field = fields[0]
             await update_field(active_field["id"], {
                 "area": actual_acres,
-                "soil_reference": soil_type,
                 "irrigation_method": irrigation_method
             })
         else:
@@ -728,19 +727,23 @@ async def select_crop_for_farm(
             active_field = await create_field(active_farm["id"], {
                 "name": target_field_name,
                 "area": actual_acres,
-                "soil_reference": soil_type,
                 "irrigation_method": irrigation_method,
                 "location_name": location_name or active_farm.get("location_name"),
                 "latitude": latitude or active_farm.get("latitude"),
                 "longitude": longitude or active_farm.get("longitude"),
             })
 
-    # 4. Record Soil Data
-    await create_soil_record(active_field["id"], {
+    # 4. Record Soil Data (farmer statement is NOT lab-verified)
+    soil_record = await create_soil_record(active_field["id"], {
         "soil_type": soil_type,
         "source": "farmer_statement",
-        "is_verified": True
+        "is_verified": False
     })
+    if soil_record and soil_record.get("id"):
+        try:
+            await update_field(active_field["id"], {"soil_reference": soil_record["id"]})
+        except Exception:
+            pass
 
     # 5. Compute Sowing Date and Initial Crop Age
     now_date = datetime.now(timezone.utc).date()

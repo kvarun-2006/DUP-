@@ -106,7 +106,7 @@ export default function VoiceAssistantHero({
       const res = await askVoiceQuestion({
         audioFile,
         query: liveText || undefined,
-        farmerPhone: farmer?.phone || '9876543210',
+        farmerPhone: farmer?.phone || '',
         cropName: resolvedCrop,
         cropAgeDays: cropAge ?? 1,
         language: currentLang || 'te',
@@ -313,10 +313,10 @@ export default function VoiceAssistantHero({
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '1.4rem' }}>👨‍🌾</span>
+          <span style={{ fontSize: '1.4rem' }}>‍</span>
           <div>
             <h2 style={{ fontSize: '1.2rem', fontWeight: '800', margin: 0, letterSpacing: '-0.02em' }}>
-              {farmer?.name || 'రైతు'} {farmer?.village ? `• 📍 ${farmer.village}` : ''}
+              {farmer?.name || 'రైతు'} {farmer?.village ? `• ${farmer.village}` : ''}
             </h2>
             <div style={{ fontSize: '0.8rem', opacity: 0.85, marginTop: '2px' }}>
               {farmer?.phone ? `+91 ${farmer.phone.slice(-10)}` : 'ధృవీకరించబడిన ఖాతా'}
@@ -339,7 +339,7 @@ export default function VoiceAssistantHero({
               border: '1px solid rgba(255, 255, 255, 0.25)',
             }}
           >
-            <span>{activeCrop === 'Chilli' ? '🌶️' : activeCrop === 'Paddy' ? '🌾' : activeCrop === 'Cotton' ? '🌿' : activeCrop === 'Tomato' ? '🍅' : '🌱'}</span>
+            <span>{activeCrop === 'Chilli' ? '' : activeCrop === 'Paddy' ? '' : activeCrop === 'Cotton' ? '' : activeCrop === 'Tomato' ? '' : ''}</span>
             <span>{activeCrop}</span>
             {cropAge !== null && cropAge !== undefined && (
               <span style={{ opacity: 0.9 }}>• {daysText}</span>
@@ -355,7 +355,7 @@ export default function VoiceAssistantHero({
               fontWeight: '700',
             }}
           >
-            🌱 {currentLang === 'te' ? 'పంట ప్రారంభించండి' : 'No Active Crop'}
+             {currentLang === 'te' ? 'పంట ప్రారంభించండి' : 'No Active Crop'}
           </div>
         )}
       </div>
@@ -412,7 +412,7 @@ export default function VoiceAssistantHero({
               zIndex: 10,
             }}
           >
-            <span>{isListening ? '⏹️' : '🎤'}</span>
+            <span>{isListening ? '⏹' : '🎤'}</span>
           </button>
         </div>
 
@@ -450,7 +450,7 @@ export default function VoiceAssistantHero({
               zIndex: 15,
             }}
           >
-            <span>⏹️</span>
+            <span>⏹</span>
             <span>{currentLang === 'te' ? 'పూర్తయింది - సమాధానం ఇవ్వండి' : 'Finish & Get Answer'}</span>
           </button>
         )}
@@ -504,7 +504,7 @@ export default function VoiceAssistantHero({
               fontWeight: '700',
             }}
           >
-            {loading ? '⏳ ' : '🎙️ '} {statusMessage}
+            {loading ? '⏳ ' : ' '} {statusMessage}
           </div>
         )}
 
@@ -538,7 +538,7 @@ export default function VoiceAssistantHero({
                   gap: '6px',
                 }}
               >
-                <span>{voiceResult.is_relevant === false ? '⚠️' : '🌱'}</span>
+                <span>{voiceResult.is_relevant === false ? '' : ''}</span>
                 <span>
                   {voiceResult.is_relevant === false
                     ? (currentLang === 'te' ? 'వ్యవసాయానికి సంబంధించిన ప్రశ్న కాదు' : 'Off-Topic Question')
@@ -572,7 +572,7 @@ export default function VoiceAssistantHero({
                   gap: '4px',
                 }}
               >
-                <span>{isPlayingAudio ? '⏹️' : '🔊'}</span>
+                <span>{isPlayingAudio ? '⏹' : ''}</span>
                 <span>{isPlayingAudio ? (currentLang === 'te' ? 'ఆపండి' : 'Stop') : (currentLang === 'te' ? 'మళ్ళీ వినండి' : 'Replay')}</span>
               </button>
             </div>
@@ -604,7 +604,7 @@ export default function VoiceAssistantHero({
                   fontWeight: '600',
                 }}
               >
-                💡 <strong>{currentLang === 'te' ? 'చేయాల్సిన పని:' : 'Action:'}</strong> {voiceResult.recommended_action}
+                 <strong>{currentLang === 'te' ? 'చేయాల్సిన పని:' : 'Action:'}</strong> {voiceResult.recommended_action}
               </div>
             )}
           </div>
@@ -626,7 +626,7 @@ export default function VoiceAssistantHero({
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.3rem' }}>📅</span>
+            <span style={{ fontSize: '1.3rem' }}></span>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>
                 {currentLang === 'te' ? 'ఈరోజు మీరు తెలుసుకోవలసిన విషయాలు' : "Today's Farm Briefing"}
@@ -660,7 +660,7 @@ export default function VoiceAssistantHero({
               boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
             }}
           >
-            <span>{isPlayingAudio ? '⏹️' : '🔊'}</span>
+            <span>{isPlayingAudio ? '⏹' : ''}</span>
             <span>{isPlayingAudio ? (currentLang === 'te' ? 'ఆపండి' : 'Stop') : (currentLang === 'te' ? 'వినండి' : "Listen to Today's Advice")}</span>
           </button>
         </div>
@@ -668,12 +668,12 @@ export default function VoiceAssistantHero({
         {/* 4 Points Grid with Real Dynamic Values */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
           <div style={{ backgroundColor: '#f0fdf4', padding: '10px 12px', borderRadius: '12px', borderLeft: '4px solid #16a34a' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#166534' }}>☀️ {currentLang === 'te' ? 'వాతావరణం' : 'Weather'}</div>
+            <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#166534' }}> {currentLang === 'te' ? 'వాతావరణం' : 'Weather'}</div>
             <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#0f172a', marginTop: '2px' }}>{temp} • {weatherCondition}</div>
           </div>
 
           <div style={{ backgroundColor: '#eff6ff', padding: '10px 12px', borderRadius: '12px', borderLeft: '4px solid #0284c7' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#0369a1' }}>💧 {currentLang === 'te' ? 'నీటి తడి సలహా' : 'Irrigation Advice'}</div>
+            <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#0369a1' }}> {currentLang === 'te' ? 'నీటి తడి సలహా' : 'Irrigation Advice'}</div>
             <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#0f172a', marginTop: '2px' }}>
               {farmContext?.field?.irrigation_method ? `${farmContext.field.irrigation_method.toUpperCase()} • ` : ''}
               {currentLang === 'te' ? 'మట్టి తేమను బట్టి నీరు అందించండి' : 'Normal scheduled cycle'}
@@ -681,7 +681,7 @@ export default function VoiceAssistantHero({
           </div>
 
           <div style={{ backgroundColor: '#fefce8', padding: '10px 12px', borderRadius: '12px', borderLeft: '4px solid #ca8a04' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#854d0e' }}>🌿 {currentLang === 'te' ? 'పంట దశ' : 'Crop Stage'}</div>
+            <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#854d0e' }}> {currentLang === 'te' ? 'పంట దశ' : 'Crop Stage'}</div>
             <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#0f172a', marginTop: '2px' }}>
               {cropStageName} ({daysText})
             </div>
@@ -689,14 +689,14 @@ export default function VoiceAssistantHero({
 
           {latestAeo ? (
             <div style={{ backgroundColor: '#fdf2f8', padding: '10px 12px', borderRadius: '12px', borderLeft: '4px solid #db2777' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#9d174d' }}>🔔 {currentLang === 'te' ? 'AEO సలహా' : 'AEO Advisory'}</div>
+              <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#9d174d' }}> {currentLang === 'te' ? 'AEO సలహా' : 'AEO Advisory'}</div>
               <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#0f172a', marginTop: '2px' }}>
                 {latestAeo.title || latestAeo.message}
               </div>
             </div>
           ) : (
             <div style={{ backgroundColor: '#fdf2f8', padding: '10px 12px', borderRadius: '12px', borderLeft: '4px solid #db2777' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#9d174d' }}>📢 {currentLang === 'te' ? 'కమ్యూనిటీ సిగ్నల్' : 'Community'}</div>
+              <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#9d174d' }}> {currentLang === 'te' ? 'కమ్యూనిటీ సిగ్నల్' : 'Community'}</div>
               <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#0f172a', marginTop: '2px' }}>
                 {currentLang === 'te' ? 'పరిసర పొలాల్లో సాధారణ పరిస్థితి' : 'No active pest outbreaks nearby'}
               </div>
@@ -713,19 +713,19 @@ export default function VoiceAssistantHero({
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
           {[
             {
-              label: currentLang === 'te' ? '💧 ఈరోజు నీళ్లు పెట్టాలా?' : '💧 Should I irrigate today?',
+              label: currentLang === 'te' ? 'ఈరోజు నీళ్లు పెట్టాలా?' : 'Should I irrigate today?',
               text: 'నా పంటకు ఈరోజు నీళ్లు పెట్టాలా?'
             },
             {
-              label: currentLang === 'te' ? '🧪 ఇప్పుడు ఎరువు వేయాలా?' : '🧪 Should I apply fertilizer?',
+              label: currentLang === 'te' ? 'ఇప్పుడు ఎరువు వేయాలా?' : 'Should I apply fertilizer?',
               text: 'ఇప్పుడు ఎరువు వేయాలా?'
             },
             {
-              label: currentLang === 'te' ? '📋 ఈరోజు ఏం చేయాలి?' : '📋 What should I do today?',
+              label: currentLang === 'te' ? 'ఈరోజు ఏం చేయాలి?' : 'What should I do today?',
               text: 'ఇప్పుడు నా పంటకు ఏం చేయాలి?'
             },
             {
-              label: resolvedCrop ? `🌱 ${resolvedCrop}` : (currentLang === 'te' ? '🌱 పత్తి 2 ఎకరాలు' : '🌱 2 acres Cotton'),
+              label: resolvedCrop ? ` ${resolvedCrop}` : (currentLang === 'te' ? 'పత్తి 2 ఎకరాలు' : '2 acres Cotton'),
               text: `నా ${resolvedCrop} పంట వివరాలు మరియు ఈ దశలో జాగ్రత్తలు`
             }
           ].map((chip, idx) => (

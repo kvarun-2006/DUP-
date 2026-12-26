@@ -105,7 +105,7 @@ export default function CaseFollowupSection({ incident, officerSession, onUpdate
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
         <div>
           <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '700', color: '#1e293b' }}>
-            📈 Longitudinal Follow-up &amp; Recovery Monitoring
+             Longitudinal Follow-up &amp; Recovery Monitoring
           </h4>
           <p style={{ margin: '2px 0 0', fontSize: '0.8125rem', color: '#64748b' }}>
             Track plant recovery chronologically after treatment application.
@@ -141,7 +141,7 @@ export default function CaseFollowupSection({ incident, officerSession, onUpdate
             color: '#64748b',
           }}
         >
-          <div style={{ fontSize: '1.8rem', marginBottom: '6px' }}>🌱</div>
+          <div style={{ fontSize: '1.8rem', marginBottom: '6px' }}></div>
           <div style={{ fontWeight: '600', marginBottom: '4px' }}>No Follow-up Evidence Submitted Yet</div>
           <p style={{ margin: 0, fontSize: '0.8125rem' }}>
             When the farmer submits progress photos or voice updates after spraying, they appear here for chronological review.
@@ -194,7 +194,7 @@ export default function CaseFollowupSection({ incident, officerSession, onUpdate
 
                 {flw.voice_text && (
                   <p style={{ margin: '0 0 8px', fontSize: '0.8125rem', color: '#475569', fontStyle: 'italic', backgroundColor: '#ffffff', padding: '6px 10px', borderRadius: '6px' }}>
-                    🎙️ Voice note: "{flw.voice_text}"
+                     Voice note: "{flw.voice_text}"
                   </p>
                 )}
 
@@ -249,7 +249,7 @@ export default function CaseFollowupSection({ incident, officerSession, onUpdate
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <h5 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#0f172a' }}>
-              🔬 Evaluate Treatment Progression (Follow-up #{followups.indexOf(selectedFollowup) + 1})
+               Evaluate Treatment Progression (Follow-up #{followups.indexOf(selectedFollowup) + 1})
             </h5>
             <button
               type="button"
@@ -267,7 +267,7 @@ export default function CaseFollowupSection({ incident, officerSession, onUpdate
           )}
           {reviewError && (
             <div style={{ backgroundColor: '#fef2f2', color: '#dc2626', padding: '8px 12px', borderRadius: '6px', fontSize: '0.8125rem', marginBottom: '12px' }}>
-              ⚠️ {reviewError}
+               {reviewError}
             </div>
           )}
 
@@ -279,9 +279,9 @@ export default function CaseFollowupSection({ incident, officerSession, onUpdate
               </label>
               <div style={{ display: 'flex', gap: '8px' }}>
                 {[
-                  { id: 'IMPROVING', label: '🟢 Improving / Symptoms Receding' },
-                  { id: 'UNCHANGED', label: '🟡 Unchanged / Static' },
-                  { id: 'WORSENING', label: '🔴 Worsening / Spreading' },
+                  { id: 'IMPROVING', label: 'Improving / Symptoms Receding' },
+                  { id: 'UNCHANGED', label: 'Unchanged / Static' },
+                  { id: 'WORSENING', label: 'Worsening / Spreading' },
                 ].map((st) => (
                   <button
                     key={st.id}

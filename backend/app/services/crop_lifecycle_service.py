@@ -350,6 +350,58 @@ CROP_LIFECYCLES: Dict[str, Dict[str, Any]] = {
                 ]
             }
         ]
+    },
+    "bengal_gram": {
+        "standard_name": "Bengal Gram (Chickpea)",
+        "aliases": ["bengal gram", "bengal_gram", "chickpea", "sanagalu", "chana", "శనగ", "శనగలు", "चना", "चने"],
+        "total_days_min": 90,
+        "total_days_max": 115,
+        "stages": [
+            {
+                "stage": "Germination & Establishment",
+                "stage_te": "మొలక & ప్రారంభ దశ",
+                "stage_hi": "अंकुरण एवं स्थापना",
+                "start_day": 0,
+                "end_day": 20,
+                "care_activities": [
+                    "Verify uniform germination and ensure residual soil moisture around seed rows without waterlogging.",
+                    "Treat seedbeds/rows cleanly and watch for early cutworm or wilt patches."
+                ]
+            },
+            {
+                "stage": "Vegetative & Branching",
+                "stage_te": "శాఖీయ పెరుగుదల & కొమ్మల దశ",
+                "stage_hi": "वानस्पतिक बढ़वार एवं शाखाएँ",
+                "start_day": 21,
+                "end_day": 45,
+                "care_activities": [
+                    "Light inter-cultivation for weed control and soil aeration.",
+                    "Monitor for early pod borer moths using pheromone traps."
+                ]
+            },
+            {
+                "stage": "Flowering & Pod Setting",
+                "stage_te": "పూత & కాయ ఏర్పడే దశ",
+                "stage_hi": "फूल एवं फली बनना",
+                "start_day": 46,
+                "end_day": 75,
+                "care_activities": [
+                    "Provide one critical light irrigation if black soil shows deep cracking.",
+                    "Scout daily for Helicoverpa pod borer larvae on buds and tender pods."
+                ]
+            },
+            {
+                "stage": "Pod Filling & Maturity",
+                "stage_te": "గింజ ఊరే & కోత దశ",
+                "stage_hi": "दाना भराव एवं कटाई",
+                "start_day": 76,
+                "end_day": 115,
+                "care_activities": [
+                    "Stop irrigation once pods begin yellowing to avoid seed rot.",
+                    "Harvest when leaves turn yellow-brown and pods rattle lightly."
+                ]
+            }
+        ]
     }
 }
 

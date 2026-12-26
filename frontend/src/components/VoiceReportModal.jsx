@@ -150,7 +150,7 @@ export default function VoiceReportModal({
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.4rem' }}>📢</span>
+            <span style={{ fontSize: '1.4rem' }}></span>
             <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
               {currentLang === 'te' ? 'కమ్యూనిటీ నివేదిక ప్రచురించండి' : 'Share with Local Farmers'}
             </h3>
@@ -181,7 +181,7 @@ export default function VoiceReportModal({
               boxShadow: isListening ? '0 0 20px rgba(239,68,68,0.5)' : '0 6px 18px rgba(2,132,199,0.3)',
             }}
           >
-            {isListening ? '⏹️' : '🎤'}
+            {isListening ? '⏹' : ''}
           </button>
           <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '8px', fontWeight: '600' }}>
             {isListening
@@ -222,11 +222,11 @@ export default function VoiceReportModal({
               onChange={(e) => setCrop(e.target.value)}
               style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
             >
-              <option value="Chilli">🌶️ Chilli (మిరప)</option>
-              <option value="Paddy">🌾 Paddy (వరి)</option>
-              <option value="Cotton">🌿 Cotton (పత్తి)</option>
-              <option value="Tomato">🍅 Tomato (టమాటా)</option>
-              <option value="Groundnut">🥜 Groundnut (వేరుశనగ)</option>
+              <option value="Chilli"> Chilli (మిరప)</option>
+              <option value="Paddy"> Paddy (వరి)</option>
+              <option value="Cotton"> Cotton (పత్తి)</option>
+              <option value="Tomato"> Tomato (టమాటా)</option>
+              <option value="Groundnut"> Groundnut (వేరుశనగ)</option>
             </select>
           </div>
 
@@ -239,11 +239,11 @@ export default function VoiceReportModal({
               onChange={(e) => setCategory(e.target.value)}
               style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
             >
-              <option value="crop_health">🌱 Health / Symptoms</option>
-              <option value="pest">🐛 Pest (పురుగు)</option>
-              <option value="disease">🍄 Disease (తెగులు)</option>
-              <option value="weather_damage">🌦️ Weather Damage</option>
-              <option value="fertilizer">🧪 Fertilizer / Nutrient</option>
+              <option value="crop_health"> Health / Symptoms</option>
+              <option value="pest"> Pest (పురుగు)</option>
+              <option value="disease"> Disease (తెగులు)</option>
+              <option value="weather_damage"> Weather Damage</option>
+              <option value="fertilizer"> Fertilizer / Nutrient</option>
             </select>
           </div>
         </div>
@@ -268,7 +268,7 @@ export default function VoiceReportModal({
                 backgroundColor: '#f8fafc',
               }}
             >
-              📷
+              
               <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: 'none' }} />
             </label>
           )}
@@ -299,7 +299,7 @@ export default function VoiceReportModal({
               cursor: 'pointer',
             }}
           >
-            {submitting ? (currentLang === 'te' ? 'ప్రచురిస్తున్నాము...' : 'Publishing...') : (currentLang === 'te' ? '📢 ప్రచురించండి' : '📢 Publish Alert')}
+            {submitting ? (currentLang === 'te' ? 'ప్రచురిస్తున్నాము...' : 'Publishing...') : (currentLang === 'te' ? 'ప్రచురించండి' : 'Publish Alert')}
           </button>
           <button
             type="button"

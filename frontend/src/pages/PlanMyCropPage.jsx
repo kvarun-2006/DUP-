@@ -1,12 +1,41 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { getCropPlanningRecommendations, selectCropForFarm, getUnifiedFarmContext } from '../services/api';
+import {
+  getCropPlanningRecommendations,
+  selectCropForFarm,
+  getUnifiedFarmContext,
+  recommendFarmPortfolios,
+  approveUnifiedPlan,
+} from '../services/api';
+import { clearCachedFarmContext } from '../services/farmContextCache';
 import './PlanMyCropPage.css';
 
 export default function PlanMyCropPage() {
   const { currentLang } = useLanguage();
   const navigate = useNavigate();
+
+  // Recommendation-First Dynamic Land Allocation State (no mandatory crop-count selector)
+  const [additionalMode, setAdditionalMode] = useState('none'); // 'none' | 'low_management' | 'all_suitable'
+  const [hasPond, setHasPond] = useState(false);
+  const [pondAreaAcres, setPondAreaAcres] = useState('0.5');
+  const [portfolioResult, setPortfolioResult] = useState(null);
+  const [selectedActivities, setSelectedActivities] = useState([]);
+  const [ignoredActivities, setIgnoredActivities] = useState([]);
+  // Single source of truth: { [cropCode]: string | number } — ONLY selected crops live here
+  const [cropAllocations, setCropAllocations] = useState({});
+
+  // Decimal-safe helpers (integer hundredths avoid floating-point drift like 0.1 + 0.2 !== 0.3)
+  const toHundredths = (v) => {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return Math.round(n * 100);
+  };
+  const fromHundredths = (h) => Number((h / 100).toFixed(2));
+  const formatAcres = (h) => {
+    const val = fromHundredths(h);
+    return Number.isInteger(val) ? String(val) : String(val);
+  };
 
   // Form State
   const [acres, setAcres] = useState(2);
@@ -69,7 +98,7 @@ export default function PlanMyCropPage() {
       locationDetected: 'Location automatically detected',
       locationDenied: 'Location access was not granted. Using regional agro-climatic defaults.',
       retryLocation: 'Retry GPS Detection',
-      btnGetSuggestions: '🌱 Get Crop Suggestions',
+      btnGetSuggestions: 'Get Crop Suggestions',
       btnLoading: 'Analyzing Soil & Season with AI...',
       resultsHeading: 'Recommended Crops for Your Land',
       contextLocation: 'Location',
@@ -94,7 +123,7 @@ export default function PlanMyCropPage() {
       confirmTitle: "You're starting with",
       confirmSubtitle: 'Your crop plan will now be added to My Farm as an active crop cycle.',
       didYouPlantToday: 'Did you plant this crop today?',
-      yesStartedToday: '🌱 Yes, started today (Day 1)',
+      yesStartedToday: 'Yes, started today (Day 1)',
       noPlantedEarlier: '⏳ No, I planted it earlier',
       whenPlanted: 'How many days ago did you plant?',
       daysAgo: 'days ago',
@@ -118,7 +147,7 @@ export default function PlanMyCropPage() {
       locationDetected: 'స్థానం స్వయంచాలకంగా గుర్తించబడింది',
       locationDenied: 'లొకేషన్ అనుమతి లభించలేదు. ప్రాంతీయ సాధారణ సమాచారం ఉపయోగించబడుతుంది.',
       retryLocation: 'మళ్లీ గుర్తించు',
-      btnGetSuggestions: '🌱 పంటల సిఫార్సులు పొందండి',
+      btnGetSuggestions: 'పంటల సిఫార్సులు పొందండి',
       btnLoading: 'నేల మరియు కాలాన్ని విశ్లేషిస్తున్నాము...',
       resultsHeading: 'మీ భూమికి సిఫార్సు చేయబడిన పంటలు',
       contextLocation: 'ప్రాంతం',
@@ -143,7 +172,7 @@ export default function PlanMyCropPage() {
       confirmTitle: 'మీరు ఎంచుకున్న పంట:',
       confirmSubtitle: 'ఈ పంట ప్రణాళిక మీ "నా పొలం" లో చేర్చబడుతుంది.',
       didYouPlantToday: 'మీరు ఈ పంటను ఈరోజే వేశారా?',
-      yesStartedToday: '🌱 అవును, ఈరోజే వేశాను (1వ రోజు)',
+      yesStartedToday: 'అవును, ఈరోజే వేశాను (1వ రోజు)',
       noPlantedEarlier: '⏳ లేదు, ముందే వేశాను',
       whenPlanted: 'ఎన్ని రోజుల క్రితం వేశారు?',
       daysAgo: 'రోజుల క్రితం',
@@ -167,7 +196,7 @@ export default function PlanMyCropPage() {
       locationDetected: 'स्थान स्वतः पहचाना गया',
       locationDenied: 'स्थान अनुमति नहीं मिली। क्षेत्रीय मानक उपयोग किए जा रहे हैं।',
       retryLocation: 'पुनः प्रयास करें',
-      btnGetSuggestions: '🌱 उपयुक्त फसल सुझाव देखें',
+      btnGetSuggestions: 'उपयुक्त फसल सुझाव देखें',
       btnLoading: 'मिट्टी और मौसम का विश्लेषण जारी है...',
       resultsHeading: 'आपकी भूमि के लिए अनुशंसित फसलें',
       contextLocation: 'स्थान',
@@ -192,7 +221,7 @@ export default function PlanMyCropPage() {
       confirmTitle: 'आपकी चुनी हुई फसल:',
       confirmSubtitle: 'यह फसल योजना आपके "मेरा खेत" में जोड़ दी जाएगी।',
       didYouPlantToday: 'क्या आपने यह फसल आज बोई है?',
-      yesStartedToday: '🌱 हाँ, आज ही बोई (दिन 1)',
+      yesStartedToday: 'हाँ, आज ही बोई (दिन 1)',
       noPlantedEarlier: '⏳ नहीं, पहले बोई थी',
       whenPlanted: 'कितने दिन पहले बोई थी?',
       daysAgo: 'दिन पहले',
@@ -260,25 +289,52 @@ export default function PlanMyCropPage() {
     });
   };
 
-  // Submit to API
+  // Submit to API: Recommendation-first — returns ALL suitable crop candidates (no crop-count question)
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       setLoading(true);
       setError(null);
+      setSelectedActivities([]);
+      setIgnoredActivities([]);
+      setCropAllocations({});
 
-      const res = await getCropPlanningRecommendations({
-        landAreaAcres: acres,
-        soilType,
+      const plots =
+        existingFields && existingFields.length > 0
+          ? existingFields.map((f, idx) => ({
+              id: f.id || `plot-${idx + 1}`,
+              name: f.name || `Plot ${idx + 1}`,
+              area: Number(f.area || f.area_acres || acres) || 2,
+              soil_type: f.soil_type || soilType || 'BLACK',
+              water_availability: f.water_availability || f.irrigation_method || 'moderate',
+            }))
+          : [
+              {
+                id: 'plot-1',
+                name: 'Main Plot',
+                area: Number(acres) || 2,
+                soil_type: soilType || 'BLACK',
+                water_availability: 'moderate',
+              },
+            ];
+
+      const res = await recommendFarmPortfolios({
+        plots,
         latitude: location?.latitude,
         longitude: location?.longitude,
+        requested_crop_count: null,
+        additional_opportunities_mode: additionalMode,
+        has_pond: hasPond,
+        pond_area_acres: hasPond ? Math.max(0, Number(pondAreaAcres) || 0) : 0,
         language: currentLang || 'en',
       });
 
       if (res && res.success) {
-        setResult(res);
+        setResult(null);
+        setPortfolioResult(res);
+        setCropAllocations({});
       } else {
-        setError('Could not generate crop recommendations. Please try again.');
+        setError('Could not generate your crop recommendations. Please try again.');
       }
     } catch (err) {
       console.error('Failed to get crop recommendations:', err);
@@ -290,7 +346,256 @@ export default function PlanMyCropPage() {
 
   const handleReset = () => {
     setResult(null);
+    setPortfolioResult(null);
+    setSelectedActivities([]);
+    setIgnoredActivities([]);
+    setCropAllocations({});
     setError(null);
+  };
+
+  // Derived totals from single source of truth `cropAllocations`
+  const totalFarmHundredths = toHundredths(acres);
+  const selectedMainCropCodes = Object.keys(cropAllocations);
+  const totalAllocatedHundredths = selectedMainCropCodes.reduce(
+    (sum, code) => sum + toHundredths(cropAllocations[code]),
+    0
+  );
+  const remainingHundredths = totalFarmHundredths - totalAllocatedHundredths;
+  const isOverAllocated = totalAllocatedHundredths > totalFarmHundredths;
+  const hasInvalidCropAllocation = selectedMainCropCodes.some(
+    (code) => toHundredths(cropAllocations[code]) <= 0
+  );
+
+  // Select / Remove crop — strictly blocks adding when 0 land remains; releases land immediately on remove
+  const toggleMainCropOption = (cropCode) => {
+    setCropAllocations((prev) => {
+      if (Object.prototype.hasOwnProperty.call(prev, cropCode)) {
+        const next = { ...prev };
+        delete next[cropCode];
+        return next;
+      }
+      const currentlyAllocated = Object.values(prev).reduce(
+        (sum, val) => sum + toHundredths(val),
+        0
+      );
+      const avail = Math.max(0, totalFarmHundredths - currentlyAllocated);
+      if (avail <= 0) {
+        return prev; // Hard cap: cannot select another crop when no land remains
+      }
+      const defaultH = Math.min(100, avail); // Default 1 acre or remaining if < 1 acre
+      return { ...prev, [cropCode]: fromHundredths(defaultH) };
+    });
+  };
+
+  // Hard cap: clamps input so total allocated acreage can NEVER exceed total available farm land
+  const updateCropAllocation = (cropCode, rawValue) => {
+    setError(null);
+    if (rawValue === '' || rawValue === null || rawValue === undefined) {
+      setCropAllocations((prev) => ({ ...prev, [cropCode]: '' }));
+      return;
+    }
+    const requestedH = toHundredths(rawValue);
+    setCropAllocations((prev) => {
+      const otherAllocatedH = Object.entries(prev).reduce(
+        (sum, [code, val]) => (code === cropCode ? sum : sum + toHundredths(val)),
+        0
+      );
+      const maxAllowedH = Math.max(0, totalFarmHundredths - otherAllocatedH);
+      const clampedH = Math.min(requestedH, maxAllowedH);
+      const nextVal = clampedH === requestedH ? rawValue : String(fromHundredths(clampedH));
+      return { ...prev, [cropCode]: nextVal };
+    });
+  };
+
+  const clearAllCropSelections = () => {
+    setCropAllocations({});
+    setError(null);
+  };
+
+  const toggleAddActivity = (enterpriseType) => {
+    setIgnoredActivities((prev) => prev.filter((x) => x !== enterpriseType));
+    setSelectedActivities((prev) =>
+      prev.includes(enterpriseType) ? prev.filter((x) => x !== enterpriseType) : [...prev, enterpriseType]
+    );
+  };
+
+  const ignoreActivity = (enterpriseType) => {
+    setSelectedActivities((prev) => prev.filter((x) => x !== enterpriseType));
+    setIgnoredActivities((prev) => (prev.includes(enterpriseType) ? prev : [...prev, enterpriseType]));
+  };
+
+  const buildDynamicSchedule = (crops, enterprises) => {
+    const today = new Date();
+    const addDays = (d) => {
+      const copy = new Date(today);
+      copy.setDate(copy.getDate() + d);
+      return copy.toISOString().slice(0, 10);
+    };
+    const items = [];
+    crops.forEach((c) => {
+      items.push({
+        kind: 'crop',
+        name: c.item_name,
+        due_date: addDays(0),
+        task: `Land preparation & sowing for ${c.item_name}`,
+      });
+      items.push({
+        kind: 'crop',
+        name: c.item_name,
+        due_date: addDays(14),
+        task: `Check germination, weeds & first moisture review for ${c.item_name}`,
+      });
+      items.push({
+        kind: 'crop',
+        name: c.item_name,
+        due_date: addDays(35),
+        task: `Top-dressing / nutrient & pest check for ${c.item_name}`,
+      });
+    });
+    enterprises.forEach((e) => {
+      items.push({
+        kind: 'enterprise',
+        name: e.name,
+        due_date: addDays(2),
+        task: `Set up space & materials for ${e.name}`,
+      });
+      items.push({
+        kind: 'enterprise',
+        name: e.name,
+        due_date: addDays(14),
+        task: `Bi-weekly management & health check for ${e.name}`,
+      });
+    });
+    return items.sort((a, b) => a.due_date.localeCompare(b.due_date));
+  };
+
+  const handleApproveUnifiedPlan = async () => {
+    const allOptions =
+      portfolioResult?.suitable_main_crop_options?.length > 0
+        ? portfolioResult.suitable_main_crop_options
+        : portfolioResult?.main_crop_plan || [];
+
+    const chosenCrops = selectedMainCropCodes
+      .map((code) => {
+        const opt = allOptions.find((o) => o.crop_code === code);
+        if (!opt) return null;
+        return {
+          ...opt,
+          allocated_area_acres: fromHundredths(toHundredths(cropAllocations[code])),
+        };
+      })
+      .filter(Boolean);
+
+    if (chosenCrops.length === 0) {
+      setError('Please select at least 1 crop and allocate acreage before approving your plan.');
+      return;
+    }
+    if (hasInvalidCropAllocation) {
+      setError('Each selected crop must have an allocated area greater than 0 acres.');
+      return;
+    }
+    if (isOverAllocated) {
+      setError(
+        `Total allocated land (${formatAcres(totalAllocatedHundredths)} acres) exceeds your available ${formatAcres(totalFarmHundredths)} acres.`
+      );
+      return;
+    }
+
+    const chosenEnterprises = (portfolioResult?.additional_opportunities || []).filter((opp) =>
+      selectedActivities.includes(opp.enterprise_type)
+    );
+
+    setSubmittingCrop(true);
+    setError(null);
+
+    let farmerPhone = '';
+    let farmerName = 'Farmer';
+    try {
+      const saved = localStorage.getItem('kisaansathi_farmer_profile');
+      if (saved) {
+        const p = JSON.parse(saved);
+        if (p.phone) farmerPhone = p.phone;
+        if (p.name) farmerName = p.name;
+      }
+    } catch {}
+    if (!farmerPhone) {
+      setError('Please log in with your mobile number first to save your crop plan.');
+      setSubmittingCrop(false);
+      window.dispatchEvent(new Event('kisaansathi_open_auth_modal'));
+      return;
+    }
+
+    try {
+      const schedule = buildDynamicSchedule(chosenCrops, chosenEnterprises);
+
+      const res = await approveUnifiedPlan({
+        farmer_phone: farmerPhone,
+        farmer_name: farmerName,
+        total_acres: Number(acres) || 2,
+        soil_type: soilType || 'BLACK',
+        requested_crop_count: chosenCrops.length,
+        selected_crops: chosenCrops,
+        selected_enterprises: chosenEnterprises,
+        schedule_items: schedule,
+        target_season: portfolioResult?.season || null,
+        latitude: location?.latitude,
+        longitude: location?.longitude,
+        location_name: location?.label || 'Farm Location',
+      });
+
+      if (!res?.success) {
+        setError('Could not save your approved crop plan. Please try again.');
+        return;
+      }
+
+      const createdCycleIds = (res.created_crop_cycles || []).map((c) => c.id).filter(Boolean);
+      const savedEnterprises = res.created_enterprises || [];
+      const firstCycle = res.created_crop_cycles?.[0];
+
+      try {
+        localStorage.setItem(
+          'dharvani_approved_plan_cycle_ids',
+          JSON.stringify({
+            phone: farmerPhone,
+            cycle_ids: createdCycleIds,
+            enterprises: savedEnterprises,
+            schedule,
+            approved_at: new Date().toISOString(),
+          })
+        );
+        localStorage.setItem(
+          'kisaansathi_farmer_profile',
+          JSON.stringify({
+            phone: farmerPhone,
+            name: farmerName,
+            farm_id: res.farm?.id,
+            field_id: res.field?.id,
+            active_crop: chosenCrops.map((c) => c.item_name).join(', '),
+            acres: Number(acres) || 2,
+            soil_type: soilType,
+            start_date: firstCycle?.sowing_date,
+            day_number: 1,
+          })
+        );
+      } catch {}
+
+      // Invalidate cache so /farm fetches the newly approved active plan immediately
+      clearCachedFarmContext(farmerPhone);
+
+      navigate('/farm', {
+        state: {
+          cropAdded: true,
+          cropName: chosenCrops.map((c) => c.item_name).join(', '),
+          dayNumber: 1,
+          acres: Number(acres) || 2,
+          approvedCycleIds: createdCycleIds,
+        },
+      });
+    } catch (err) {
+      setError(err.message || 'Failed to save approved crop plan.');
+    } finally {
+      setSubmittingCrop(false);
+    }
   };
 
   // Handler to initiate crop selection confirmation
@@ -309,9 +614,9 @@ export default function PlanMyCropPage() {
       setModalError(null);
       setError(null);
 
-      // Get farmer profile from localStorage or create sensible defaults
-      let farmerPhone = '9876543210';
-      let farmerName = 'Ramesh';
+      // Get farmer profile from localStorage (never fall back to demo Ramesh account)
+      let farmerPhone = '';
+      let farmerName = 'Farmer';
       try {
         const saved = localStorage.getItem('kisaansathi_farmer_profile');
         if (saved) {
@@ -320,6 +625,12 @@ export default function PlanMyCropPage() {
           if (p.name) farmerName = p.name;
         }
       } catch { }
+      if (!farmerPhone) {
+        setModalError('Please log in with your mobile number first to add this crop to your farm.');
+        setSubmittingCrop(false);
+        window.dispatchEvent(new Event('kisaansathi_open_auth_modal'));
+        return;
+      }
 
       const cropChosenName = selectedCropConfirm.crop_name || selectedCropConfirm.title || selectedCropConfirm.crop_name_en || 'Groundnut';
 
@@ -343,8 +654,18 @@ export default function PlanMyCropPage() {
       const res = await selectCropForFarm(payload);
 
       if (res && res.success) {
-        // Update local farmer profile with active crop & farm context
+        // Update local farmer profile & approved plan cycle IDs so My Farm shows ONLY approved crop(s)
         try {
+          if (res.crop_cycle?.id) {
+            localStorage.setItem(
+              'dharvani_approved_plan_cycle_ids',
+              JSON.stringify({
+                phone: farmerPhone,
+                cycle_ids: [res.crop_cycle.id],
+                approved_at: new Date().toISOString(),
+              })
+            );
+          }
           const updatedProfile = {
             phone: farmerPhone,
             name: farmerName,
@@ -360,7 +681,10 @@ export default function PlanMyCropPage() {
         } catch { }
 
         // Navigate to My Farm with success toast state
-        navigate('/farm', {
+        // Invalidate cache so /farm fetches the newly approved active plan immediately
+      clearCachedFarmContext(farmerPhone);
+
+      navigate('/farm', {
           state: {
             cropAdded: true,
             cropName: cropChosenName,
@@ -388,7 +712,7 @@ export default function PlanMyCropPage() {
       {/* HEADER */}
       <div style={{ textAlign: 'center', marginBottom: '28px' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#ecfdf5', color: '#065f46', padding: '6px 16px', borderRadius: '20px', fontWeight: '700', fontSize: '0.875rem', marginBottom: '10px' }}>
-          <span>🌾</span> Agricultural Decision Assistant
+          <span></span> Agricultural Decision Assistant
         </div>
         <h1 style={{ margin: '0 0 8px', fontSize: '2rem', fontWeight: '800', color: '#0f172a' }}>
           {t.pageTitle}
@@ -398,11 +722,438 @@ export default function PlanMyCropPage() {
         </p>
       </div>
 
+      {/* RECOMMENDATION-FIRST DYNAMIC LAND ALLOCATION VIEW */}
+      {portfolioResult ? (
+        <section data-testid="unified-plan-results" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px 16px', fontSize: '0.88rem', color: '#334155' }}>
+            <strong>{t.contextSeason}:</strong> {portfolioResult.season_display} •{' '}
+            <strong>{t.contextSoil}:</strong> {soilType} •{' '}
+            <strong>{t.contextLand}:</strong> {formatAcres(totalFarmHundredths)} {t.acresLabel} •{' '}
+            <strong>Confidence:</strong>{' '}
+            <span style={{ textTransform: 'uppercase', fontWeight: '800', color: portfolioResult.completeness?.confidence === 'provisional' ? '#b45309' : '#15803d' }}>
+              {portfolioResult.completeness?.confidence}
+            </span>
+          </div>
+
+          {/* LIVE LAND ALLOCATION SUMMARY + PROGRESS BAR */}
+          <div
+            data-testid="allocation-summary-card"
+            style={{
+              background: isOverAllocated ? '#fef2f2' : '#f0fdf4',
+              border: `1.5px solid ${isOverAllocated ? '#ef4444' : '#86efac'}`,
+              borderRadius: '14px',
+              padding: '16px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+              <strong style={{ color: isOverAllocated ? '#991b1b' : '#14532d', fontSize: '1rem' }}>
+                {currentLang === 'te' ? 'భూమి కేటాయింపు సారాంశం' : currentLang === 'hi' ? 'भूमि आवंटन सारांश' : 'Land Allocation Summary'}
+              </strong>
+              {selectedMainCropCodes.length > 0 && (
+                <button
+                  type="button"
+                  data-testid="clear-allocations-btn"
+                  onClick={clearAllCropSelections}
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: '8px',
+                    padding: '4px 10px',
+                    fontSize: '0.78rem',
+                    fontWeight: '700',
+                    color: '#475569',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Clear All
+                </button>
+              )}
+            </div>
+
+            {/* Visual progress bar */}
+            <div
+              style={{
+                width: '100%',
+                height: '12px',
+                background: '#e2e8f0',
+                borderRadius: '999px',
+                overflow: 'hidden',
+                marginBottom: '10px',
+              }}
+            >
+              <div
+                style={{
+                  width: `${Math.min(100, totalFarmHundredths > 0 ? (totalAllocatedHundredths / totalFarmHundredths) * 100 : 0)}%`,
+                  height: '100%',
+                  background: isOverAllocated ? '#dc2626' : '#16a34a',
+                  transition: 'width 0.2s ease',
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '0.88rem', color: '#0f172a' }}>
+              <span data-testid="summary-total-land">
+                <strong>Total:</strong> {formatAcres(totalFarmHundredths)} ac
+              </span>
+              <span data-testid="summary-allocated-land">
+                <strong>Allocated:</strong> {formatAcres(totalAllocatedHundredths)} ac
+              </span>
+              <span
+                data-testid="summary-remaining-land"
+                style={{ color: isOverAllocated ? '#dc2626' : '#15803d', fontWeight: '800' }}
+              >
+                {isOverAllocated
+                  ? `Over by ${formatAcres(totalAllocatedHundredths - totalFarmHundredths)} ac`
+                  : `Remaining: ${formatAcres(remainingHundredths)} ac`}
+              </span>
+            </div>
+
+            {selectedMainCropCodes.length > 0 && (
+              <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {selectedMainCropCodes.map((code) => {
+                  const opt = (portfolioResult.suitable_main_crop_options || []).find((o) => o.crop_code === code);
+                  return (
+                    <span
+                      key={code}
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid #bbf7d0',
+                        borderRadius: '999px',
+                        padding: '3px 10px',
+                        fontSize: '0.78rem',
+                        fontWeight: '700',
+                        color: '#166534',
+                      }}
+                    >
+                      {opt?.item_name || code}: {formatAcres(toHundredths(cropAllocations[code]))} ac
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+
+            {isOverAllocated && (
+              <div
+                data-testid="over-allocation-error"
+                style={{ marginTop: '8px', fontSize: '0.82rem', fontWeight: '700', color: '#b91c1c' }}
+              >
+                 Total allocated acreage exceeds your available {formatAcres(totalFarmHundredths)} acres. Please reduce an allocation before approving.
+              </div>
+            )}
+          </div>
+
+          {/* RECOMMENDED CROPS — Select any crop(s) and allocate decimal acres */}
+          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '18px' }}>
+            <h2 style={{ margin: '0 0 4px', fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
+              {currentLang === 'te' ? 'సిఫార్సు చేయబడిన పంటలు' : currentLang === 'hi' ? 'अनुशंसित फसलें' : 'Recommended Crops for Your Farm'}
+            </h2>
+            <p style={{ margin: '0 0 12px', fontSize: '0.82rem', color: '#64748b' }}>
+              Select the crops you want and decide how many acres to allocate to each. You can leave land unallocated.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {(
+                portfolioResult.suitable_main_crop_options?.length > 0
+                  ? portfolioResult.suitable_main_crop_options
+                  : portfolioResult.main_crop_plan || []
+              ).map((item, idx) => {
+                const isChosen = Object.prototype.hasOwnProperty.call(cropAllocations, item.crop_code);
+                const allocVal = isChosen ? cropAllocations[item.crop_code] : '';
+                const maxForThisCrop = fromHundredths(
+                  Math.max(0, totalFarmHundredths - (totalAllocatedHundredths - toHundredths(allocVal)))
+                );
+                return (
+                  <div
+                    key={`${item.crop_code}-${idx}`}
+                    data-testid={`main-crop-item-${item.crop_code}`}
+                    style={{
+                      background: isChosen ? '#f0fdf4' : '#ffffff',
+                      border: `2px solid ${isChosen ? '#16a34a' : '#e2e8f0'}`,
+                      borderRadius: '12px',
+                      padding: '12px 14px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                      <div>
+                        <strong style={{ color: '#14532d', fontSize: '1rem' }}>
+                           {item.item_name}
+                        </strong>
+                        <div style={{ fontSize: '0.76rem', color: '#475569', marginTop: '2px' }}>
+                          {item.plot_name || 'Main Plot'} • Season: {item.season || portfolioResult.season} • Duration: {item.estimated_duration}
+                        </div>
+                      </div>
+
+                      {(() => {
+                        const isSelectDisabled = !isChosen && remainingHundredths <= 0;
+                        return (
+                          <button
+                            type="button"
+                            data-testid={`toggle-crop-${item.crop_code}`}
+                            disabled={isSelectDisabled}
+                            onClick={() => toggleMainCropOption(item.crop_code)}
+                            style={{
+                              padding: '6px 14px',
+                              borderRadius: '8px',
+                              border: `1.5px solid ${isChosen ? '#dc2626' : isSelectDisabled ? '#cbd5e1' : '#16a34a'}`,
+                              background: isChosen ? '#fef2f2' : isSelectDisabled ? '#f1f5f9' : '#16a34a',
+                              color: isChosen ? '#dc2626' : isSelectDisabled ? '#94a3b8' : '#ffffff',
+                              fontWeight: '700',
+                              fontSize: '0.82rem',
+                              cursor: isSelectDisabled ? 'not-allowed' : 'pointer',
+                            }}
+                          >
+                            {isChosen ? 'Remove' : isSelectDisabled ? 'No land left' : '+ Select'}
+                          </button>
+                        );
+                      })()}
+                    </div>
+
+                    <div style={{ fontSize: '0.82rem', color: '#334155', marginTop: '6px' }}>
+                      Est. Cost/plot: <strong>₹{Number(item.estimated_cost || 0).toLocaleString()}</strong> •{' '}
+                      Est. Gross Revenue: <strong>₹{Number(item.estimated_gross_revenue_min || 0).toLocaleString()} – ₹{Number(item.estimated_gross_revenue_max || 0).toLocaleString()}</strong>
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '3px' }}>
+                      {item.risk_note}
+                    </div>
+
+                    {/* Editable decimal acreage control shown only when selected */}
+                    {isChosen && (
+                      <div
+                        data-testid={`alloc-control-${item.crop_code}`}
+                        style={{
+                          marginTop: '10px',
+                          paddingTop: '10px',
+                          borderTop: '1px dashed #86efac',
+                          display: 'flex',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: '8px',
+                        }}
+                      >
+                        <label
+                          htmlFor={`alloc-input-${item.crop_code}`}
+                          style={{ fontSize: '0.82rem', fontWeight: '700', color: '#166534' }}
+                        >
+                          Acres to allocate:
+                        </label>
+                        <input
+                          id={`alloc-input-${item.crop_code}`}
+                          data-testid={`alloc-input-${item.crop_code}`}
+                          type="number"
+                          min="0.25"
+                          max={maxForThisCrop}
+                          step="0.25"
+                          value={allocVal}
+                          onChange={(e) => updateCropAllocation(item.crop_code, e.target.value)}
+                          style={{
+                            width: '90px',
+                            padding: '6px 8px',
+                            borderRadius: '8px',
+                            border: '1.5px solid #16a34a',
+                            fontSize: '0.9rem',
+                            fontWeight: '700',
+                            color: '#0f172a',
+                          }}
+                        />
+                        <span style={{ fontSize: '0.76rem', color: '#64748b' }}>
+                          (max {maxForThisCrop} ac remaining)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateCropAllocation(item.crop_code, String(maxForThisCrop))}
+                          style={{
+                            padding: '4px 8px',
+                            borderRadius: '6px',
+                            border: '1px solid #86efac',
+                            background: '#ffffff',
+                            color: '#166534',
+                            fontSize: '0.74rem',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Use Remaining ({maxForThisCrop} ac)
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Optional Additional Opportunities (NEVER mixed with main crops) */}
+          {additionalMode !== 'none' && (
+            <div
+              data-testid="additional-opportunities-section"
+              style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '16px', padding: '18px' }}
+            >
+              <h2 style={{ margin: '0 0 4px', fontSize: '1.1rem', fontWeight: '800', color: '#0f172a' }}>
+                {currentLang === 'te'
+                  ? 'మీ పొలానికి అదనపు ఆదాయ అవకాశాలు'
+                  : currentLang === 'hi'
+                  ? 'आपके खेत के लिए अतिरिक्त आय के अवसर'
+                  : 'Additional opportunities for your farm'}
+              </h2>
+              <p style={{ margin: '0 0 12px', fontSize: '0.82rem', color: '#64748b' }}>
+                {currentLang === 'te'
+                  ? 'ఇవి పూర్తిగా ఐచ్ఛికం — నచ్చిన వాటిని జోడించండి లేదా వదిలేయండి.'
+                  : currentLang === 'hi'
+                  ? 'ये पूरी तरह वैकल्पिक हैं — अपनी पसंद से जोड़ें या छोड़ें।'
+                  : 'These are optional and separate from your main crops. Add or ignore each suggestion.'}
+              </p>
+
+              {(portfolioResult.additional_opportunities || []).length === 0 ? (
+                <div style={{ fontSize: '0.85rem', color: '#64748b', padding: '10px', background: '#f8fafc', borderRadius: '8px' }}>
+                  No additional activities matched your current preferences and resources.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {(portfolioResult.additional_opportunities || []).map((opp) => {
+                    const isAdded = selectedActivities.includes(opp.enterprise_type);
+                    const isIgnored = ignoredActivities.includes(opp.enterprise_type);
+                    return (
+                      <div
+                        key={opp.enterprise_type}
+                        data-testid={`opportunity-card-${opp.enterprise_type}`}
+                        style={{
+                          border: `1.5px solid ${isAdded ? '#16a34a' : '#e2e8f0'}`,
+                          background: isIgnored ? '#f8fafc' : isAdded ? '#f0fdf4' : '#ffffff',
+                          opacity: isIgnored ? 0.65 : 1,
+                          borderRadius: '12px',
+                          padding: '12px 14px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', marginBottom: '4px' }}>
+                          <strong style={{ color: '#0f172a' }}>{opp.name}</strong>
+                          <span style={{ fontSize: '0.72rem', fontWeight: '700', padding: '2px 8px', borderRadius: '999px', background: '#eff6ff', color: '#1d4ed8', textTransform: 'uppercase' }}>
+                            Effort: {opp.management_effort} • Optional
+                          </span>
+                        </div>
+                        <p style={{ margin: '0 0 6px', fontSize: '0.82rem', color: '#334155' }}>{opp.why_suitable}</p>
+                        <div style={{ fontSize: '0.78rem', color: '#475569', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          <span><strong>Space:</strong> {opp.required_space}</span>
+                          <span>
+                            <strong>Est. Investment:</strong>{' '}
+                            {opp.estimated_investment ? `₹${Number(opp.estimated_investment).toLocaleString()}` : 'Depends on site setup'}
+                          </span>
+                          <span><strong>Risk:</strong> {opp.important_risks}</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => toggleAddActivity(opp.enterprise_type)}
+                            data-testid={`add-opportunity-${opp.enterprise_type}`}
+                            style={{
+                              padding: '8px 16px',
+                              borderRadius: '10px',
+                              border: `1.5px solid ${isAdded ? '#15803d' : '#16a34a'}`,
+                              backgroundColor: isAdded ? '#15803d' : '#f0fdf4',
+                              color: isAdded ? '#ffffff' : '#15803d',
+                              fontWeight: '700',
+                              fontSize: '0.84rem',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              transition: 'all 0.15s ease',
+                              boxShadow: isAdded ? '0 2px 8px rgba(21, 128, 61, 0.22)' : 'none',
+                            }}
+                          >
+                            {isAdded ? '✓ Added to Plan' : '+ Add Activity'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => ignoreActivity(opp.enterprise_type)}
+                            data-testid={`ignore-opportunity-${opp.enterprise_type}`}
+                            style={{
+                              padding: '8px 16px',
+                              borderRadius: '10px',
+                              border: `1.5px solid ${isIgnored ? '#94a3b8' : '#cbd5e1'}`,
+                              backgroundColor: isIgnored ? '#f1f5f9' : '#ffffff',
+                              color: isIgnored ? '#64748b' : '#475569',
+                              fontWeight: '700',
+                              fontSize: '0.84rem',
+                              cursor: 'pointer',
+                              transition: 'all 0.15s ease',
+                            }}
+                          >
+                            {isIgnored ? 'Ignored' : 'Ignore'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          <p style={{ fontSize: '0.76rem', color: '#64748b', margin: 0 }}>{portfolioResult.disclaimer}</p>
+
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginTop: '4px' }}>
+            {(() => {
+              const isApproveDisabled = submittingCrop || selectedMainCropCodes.length === 0 || isOverAllocated || hasInvalidCropAllocation;
+              return (
+                <button
+                  type="button"
+                  onClick={handleApproveUnifiedPlan}
+                  disabled={isApproveDisabled}
+                  data-testid="approve-unified-plan-btn"
+                  style={{
+                    flex: '1 1 240px',
+                    padding: '13px 24px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    backgroundColor: isApproveDisabled ? '#86efac' : '#15803d',
+                    color: '#ffffff',
+                    fontWeight: '800',
+                    fontSize: '0.96rem',
+                    cursor: isApproveDisabled ? 'not-allowed' : 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    boxShadow: isApproveDisabled ? 'none' : '0 4px 12px rgba(21, 128, 61, 0.25)',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {submittingCrop ? '⏳ Saving...' : '✓ Approve Plan & Go to My Farm'}
+                </button>
+              );
+            })()}
+            <button
+              type="button"
+              onClick={handleReset}
+              data-testid="plan-another-btn"
+              style={{
+                flex: '0 1 auto',
+                padding: '13px 20px',
+                borderRadius: '12px',
+                border: '1.5px solid #cbd5e1',
+                backgroundColor: '#ffffff',
+                color: '#334155',
+                fontWeight: '700',
+                fontSize: '0.92rem',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              {t.planAnother}
+            </button>
+          </div>
+        </section>
+      ) : (
+        <>
+
       {/* MULTI-FIELD CONTEXT IF PRESENT */}
       {existingFields && existingFields.length > 0 && !result && (
         <div style={{ backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '12px', padding: '14px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '1.25rem' }}>🏡</span>
+            <span style={{ fontSize: '1.25rem' }}></span>
             <div>
               <div style={{ fontSize: '0.75rem', fontWeight: '800', textTransform: 'uppercase', color: '#166534' }}>
                 {t.existingFieldContext}
@@ -438,13 +1189,100 @@ export default function PlanMyCropPage() {
 
       {error && (
         <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', padding: '14px 18px', borderRadius: '10px', marginBottom: '20px', fontSize: '0.9375rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span>⚠️</span> {error}
+          <span></span> {error}
         </div>
       )}
 
       {/* INPUT FORM (Visible when no result is displayed) */}
       {!result ? (
         <form onSubmit={handleSubmit} style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '28px 24px', boxShadow: '0 4px 12px rgba(0,0,0,0.04)' }}>
+          {/* 0. OPTIONAL ADDITIONAL INCOME OPPORTUNITIES */}
+          <div style={{ marginBottom: '28px', padding: '16px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '14px' }}>
+            <label style={{ display: 'block', fontSize: '0.98rem', fontWeight: '800', color: '#0f172a', marginBottom: '10px', textAlign: 'center' }}>
+              {currentLang === 'te'
+                ? 'అదనపు ఆదాయ అవకాశాలను కూడా చూడాలనుకుంటున్నారా?'
+                : currentLang === 'hi'
+                ? 'क्या आप अतिरिक्त आय के अवसर भी देखना चाहते हैं?'
+                : 'Would you also like to explore additional income opportunities?'}
+            </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {[
+                {
+                  id: 'low_management',
+                  label:
+                    currentLang === 'te'
+                      ? 'అవును, తక్కువ నిర్వహణ గల పనులను సూచించండి'
+                      : currentLang === 'hi'
+                      ? 'हाँ, कम देखभाल वाली उपयुक्त गतिविधियाँ सुझाएं'
+                      : 'Yes, suggest suitable low-management activities.',
+                },
+                {
+                  id: 'all_suitable',
+                  label:
+                    currentLang === 'te'
+                      ? 'అన్ని అనువైన అదనపు వ్యవసాయ పనులను చూపండి'
+                      : currentLang === 'hi'
+                      ? 'सभी उपयुक्त अतिरिक्त कृषि गतिविधियाँ दिखाएं'
+                      : 'Show all suitable additional farming activities.',
+                },
+                {
+                  id: 'none',
+                  label:
+                    currentLang === 'te'
+                      ? 'వద్దు, నా ప్రధాన పంటల ప్రణాళిక మాత్రమే కావాలి'
+                      : currentLang === 'hi'
+                      ? 'नहीं, केवल मेरी मुख्य फसलों की योजना बनाएं'
+                      : 'No, plan only my main crops.',
+                },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`additional-mode-${opt.id}`}
+                  onClick={() => setAdditionalMode(opt.id)}
+                  style={{
+                    textAlign: 'left',
+                    padding: '10px 14px',
+                    borderRadius: '10px',
+                    border: additionalMode === opt.id ? '2px solid #16a34a' : '1px solid #cbd5e1',
+                    backgroundColor: additionalMode === opt.id ? '#f0fdf4' : '#ffffff',
+                    color: additionalMode === opt.id ? '#14532d' : '#334155',
+                    fontWeight: additionalMode === opt.id ? '700' : '600',
+                    fontSize: '0.88rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            {additionalMode !== 'none' && (
+              <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', fontWeight: '700', color: '#166534', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={hasPond}
+                    onChange={(e) => setHasPond(e.target.checked)}
+                    data-testid="unified-has-pond-checkbox"
+                  />
+                  Existing pond / water body available (required for fish farming)
+                </label>
+                {hasPond && (
+                  <input
+                    type="number"
+                    min="0.1"
+                    step="0.1"
+                    value={pondAreaAcres}
+                    onChange={(e) => setPondAreaAcres(e.target.value)}
+                    aria-label="Pond area in acres"
+                    style={{ width: '85px', padding: '4px 8px', borderRadius: '6px', border: '1px solid #86efac' }}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+
           {/* 1. LAND AREA SELECTOR */}
           <div style={{ textAlign: 'center', marginBottom: '32px' }}>
             <label style={{ display: 'block', fontSize: '1.0625rem', fontWeight: '700', color: '#1e293b', marginBottom: '16px' }}>
@@ -539,7 +1377,7 @@ export default function PlanMyCropPage() {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '1.5rem' }}>🟤</span>
+                  <span style={{ fontSize: '1.5rem' }}></span>
                   {soilType === 'BLACK' && (
                     <span style={{ backgroundColor: '#047857', color: '#ffffff', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8125rem', fontWeight: '800' }}>
                       ✓
@@ -573,7 +1411,7 @@ export default function PlanMyCropPage() {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '1.5rem' }}>🔴</span>
+                  <span style={{ fontSize: '1.5rem' }}></span>
                   {soilType === 'RED' && (
                     <span style={{ backgroundColor: '#b91c1c', color: '#ffffff', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8125rem', fontWeight: '800' }}>
                       ✓
@@ -593,7 +1431,7 @@ export default function PlanMyCropPage() {
           {/* 3. LOCATION INFORMATION */}
           <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px 18px', marginBottom: '28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <span style={{ fontSize: '1.5rem' }}>📍</span>
+              <span style={{ fontSize: '1.5rem' }}></span>
               <div>
                 <div style={{ fontSize: '0.75rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', color: '#64748b' }}>
                   {t.locationHeading}
@@ -615,7 +1453,7 @@ export default function PlanMyCropPage() {
                 onClick={detectLocation}
                 style={{ fontSize: '0.75rem', padding: '6px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', cursor: 'pointer', fontWeight: '600' }}
               >
-                🔄 {t.retryLocation}
+                 {t.retryLocation}
               </button>
             )}
           </div>
@@ -661,28 +1499,28 @@ export default function PlanMyCropPage() {
           <div className="plan-results-summary-card">
             <div className="plan-summary-pills-row">
               <div className="plan-summary-pill">
-                <span className="plan-summary-pill-label">📍 {t.contextLocation}</span>
+                <span className="plan-summary-pill-label"> {t.contextLocation}</span>
                 <span className="plan-summary-pill-value">
                   {result.summary?.location_label || result.input?.location}
                 </span>
               </div>
 
               <div className="plan-summary-pill">
-                <span className="plan-summary-pill-label">🌱 {t.contextSeason}</span>
+                <span className="plan-summary-pill-label"> {t.contextSeason}</span>
                 <span className="plan-summary-pill-value" style={{ color: '#047857' }}>
                   {result.summary?.season_label}
                 </span>
               </div>
 
               <div className="plan-summary-pill">
-                <span className="plan-summary-pill-label">🌾 {t.contextSoil}</span>
+                <span className="plan-summary-pill-label"> {t.contextSoil}</span>
                 <span className="plan-summary-pill-value">
                   {result.summary?.soil_label}
                 </span>
               </div>
 
               <div className="plan-summary-pill">
-                <span className="plan-summary-pill-label">📐 {t.contextLand}</span>
+                <span className="plan-summary-pill-label"> {t.contextLand}</span>
                 <span className="plan-summary-pill-value" style={{ color: '#15803d' }}>
                   {result.summary?.land_label}
                 </span>
@@ -696,7 +1534,7 @@ export default function PlanMyCropPage() {
 
           {/* RECOMMENDED CROPS HEADING */}
           <h2 style={{ fontSize: '1.35rem', fontWeight: '800', color: '#0f172a', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>🌱</span> {t.resultsHeading}
+            <span></span> {t.resultsHeading}
           </h2>
 
           {/* RECOMMENDED CROPS - MINIMAL & EXPANDABLE LIST */}
@@ -736,7 +1574,7 @@ export default function PlanMyCropPage() {
                         </span>
                         {rec.estimated_return_per_acre_min && (
                           <span className="plan-crop-return-chip">
-                            📈 Est. ₹{rec.estimated_return_per_acre_min?.toLocaleString('en-IN')} – ₹{rec.estimated_return_per_acre_max?.toLocaleString('en-IN')} / acre
+                             Est. ₹{rec.estimated_return_per_acre_min?.toLocaleString('en-IN')} – ₹{rec.estimated_return_per_acre_max?.toLocaleString('en-IN')} / acre
                           </span>
                         )}
                       </div>
@@ -759,7 +1597,7 @@ export default function PlanMyCropPage() {
                             handleSelectCrop(rec);
                           }}
                         >
-                          🌱 {t.continueWithCrop}
+                           {t.continueWithCrop}
                         </button>
                       </div>
                     </div>
@@ -771,7 +1609,7 @@ export default function PlanMyCropPage() {
                       {/* Detailed Reason Box */}
                       <div className="plan-crop-reason-box">
                         <strong style={{ display: 'block', marginBottom: '4px', color: '#1e40af' }}>
-                          💡 {t.whySuitable}
+                           {t.whySuitable}
                         </strong>
                         {rec.reason}
                       </div>
@@ -782,7 +1620,7 @@ export default function PlanMyCropPage() {
                         <div className="plan-finance-box investment">
                           <div className="plan-finance-box-header">
                             <span className="plan-finance-box-title">
-                              💰 {t.investmentHeading}
+                               {t.investmentHeading}
                             </span>
                             <span style={{ fontSize: '0.6875rem', fontWeight: '700', padding: '2px 6px', borderRadius: '4px', backgroundColor: '#ffedd5', color: '#c2410c' }}>
                               {t.estimatedTag}
@@ -802,7 +1640,7 @@ export default function PlanMyCropPage() {
                         <div className="plan-finance-box revenue">
                           <div className="plan-finance-box-header">
                             <span className="plan-finance-box-title">
-                              📈 {t.returnHeading}
+                               {t.returnHeading}
                             </span>
                             <span style={{ fontSize: '0.6875rem', fontWeight: '700', padding: '2px 6px', borderRadius: '4px', backgroundColor: '#dcfce7', color: '#15803d' }}>
                               {t.estimatedTag}
@@ -822,7 +1660,7 @@ export default function PlanMyCropPage() {
                       {/* Key Risk / Precaution */}
                       {rec.risk_note && (
                         <div className="plan-risk-box">
-                          <strong style={{ color: '#b45309' }}>⚠️ {t.keyRiskLabel} </strong>
+                          <strong style={{ color: '#b45309' }}> {t.keyRiskLabel} </strong>
                           {rec.risk_note}
                         </div>
                       )}
@@ -834,7 +1672,7 @@ export default function PlanMyCropPage() {
                           className="btn-proceed-crop-large"
                           onClick={() => handleSelectCrop(rec)}
                         >
-                          <span>🌱</span> {t.continueWithCrop} {rec.crop_name}
+                          <span></span> {t.continueWithCrop} {rec.crop_name}
                         </button>
                         <button
                           type="button"
@@ -854,7 +1692,7 @@ export default function PlanMyCropPage() {
           {/* GOVERNMENT SCHEMES & SUPPORT SECTION */}
           <div className="plan-schemes-card">
             <h3 style={{ margin: '0 0 8px', fontSize: '1.1875rem', fontWeight: '800', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>🏛️</span> {t.govSupportTitle}
+              <span></span> {t.govSupportTitle}
             </h3>
 
             {result.has_government_support && result.government_support?.length > 0 ? (
@@ -862,13 +1700,13 @@ export default function PlanMyCropPage() {
                 {result.government_support.map((sch, i) => (
                   <div key={i} className="plan-scheme-item">
                     <div style={{ fontWeight: '800', fontSize: '0.98rem', color: '#1e40af', marginBottom: '6px' }}>
-                      📋 {sch.name}
+                       {sch.name}
                     </div>
                     <div style={{ fontSize: '0.825rem', color: '#334155', marginBottom: '4px' }}>
                       <strong>{t.whatSupports}</strong> {sch.what_it_supports}
                     </div>
                     <div style={{ fontSize: '0.825rem', color: '#0369a1', marginBottom: '4px', fontWeight: '600' }}>
-                      💡 {sch.relevance}
+                       {sch.relevance}
                     </div>
                     <div style={{ fontSize: '0.825rem', color: '#475569', marginBottom: '4px' }}>
                       <strong>{t.howToApply}</strong> {sch.how_to_apply}
@@ -881,7 +1719,7 @@ export default function PlanMyCropPage() {
               </div>
             ) : (
               <div style={{ padding: '16px', backgroundColor: '#f8fafc', borderRadius: '8px', color: '#64748b', fontSize: '0.875rem', marginTop: '10px' }}>
-                ℹ️ {result.government_support_unavailable_message || 'Government support information is currently unavailable for this recommendation.'}
+                ℹ {result.government_support_unavailable_message || 'Government support information is currently unavailable for this recommendation.'}
               </div>
             )}
 
@@ -892,7 +1730,7 @@ export default function PlanMyCropPage() {
 
           {/* DISCLAIMER BOX */}
           <div style={{ backgroundColor: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '14px', padding: '14px 18px', marginBottom: '28px', fontSize: '0.8rem', color: '#64748b', lineHeight: 1.5 }}>
-            <strong>📌 Disclaimer:</strong> {result.disclaimer}
+            <strong> Disclaimer:</strong> {result.disclaimer}
           </div>
 
           {/* RESET BUTTON */}
@@ -947,7 +1785,7 @@ export default function PlanMyCropPage() {
           }}>
             <div style={{ textAlign: 'center', marginBottom: '20px' }}>
               <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#dcfce7', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.75rem', margin: '0 auto 12px' }}>
-                🌱
+                
               </div>
               <h3 style={{ margin: '0 0 6px', fontSize: '1.375rem', fontWeight: '900', color: '#0f172a' }}>
                 {t.confirmTitle} {selectedCropConfirm.crop_name}
@@ -961,13 +1799,13 @@ export default function PlanMyCropPage() {
             <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px', marginBottom: '20px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
                 <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: '700', textTransform: 'uppercase', display: 'block' }}>
-                  📐 {t.contextLand}
+                   {t.contextLand}
                 </span>
                 <strong style={{ fontSize: '0.9375rem', color: '#0f172a' }}>{acres} {t.acresLabel}</strong>
               </div>
               <div>
                 <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: '700', textTransform: 'uppercase', display: 'block' }}>
-                  🌾 {t.contextSoil}
+                   {t.contextSoil}
                 </span>
                 <strong style={{ fontSize: '0.9375rem', color: '#0f172a' }}>{soilType === 'BLACK' ? t.blackSoilTitle : t.redSoilTitle}</strong>
               </div>
@@ -1067,7 +1905,7 @@ export default function PlanMyCropPage() {
             {/* ERROR ALERT IN MODAL IF ANY */}
             {modalError && (
               <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>⚠️</span> {modalError}
+                <span></span> {modalError}
               </div>
             )}
 
@@ -1119,6 +1957,8 @@ export default function PlanMyCropPage() {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

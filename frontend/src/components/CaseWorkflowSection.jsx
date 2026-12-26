@@ -31,10 +31,10 @@ export default function CaseWorkflowSection({
 
   // Lifecycle steps
   const STEPS = [
-    { key: 'NEW', label: 'New', icon: '🆕' },
-    { key: 'ACKNOWLEDGED', label: 'Acknowledged', icon: '📋' },
-    { key: 'INVESTIGATING', label: 'Investigating', icon: '🔍' },
-    { key: 'ACTION_TAKEN', label: 'Action Taken', icon: '🛠️' },
+    { key: 'NEW', label: 'New', icon: '' },
+    { key: 'ACKNOWLEDGED', label: 'Acknowledged', icon: '' },
+    { key: 'INVESTIGATING', label: 'Investigating', icon: '' },
+    { key: 'ACTION_TAKEN', label: 'Action Taken', icon: '' },
     { key: 'RESOLVED', label: 'Resolved', icon: '✅' },
   ];
 
@@ -88,7 +88,7 @@ export default function CaseWorkflowSection({
     <section className="evidence-panel workflow-panel" data-testid="case-workflow-section">
       <div className="evidence-panel-header">
         <div className="panel-title-wrap">
-          <span className="panel-icon">🔄</span>
+          <span className="panel-icon"></span>
           <div>
             <h3 className="panel-title">Case Management Workflow</h3>
             <span className="panel-subtitle">Lifecycle state &amp; field action tracking</span>
@@ -129,7 +129,7 @@ export default function CaseWorkflowSection({
         {/* Status Highlights & Action Banners */}
         {currentStatus === 'RESOLVED' && (
           <div className="case-completed-banner" data-testid="case-completed-banner">
-            <span className="completed-icon">🎉</span>
+            <span className="completed-icon"></span>
             <div>
               <strong>Case Completed:</strong> This agricultural incident has been fully investigated, action has been taken, and the case is closed.
               {incident.resolved_at && (
@@ -143,7 +143,7 @@ export default function CaseWorkflowSection({
 
         {currentStatus === 'REJECTED' && (
           <div className="case-rejected-banner" data-testid="case-rejected-banner">
-            <span className="rejected-icon">🚫</span>
+            <span className="rejected-icon"></span>
             <div>
               <strong>Case Rejected:</strong> This complaint was reviewed and dismissed by the AEO.
             </div>
@@ -164,7 +164,7 @@ export default function CaseWorkflowSection({
                     onClick={() => handleOpenAction('ACKNOWLEDGED')}
                     data-testid="btn-action-acknowledge"
                   >
-                    📋 Acknowledge Complaint
+                     Acknowledge Complaint
                   </button>
                   <button
                     type="button"
@@ -172,7 +172,7 @@ export default function CaseWorkflowSection({
                     onClick={onOpenRejectModal}
                     data-testid="btn-action-reject-initial"
                   >
-                    ❌ Reject Complaint
+                     Reject Complaint
                   </button>
                 </>
               )}
@@ -186,7 +186,7 @@ export default function CaseWorkflowSection({
                     onClick={() => handleOpenAction('INVESTIGATING')}
                     data-testid="btn-action-investigate"
                   >
-                    🔍 Start Field Investigation
+                     Start Field Investigation
                   </button>
                   <button
                     type="button"
@@ -194,7 +194,7 @@ export default function CaseWorkflowSection({
                     onClick={onOpenRejectModal}
                     data-testid="btn-action-reject-ack"
                   >
-                    ❌ Reject Complaint
+                     Reject Complaint
                   </button>
                 </>
               )}
@@ -208,7 +208,7 @@ export default function CaseWorkflowSection({
                     onClick={() => handleOpenAction('ACTION_TAKEN')}
                     data-testid="btn-action-action-taken"
                   >
-                    🛠️ Mark Action Taken
+                     Mark Action Taken
                   </button>
                   <button
                     type="button"
@@ -216,7 +216,7 @@ export default function CaseWorkflowSection({
                     onClick={() => handleOpenAction('ESCALATED')}
                     data-testid="btn-action-escalate"
                   >
-                    ⚠️ Escalate to AO
+                     Escalate to AO
                   </button>
                   <button
                     type="button"
@@ -224,7 +224,7 @@ export default function CaseWorkflowSection({
                     onClick={onOpenRejectModal}
                     data-testid="btn-action-reject-inv"
                   >
-                    ❌ Reject
+                     Reject
                   </button>
                 </>
               )}
@@ -246,7 +246,7 @@ export default function CaseWorkflowSection({
                     onClick={() => handleOpenAction('ESCALATED')}
                     data-testid="btn-action-escalate-act"
                   >
-                    ⚠️ Escalate
+                     Escalate
                   </button>
                 </>
               )}
@@ -260,7 +260,7 @@ export default function CaseWorkflowSection({
                     onClick={() => handleOpenAction('ACTION_TAKEN')}
                     data-testid="btn-action-action-taken-esc"
                   >
-                    🛠️ Record Field Action
+                     Record Field Action
                   </button>
                   <button
                     type="button"
@@ -294,7 +294,7 @@ export default function CaseWorkflowSection({
 
             {errorMsg && (
               <div className="form-error-banner" data-testid="workflow-error-msg">
-                ⚠️ {errorMsg}
+                 {errorMsg}
               </div>
             )}
 

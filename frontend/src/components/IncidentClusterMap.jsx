@@ -2,16 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 
 export const CROP_THEME = {
-  tomato: { name: 'Tomato', color: '#ef4444', emoji: '🍅', border: '#b91c1c' },
-  paddy: { name: 'Paddy', color: '#eab308', emoji: '🌾', border: '#a16207' },
-  rice: { name: 'Paddy', color: '#eab308', emoji: '🌾', border: '#a16207' },
-  cotton: { name: 'Cotton', color: '#06b6d4', emoji: '🌿', border: '#0891b2' },
-  chilli: { name: 'Chilli', color: '#f97316', emoji: '🌶️', border: '#c2410c' },
-  maize: { name: 'Maize', color: '#84cc16', emoji: '🌽', border: '#4d7c0f' },
-  corn: { name: 'Maize', color: '#84cc16', emoji: '🌽', border: '#4d7c0f' },
-  groundnut: { name: 'Groundnut', color: '#a855f7', emoji: '🥜', border: '#7e22ce' },
-  pulses: { name: 'Pulses', color: '#ec4899', emoji: '🌱', border: '#be185d' },
-  default: { name: 'Other Crop', color: '#3b82f6', emoji: '🍃', border: '#1d4ed8' },
+  tomato: { name: 'Tomato', color: '#ef4444', emoji: '', border: '#b91c1c' },
+  paddy: { name: 'Paddy', color: '#eab308', emoji: '', border: '#a16207' },
+  rice: { name: 'Paddy', color: '#eab308', emoji: '', border: '#a16207' },
+  cotton: { name: 'Cotton', color: '#06b6d4', emoji: '', border: '#0891b2' },
+  chilli: { name: 'Chilli', color: '#f97316', emoji: '', border: '#c2410c' },
+  maize: { name: 'Maize', color: '#84cc16', emoji: '', border: '#4d7c0f' },
+  corn: { name: 'Maize', color: '#84cc16', emoji: '', border: '#4d7c0f' },
+  groundnut: { name: 'Groundnut', color: '#a855f7', emoji: '', border: '#7e22ce' },
+  pulses: { name: 'Pulses', color: '#ec4899', emoji: '', border: '#be185d' },
+  default: { name: 'Other Crop', color: '#3b82f6', emoji: '', border: '#1d4ed8' },
 };
 
 export function getCropTheme(cropName) {
@@ -290,7 +290,7 @@ export default function IncidentClusterMap({
 
       // Pin color: In crop mode, use the crop's distinct theme color; otherwise status color
       const pinColor = isSelected ? '#0f172a' : (clusterMode === 'crop' ? cropTheme.color : statusColor);
-      const pinEmoji = clusterMode === 'crop' ? cropTheme.emoji : '🌾';
+      const pinEmoji = clusterMode === 'crop' ? cropTheme.emoji : '';
 
       const markerHtml = `
         <div style="
@@ -344,7 +344,7 @@ export default function IncidentClusterMap({
             ${escapeHtml(inc.description || 'No description provided.')}
           </div>
           <div style="color: #64748b; font-size: 10px; margin-bottom: 8px;">
-            📍 ${escapeHtml(inc.area || 'Telangana')}
+             ${escapeHtml(inc.area || 'Telangana')}
           </div>
           <button type="button" class="btn btn-sm btn-primary popup-view-btn" style="width: 100%; padding: 4px 8px; font-size: 12px; cursor: pointer;">
             View Details &rarr;
@@ -435,7 +435,7 @@ export default function IncidentClusterMap({
       {/* Map Card Header */}
       <div className="map-card-header">
         <div className="map-title-wrap">
-          <span className="map-hdr-icon">🗺️</span>
+          <span className="map-hdr-icon"></span>
           <div>
             <h3 className="map-title">Incident Density &amp; Concentration Map</h3>
             <span className="map-subtitle">
@@ -464,8 +464,8 @@ export default function IncidentClusterMap({
                 cursor: 'pointer',
               }}
             >
-              <option value="location">📍 By Location (7.5km Zone)</option>
-              <option value="crop">🌾 By Crop Type (Color Clusters)</option>
+              <option value="location"> By Location (7.5km Zone)</option>
+              <option value="crop"> By Crop Type (Color Clusters)</option>
             </select>
           </div>
 
@@ -476,7 +476,7 @@ export default function IncidentClusterMap({
             title="Fit to all incident locations"
             data-testid="reset-map-bounds-btn"
           >
-            🎯 Fit View
+             Fit View
           </button>
 
           <div className="map-layer-switcher">
@@ -486,7 +486,7 @@ export default function IncidentClusterMap({
               onClick={() => handleLayerSwitch('street')}
               data-testid="map-street-btn"
             >
-              🗺️ Street
+               Street
             </button>
             <button
               type="button"
@@ -494,7 +494,7 @@ export default function IncidentClusterMap({
               onClick={() => handleLayerSwitch('satellite')}
               data-testid="map-satellite-btn"
             >
-              🛰️ Satellite
+               Satellite
             </button>
           </div>
         </div>
@@ -547,12 +547,12 @@ export default function IncidentClusterMap({
       <div className="map-card-footer">
         <div className="coord-chips-row">
           <span className="coord-chip">
-            📍 <strong>Active Incidents:</strong> {incidents.length} &bull;{' '}
+             <strong>Active Incidents:</strong> {incidents.length} &bull;{' '}
             <strong>{clusterMode === 'crop' ? 'Crops Represented:' : 'Emerging Clusters:'}</strong>{' '}
             {clusterMode === 'crop' ? uniqueCrops.length : clusters.length}
           </span>
           <span className="source-chip">
-            💡{' '}
+            {' '}
             <em>
               {clusterMode === 'crop'
                 ? 'Displaying crop-specific color halos & pins. Each crop is visually clustered with matching color.'

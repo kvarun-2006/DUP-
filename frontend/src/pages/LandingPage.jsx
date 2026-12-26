@@ -12,7 +12,7 @@ export default function LandingPage() {
         <div className="hero-container">
           <div className="hero-content">
             <div className="hero-pill-badge">
-              <span className="badge-leaf">🌱</span>
+              <span className="badge-leaf"></span>
               <span>{t.heroBadge}</span>
             </div>
 
@@ -30,12 +30,12 @@ export default function LandingPage() {
                 <span>{t.heroCta}</span>
               </Link>
               <Link to="/community" className="btn btn-secondary">
-                <span>👥 Farmer Community</span>
+                <span> Farmer Community</span>
               </Link>
             </div>
 
             <div className="hero-voice-note">
-              <span className="voice-mic-icon">🎙️</span>
+              <span className="voice-mic-icon"></span>
               <span className="voice-hint-text">{t.heroAudioHint}</span>
             </div>
           </div>
@@ -56,8 +56,8 @@ export default function LandingPage() {
                 <div className="phone-speaker"></div>
                 <div className="phone-screen">
                   <div className="phone-header">
-                    <span className="phone-brand">🌱 DharVani</span>
-                    <span className="phone-signal">5G 📶</span>
+                    <span className="phone-brand"> DharVani</span>
+                    <span className="phone-signal">5G </span>
                   </div>
 
                   <div className="phone-body">
@@ -118,10 +118,10 @@ export default function LandingPage() {
                   </div>
 
                   <div className="phone-bottom-nav">
-                    <span className="phone-nav-item active">🏠 {t.navHome}</span>
-                    <span className="phone-nav-item">📋 {currentLang === 'te' ? 'చరిత్ర' : 'History'}</span>
-                    <span className="phone-nav-item">👨‍🌾 {currentLang === 'te' ? 'నిపుణులు' : 'AEO'}</span>
-                    <span className="phone-nav-item">👤 {currentLang === 'te' ? 'ప్రొఫైల్' : 'Profile'}</span>
+                    <span className="phone-nav-item active"> {t.navHome}</span>
+                    <span className="phone-nav-item"> {currentLang === 'te' ? 'చరిత్ర' : 'History'}</span>
+                    <span className="phone-nav-item">‍ {currentLang === 'te' ? 'నిపుణులు' : 'AEO'}</span>
+                    <span className="phone-nav-item"> {currentLang === 'te' ? 'ప్రొఫైల్' : 'Profile'}</span>
                   </div>
                 </div>
               </div>
@@ -148,7 +148,7 @@ export default function LandingPage() {
             <p className="workflow-step-desc">{t.step1Text}</p>
           </div>
 
-          <div className="workflow-arrow-connector">➔</div>
+          <div className="workflow-arrow-connector"></div>
 
           {/* Step 2 */}
           <div className="workflow-step-card">
@@ -160,7 +160,7 @@ export default function LandingPage() {
             <p className="workflow-step-desc">{t.step2Text}</p>
           </div>
 
-          <div className="workflow-arrow-connector">➔</div>
+          <div className="workflow-arrow-connector"></div>
 
           {/* Step 3 */}
           <div className="workflow-step-card">
@@ -172,7 +172,7 @@ export default function LandingPage() {
             <p className="workflow-step-desc">{t.step3Text}</p>
           </div>
 
-          <div className="workflow-arrow-connector">➔</div>
+          <div className="workflow-arrow-connector"></div>
 
           {/* Step 4 */}
           <div className="workflow-step-card">
@@ -256,7 +256,7 @@ export default function LandingPage() {
             {/* Traditional Card */}
             <div className="comp-card comp-card-traditional">
               <div className="comp-card-header">
-                <span className="comp-header-badge red-badge">❌ {t.traditionalTitle}</span>
+                <span className="comp-header-badge red-badge"> {t.traditionalTitle}</span>
               </div>
               <ul className="comp-list comp-list-bad">
                 <li>
@@ -286,7 +286,7 @@ export default function LandingPage() {
             {/* DharVani Card */}
             <div className="comp-card comp-card-kisaan">
               <div className="comp-card-header">
-                <span className="comp-header-badge green-badge">🌱 {t.kisaanTitle}</span>
+                <span className="comp-header-badge green-badge"> {t.kisaanTitle}</span>
               </div>
               <ul className="comp-list comp-list-good">
                 <li>
@@ -324,7 +324,7 @@ export default function LandingPage() {
       <section className="metrics-strip-section">
         <div className="metrics-container">
           <div className="metric-box">
-            <div className="metric-icon-wrap">👥</div>
+            <div className="metric-icon-wrap"></div>
             <div className="metric-text-wrap">
               <div className="metric-val">{t.stat1Value}</div>
               <div className="metric-lbl">{t.stat1Label}</div>
@@ -332,7 +332,7 @@ export default function LandingPage() {
           </div>
 
           <div className="metric-box">
-            <div className="metric-icon-wrap">💬</div>
+            <div className="metric-icon-wrap"></div>
             <div className="metric-text-wrap">
               <div className="metric-val">{t.stat2Value}</div>
               <div className="metric-lbl">{t.stat2Label}</div>
@@ -340,7 +340,7 @@ export default function LandingPage() {
           </div>
 
           <div className="metric-box">
-            <div className="metric-icon-wrap">🌱</div>
+            <div className="metric-icon-wrap"></div>
             <div className="metric-text-wrap">
               <div className="metric-val">{t.stat3Value}</div>
               <div className="metric-lbl">{t.stat3Label}</div>
@@ -348,7 +348,7 @@ export default function LandingPage() {
           </div>
 
           <div className="metric-box">
-            <div className="metric-icon-wrap">🛡️</div>
+            <div className="metric-icon-wrap"></div>
             <div className="metric-text-wrap">
               <div className="metric-val">{t.stat4Value}</div>
               <div className="metric-lbl">{t.stat4Label}</div>
@@ -362,7 +362,7 @@ export default function LandingPage() {
         <div className="cta-banner-card">
           <div className="cta-banner-left">
             <div className="cta-farmer-avatar">
-              <span className="farmer-emoji">👨‍🌾</span>
+              <span className="farmer-emoji">‍</span>
             </div>
             <div className="cta-text-content">
               <h3 className="cta-banner-title">{t.ctaBannerTitle}</h3>

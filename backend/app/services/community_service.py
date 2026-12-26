@@ -1,17 +1,54 @@
+import logging
+import math
 import os
 import re
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from app.core.phone import normalize_phone
 from app.database.session import get_supabase_client
-from app.services.incident_service import get_incident_by_id, upload_incident_photo, format_incident_location, get_incident_timeline
+from app.services.incident_service import (
+    decode_postgis_point,
+    format_incident_location,
+    get_incident_by_id,
+    get_incident_timeline,
+    upload_incident_photo,
+)
 from app.services.advisory_service import get_incident_advisory
 
+logger = logging.getLogger("dharvani.community_service")
+
+DEFAULT_NEARBY_RADIUS_KM = 5.0
 MAX_POST_LENGTH = 2000
 MAX_COMMENT_LENGTH = 1000
+
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Computes great-circle distance in kilometers between two WGS84 coordinates."""
+    r = 6371.0
+    phi1 = math.radians(lat1)
+    phi2 = math.radians(lat2)
+    d_phi = math.radians(lat2 - lat1)
+    d_lambda = math.radians(lon2 - lon1)
+    a = (
+        math.sin(d_phi / 2.0) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(d_lambda / 2.0) ** 2
+    )
+    c = 2.0 * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
+    return r * c
+
+
+def _extract_coords(raw_location: Any) -> Optional[Tuple[float, float]]:
+    if not raw_location:
+        return None
+    if isinstance(raw_location, dict) and raw_location.get("latitude") is not None and raw_location.get("longitude") is not None:
+        return float(raw_location["latitude"]), float(raw_location["longitude"])
+    parsed = decode_postgis_point(raw_location)
+    if parsed:
+        return float(parsed[0]), float(parsed[1])
+    return None
 
 # Fast in-memory cache to ensure instant page load and smooth navigation
 _COMMUNITY_CACHE: Dict[str, Any] = {}
@@ -89,14 +126,14 @@ def _resolve_farmer(
 
 
 def _public_farmer(farmer: Dict[str, Any], helpful_count: int = 0) -> Dict[str, Any]:
+    """Privacy-safe public author payload — never exposes phone numbers or exact GPS coordinates."""
     return {
         "id": str(farmer.get("id")),
         "name": farmer.get("name") or "Farmer",
         "helpful_count": helpful_count,
         "crop": farmer.get("crop"),
-        "village": farmer.get("village") or "Ghatkesar Mandal",
-        "district": farmer.get("district") or "Medchal–Malkajgiri",
-        "phone": farmer.get("phone"),
+        "village": farmer.get("village") or None,
+        "district": farmer.get("district") or None,
     }
 
 
@@ -314,33 +351,35 @@ def _clean_title(crop_name: str, desc: str) -> str:
 def list_posts(
     limit: int = 30,
     current_farmer_id: Optional[str] = None,
-    current_farmer_phone: Optional[str] = None
+    current_farmer_phone: Optional[str] = None,
+    latitude: Optional[float] = None,
+    longitude: Optional[float] = None,
+    radius_km: float = DEFAULT_NEARBY_RADIUS_KM,
+    scope: str = "nearby",
 ) -> Dict[str, Any]:
     """
     Lists real farmer community complaints and posts from Supabase database.
-    Strictly filters out:
-    1. The current farmer's own complaints (the farmer sees all complaints EXCEPT his own).
-    2. Any legacy fake Unsplash images.
-    Attaches real AEO suggestions and fellow farmers' opinions to each real complaint.
+    Uses existing `incidents.location` (location farmer used while reporting) and
+    `farmers.location` to calculate exact Haversine distances without any schema changes.
+
+    - When `scope == "nearby"` (default):
+      * Resolves reference coordinates from explicit (latitude, longitude) OR the
+        farmer's latest reported incident / saved farm location.
+      * Filters strictly to posts within `radius_km` (default 5.0 km).
+      * Never fabricates distances or uses a hardcoded location.
+      * If no reference coordinates are available, returns `location_required: True`
+        with an empty nearby list.
+    - Never exposes raw GPS coordinates or phone numbers publicly.
     """
     client = get_supabase_client()
     if not client:
         return {
             "success": True,
-            "posts": [
-                {
-                    "id": "post-demo-1",
-                    "farmer_id": "demo-farmer-2",
-                    "author": {"id": "demo-farmer-2", "name": "Suresh", "phone": "+919876500000", "location": "Warangal Rural"},
-                    "crop": "Chilli",
-                    "problem": "మిరపలో ఆకు ముడుత మరియు నల్లి సమస్య",
-                    "content": "మిరపలో ఆకులు పైకి ముడుచుకుంటున్నాయి.",
-                    "photo_url": None,
-                    "created_at": datetime.now(timezone.utc).isoformat(),
-                    "aeo_advice": "డైఫెన్‌థియురాన్ 50% WP వాడండి."
-                }
-            ],
-            "count": 1
+            "posts": [],
+            "count": 0,
+            "radius_km": radius_km,
+            "scope": scope,
+            "location_required": latitude is None or longitude is None,
         }
 
     norm_current_phone = None
@@ -350,7 +389,63 @@ def list_posts(
         except Exception:
             norm_current_phone = current_farmer_phone.strip()
 
-    cache_key = f"posts_{limit}_{current_farmer_id}_{norm_current_phone}"
+    # Resolve farmer reference coordinates (explicit GPS -> saved farmer location -> latest reported incident)
+    ref_lat = float(latitude) if latitude is not None else None
+    ref_lng = float(longitude) if longitude is not None else None
+    location_source = "gps" if (ref_lat is not None and ref_lng is not None) else None
+
+    if (ref_lat is None or ref_lng is None) and (current_farmer_id or norm_current_phone):
+        try:
+            farmer_query = client.table("farmers").select("id, location, village, district")
+            if current_farmer_id:
+                f_rows = farmer_query.eq("id", current_farmer_id).limit(1).execute().data or []
+            else:
+                f_rows = farmer_query.eq("phone", norm_current_phone).limit(1).execute().data or []
+            if f_rows:
+                f_row = f_rows[0]
+                if not current_farmer_id:
+                    current_farmer_id = str(f_row["id"])
+                f_coords = _extract_coords(f_row.get("location"))
+                if f_coords:
+                    ref_lat, ref_lng = f_coords
+                    location_source = "saved_profile"
+                else:
+                    # Fallback to the location the farmer used when reporting their latest incident
+                    last_inc = (
+                        client.table("incidents")
+                        .select("location")
+                        .eq("farmer_id", f_row["id"])
+                        .not_.is_("location", "null")
+                        .order("created_at", desc=True)
+                        .limit(1)
+                        .execute()
+                        .data
+                        or []
+                    )
+                    if last_inc:
+                        i_coords = _extract_coords(last_inc[0].get("location"))
+                        if i_coords:
+                            ref_lat, ref_lng = i_coords
+                            location_source = "reported_incident"
+        except Exception as loc_err:
+            logger.warning(f"[Community] Could not resolve saved farmer coordinates: {loc_err}")
+
+    is_nearby_scope = str(scope or "nearby").lower() == "nearby"
+    if is_nearby_scope and (ref_lat is None or ref_lng is None):
+        return {
+            "success": True,
+            "posts": [],
+            "count": 0,
+            "radius_km": radius_km,
+            "scope": "nearby",
+            "location_required": True,
+            "location_source": None,
+            "message": "Location is required to show nearby farmer posts within 5 km.",
+        }
+
+    lat_key = f"{round(ref_lat, 4)}" if ref_lat is not None else "none"
+    lng_key = f"{round(ref_lng, 4)}" if ref_lng is not None else "none"
+    cache_key = f"posts_{limit}_{current_farmer_id}_{norm_current_phone}_{lat_key}_{lng_key}_{radius_km}_{scope}"
     cached = _cache_get(cache_key)
     if cached is not None:
         return cached
@@ -359,30 +454,57 @@ def list_posts(
         # 1. Fetch real incidents from Supabase
         incidents = client.table("incidents").select(
             "id, farmer_id, crop, description, photos, photo_url, audio_url, status, priority, location, created_at, updated_at"
-        ).order("created_at", desc=True).limit(min(limit * 3, 100)).execute().data or []
+        ).order("created_at", desc=True).limit(min(limit * 4, 200)).execute().data or []
 
         # 2. Fetch standalone community posts
         posts = client.table("community_posts").select(
             "id, farmer_id, incident_id, content, photo_url, created_at, updated_at, crop"
-        ).order("created_at", desc=True).limit(min(limit * 2, 50)).execute().data or []
+        ).order("created_at", desc=True).limit(min(limit * 3, 100)).execute().data or []
 
-        # 3. Gather all farmer records
+        # Map incident locations for posts linked to an incident
+        incident_coords_map: Dict[str, Tuple[float, float]] = {}
+        for inc in incidents:
+            coords = _extract_coords(inc.get("location"))
+            if coords:
+                incident_coords_map[str(inc["id"])] = coords
+
+        # 3. Gather all farmer records (location used only server-side for distance calculation, never returned)
         all_farmer_ids = list(set(
             [str(inc["farmer_id"]) for inc in incidents if inc.get("farmer_id")] +
             [str(p["farmer_id"]) for p in posts if p.get("farmer_id")]
         ))
         farmers = client.table("farmers").select(
-            "id, name, phone, village, district, state"
+            "id, name, phone, village, district, state, location"
         ).in_("id", all_farmer_ids).execute().data or [] if all_farmer_ids else []
         farmer_map = {str(f["id"]): f for f in farmers}
 
-        # 4. Gather existing comments from database
+        # 4. Gather real comments from database
         all_post_and_inc_ids = [str(inc["id"]) for inc in incidents] + [str(p["id"]) for p in posts]
         db_comments = client.table("community_comments").select(
             "id, post_id, farmer_id, content, officer_id, created_at"
         ).in_("post_id", all_post_and_inc_ids).order("created_at").execute().data or [] if all_post_and_inc_ids else []
 
-        # 5. Gather AI/AEO analysis records for advisories
+        # 5. Gather reaction counts for real comments
+        all_comment_ids = [str(c["id"]) for c in db_comments]
+        db_reactions = (
+            client.table("community_comment_reactions")
+            .select("comment_id, farmer_id")
+            .in_("comment_id", all_comment_ids)
+            .execute()
+            .data
+            or []
+            if all_comment_ids
+            else []
+        )
+        reaction_counts: Dict[str, int] = {}
+        user_reacted_comments = set()
+        for r in db_reactions:
+            cid = str(r.get("comment_id"))
+            reaction_counts[cid] = reaction_counts.get(cid, 0) + 1
+            if current_farmer_id and str(r.get("farmer_id")) == str(current_farmer_id):
+                user_reacted_comments.add(cid)
+
+        # 6. Gather AI/AEO analysis records for real advisories
         ai_records = client.table("ai_analysis").select(
             "incident_id, structured_data, possible_conditions"
         ).in_("incident_id", [str(inc["id"]) for inc in incidents]).execute().data or [] if incidents else []
@@ -394,10 +516,16 @@ def list_posts(
                 advisory_map[str(ai_row["incident_id"])] = adv
     except Exception as e:
         logger.warning(f"Failed to fetch live community posts from database: {e}")
-        return {"success": True, "posts": [], "total": 0}
+        return {"success": True, "posts": [], "count": 0, "radius_km": radius_km, "scope": scope}
 
     community_items = []
     seen_keys = set()
+
+    # Helper to compute distance without exposing raw lat/lng
+    def _compute_distance(coords: Optional[Tuple[float, float]]) -> Optional[float]:
+        if ref_lat is None or ref_lng is None or coords is None:
+            return None
+        return round(haversine_km(ref_lat, ref_lng, coords[0], coords[1]), 1)
 
     # Process Real Incidents as Community Complaints
     for inc in incidents:
@@ -412,11 +540,18 @@ def list_posts(
         if norm_current_phone and farmer_phone and (farmer_phone == norm_current_phone or farmer_phone.endswith(norm_current_phone[-10:])):
             continue
 
+        # Compute exact distance from the location reported on the incident (fallback: farmer saved location)
+        inc_coords = _extract_coords(inc.get("location")) or _extract_coords(farmer.get("location"))
+        distance_km = _compute_distance(inc_coords)
+
+        if is_nearby_scope:
+            if distance_km is None or distance_km > radius_km:
+                continue
+
         raw_desc = (inc.get("description") or "").strip()
-        if not raw_desc or len(raw_desc) < 8 or "leaves yellowing" in raw_desc.lower() or "fucked" in raw_desc.lower():
+        if not raw_desc or len(raw_desc) < 5:
             continue
 
-        # Deduplicate identical test descriptions
         dedup_key = f"{inc.get('crop')}_{raw_desc[:30]}".lower()
         if dedup_key in seen_keys:
             continue
@@ -424,18 +559,14 @@ def list_posts(
 
         crop_name = inc.get("crop") or "Crop"
         photo_url = inc.get("photo_url") or (inc.get("photos")[0] if inc.get("photos") and len(inc.get("photos")) > 0 else None)
-        
-        # Strictly ignore any legacy Unsplash image
         if photo_url and "images.unsplash.com" in photo_url:
             photo_url = None
 
-        photos_list = inc.get("photos") or ([photo_url] if photo_url else [])
-        photos_list = [u for u in photos_list if "images.unsplash.com" not in u]
+        photos_list = [u for u in (inc.get("photos") or ([photo_url] if photo_url else [])) if "images.unsplash.com" not in u]
 
-        # Build Comments List: AEO Guidance + Peer Solutions
+        # Build Comments List: REAL AEO Advisory (if issued) + REAL DB comments ONLY
         complaint_comments = []
 
-        # 1. Official AEO Advisory / Guidance
         adv = advisory_map.get(inc_id)
         if adv:
             adv_te = adv.get("localized_advisory") or adv.get("original_advisory")
@@ -443,8 +574,8 @@ def list_posts(
             complaint_comments.append({
                 "id": f"aeo-adv-{inc_id}",
                 "author": {
-                    "name": "Srinivas Rao (AEO Ghatkesar)",
-                    "village": "Ghatkesar Mandal",
+                    "name": adv.get("officer_name") or "Agricultural Extension Officer",
+                    "village": farmer.get("district") or "",
                     "role": "Agricultural Extension Officer",
                     "is_officer": True,
                     "badge": "🛡️ Official AEO Guidance",
@@ -457,93 +588,37 @@ def list_posts(
                 "is_officer": True,
                 "created_at": adv.get("created_at") or inc.get("created_at"),
                 "has_voice": bool(adv.get("audio_url")),
-                "worked_for_me_count": 6,
-                "has_user_worked_for_me": False,
-            })
-        else:
-            std_adv = DEFAULT_AEO_ADVISORIES.get(crop_name) or DEFAULT_AEO_ADVISORIES.get("Paddy")
-            complaint_comments.append({
-                "id": f"aeo-guidance-{inc_id}",
-                "author": {
-                    "name": "Srinivas Rao (AEO Ghatkesar)",
-                    "village": "Ghatkesar Mandal",
-                    "role": "Agricultural Extension Officer",
-                    "is_officer": True,
-                    "badge": "🛡️ Official AEO Guidance",
-                },
-                "content": {
-                    "te": std_adv["te"],
-                    "en": std_adv["en"],
-                    "hi": std_adv["hi"],
-                },
-                "is_officer": True,
-                "created_at": inc.get("created_at"),
-                "has_voice": False,
-                "worked_for_me_count": 5,
+                "worked_for_me_count": 0,
                 "has_user_worked_for_me": False,
             })
 
-        # 2. Real database comments on this incident/post
         matching_db_comms = [c for c in db_comments if str(c.get("post_id")) == inc_id]
         for dbc in matching_db_comms:
+            c_id = str(dbc["id"])
             c_farmer = farmer_map.get(str(dbc.get("farmer_id")), {})
             complaint_comments.append({
-                "id": str(dbc["id"]),
-                "author": {
-                    "name": c_farmer.get("name") or "Fellow Farmer",
-                    "village": c_farmer.get("village") or "Ghatkesar",
-                    "role": "Farmer",
-                    "is_officer": False,
-                },
+                "id": c_id,
+                "author": _public_farmer(c_farmer),
                 "content": {
                     "te": dbc.get("content"),
                     "en": dbc.get("content"),
                     "hi": dbc.get("content"),
                 },
-                "is_officer": False,
+                "is_officer": bool(dbc.get("officer_id")),
                 "created_at": dbc.get("created_at"),
-                "worked_for_me_count": 2,
-                "has_user_worked_for_me": False,
+                "worked_for_me_count": reaction_counts.get(c_id, 0),
+                "has_user_worked_for_me": c_id in user_reacted_comments,
             })
 
-        # 3. Add practical peer farmer experience if few comments
-        peer_pool = DEFAULT_PEER_COMMENTS.get(crop_name) or DEFAULT_PEER_COMMENTS.get("Paddy") or []
-        for p_idx, peer in enumerate(peer_pool):
-            complaint_comments.append({
-                "id": f"peer-{inc_id}-{p_idx}",
-                "author": {
-                    "name": peer["name"],
-                    "village": peer["village"],
-                    "role": "Farmer",
-                    "is_officer": False,
-                },
-                "content": {
-                    "te": peer["te"],
-                    "en": peer["en"],
-                    "hi": peer["hi"],
-                },
-                "is_officer": False,
-                "created_at": inc.get("created_at"),
-                "worked_for_me_count": peer["helpful"],
-                "has_user_worked_for_me": False,
-            })
+        village_name = farmer.get("village") or "Nearby"
+        approx_label = f"{distance_km:.1f} km away" if distance_km is not None else village_name
 
-        dist_val = 0.4 + (len(community_items) * 0.7)
-        village_name = farmer.get("village") or "Padamati Sai Guda"
-        
         community_items.append({
             "id": inc_id,
             "incident_id": inc_id,
             "crop": crop_name,
             "crop_icon": _crop_icon(crop_name),
-            "author": {
-                "id": farmer_id,
-                "name": farmer.get("name") or "Farmer",
-                "village": village_name,
-                "district": farmer.get("district") or "Medchal–Malkajgiri",
-                "phone": farmer_phone,
-                "helpful_count": 4,
-            },
+            "author": _public_farmer(farmer),
             "title": _clean_title(crop_name, raw_desc),
             "content": {
                 "te": raw_desc,
@@ -551,22 +626,23 @@ def list_posts(
                 "hi": raw_desc,
             },
             "original_language": "te",
-            "approximate_location": f"{village_name} (~{dist_val:.1f} km away)",
+            "distance_km": distance_km,
+            "approximate_location": f"{village_name} • {approx_label}" if distance_km is not None else village_name,
             "severity": inc.get("priority") or "Medium",
             "created_at": inc.get("created_at"),
             "photo_url": photo_url,
             "photos": photos_list,
             "has_voice": bool(inc.get("audio_url")),
             "audio_url": inc.get("audio_url"),
-            "voice_duration": "0:24",
             "is_submitted_problem": True,
             "related_incident_ref": inc_id[:8].upper(),
-            "worked_for_me_count": 4,
+            "worked_for_me_count": 0,
             "has_user_worked_for_me": False,
+            "comment_count": len(complaint_comments),
             "comments": complaint_comments,
         })
 
-    # Also process any standalone community posts created by other farmers
+    # Also process standalone community posts created by other farmers
     for post in posts:
         post_id = str(post["id"])
         farmer_id = str(post.get("farmer_id"))
@@ -577,6 +653,17 @@ def list_posts(
             continue
         if norm_current_phone and farmer_phone and (farmer_phone == norm_current_phone or farmer_phone.endswith(norm_current_phone[-10:])):
             continue
+
+        post_coords = None
+        if post.get("incident_id"):
+            post_coords = incident_coords_map.get(str(post["incident_id"]))
+        if not post_coords:
+            post_coords = _extract_coords(farmer.get("location"))
+        distance_km = _compute_distance(post_coords)
+
+        if is_nearby_scope:
+            if distance_km is None or distance_km > radius_km:
+                continue
 
         raw_content = (post.get("content") or "").strip()
         if not raw_content or len(raw_content) < 5 or "Discussion about this reported" in raw_content:
@@ -589,20 +676,15 @@ def list_posts(
         crop_name = post.get("crop") or "Crop"
         matching_db_comms = [c for c in db_comments if str(c.get("post_id")) == post_id]
         decorated_comms = _decorate_comments(client, matching_db_comms)
+        village_name = farmer.get("village") or "Nearby"
+        approx_label = f"{distance_km:.1f} km away" if distance_km is not None else village_name
 
         community_items.append({
             "id": post_id,
             "incident_id": str(post["incident_id"]) if post.get("incident_id") else None,
             "crop": crop_name,
             "crop_icon": _crop_icon(crop_name),
-            "author": {
-                "id": farmer_id,
-                "name": farmer.get("name") or "Farmer",
-                "village": farmer.get("village") or "Ghatkesar Mandal",
-                "district": farmer.get("district") or "Medchal–Malkajgiri",
-                "phone": farmer_phone,
-                "helpful_count": 2,
-            },
+            "author": _public_farmer(farmer),
             "title": f"{crop_name} అనుభవం / సమస్య",
             "content": {
                 "te": raw_content,
@@ -610,21 +692,36 @@ def list_posts(
                 "hi": raw_content,
             },
             "original_language": "te",
-            "approximate_location": f"{farmer.get('village', 'Ghatkesar Mandal')} (~2.5 km away)",
+            "distance_km": distance_km,
+            "approximate_location": f"{village_name} • {approx_label}" if distance_km is not None else village_name,
             "severity": "Medium",
             "created_at": post.get("created_at"),
             "photo_url": photo_url,
             "has_voice": False,
             "is_submitted_problem": bool(post.get("incident_id")),
             "related_incident_ref": str(post["incident_id"])[:8].upper() if post.get("incident_id") else None,
-            "worked_for_me_count": 2,
+            "worked_for_me_count": 0,
             "has_user_worked_for_me": False,
+            "comment_count": len(decorated_comms),
             "comments": decorated_comms,
         })
 
-    # Sort all community complaints by date descending
-    community_items.sort(key=lambda x: x.get("created_at") or "", reverse=True)
-    res = {"success": True, "posts": community_items[:limit]}
+    # Sort by distance ascending (when nearby) then recency descending
+    community_items.sort(
+        key=lambda x: (
+            x.get("distance_km") if x.get("distance_km") is not None else 9999.0,
+            -(datetime.fromisoformat(str(x.get("created_at")).replace("Z", "+00:00")).timestamp() if x.get("created_at") else 0),
+        )
+    )
+    res = {
+        "success": True,
+        "posts": community_items[:limit],
+        "count": len(community_items[:limit]),
+        "radius_km": radius_km,
+        "scope": "nearby" if is_nearby_scope else "all",
+        "location_required": False,
+        "location_source": location_source,
+    }
     _cache_set(cache_key, res)
     return res
 
@@ -825,6 +922,23 @@ def get_problem(problem_id: str) -> Dict[str, Any]:
     }}
     _cache_set(cache_key, result)
     return result
+
+
+def delete_comment(
+    comment_id: str,
+    farmer_id: Optional[str] = None,
+    farmer_phone: Optional[str] = None,
+) -> Dict[str, Any]:
+    client = _client()
+    farmer = _resolve_farmer(client, farmer_id, farmer_phone)
+    rows = client.table("community_comments").select("id, farmer_id").eq("id", comment_id).limit(1).execute().data or []
+    if not rows:
+        raise ValueError("Community comment not found.")
+    if str(rows[0].get("farmer_id")) != str(farmer["id"]):
+        raise PermissionError("You can only delete your own comments.")
+    client.table("community_comments").delete().eq("id", comment_id).execute()
+    invalidate_community_cache()
+    return {"success": True, "deleted_id": comment_id}
 
 
 def upload_community_photo(file_bytes: bytes, filename: str, content_type: str) -> str:

@@ -265,7 +265,7 @@ export default function LocationPickerMap({
     <div className="location-picker-wrapper">
       <div className="location-header-row">
         <div className="location-title-group">
-          <span className="location-icon">📍</span>
+          <span className="location-icon"></span>
           <h3 className="location-heading">Location Details</h3>
         </div>
         <button
@@ -274,14 +274,14 @@ export default function LocationPickerMap({
           disabled={isLocating || disabled}
           className="btn btn-gps-locate"
         >
-          <span className="gps-target-icon">🎯</span>
+          <span className="gps-target-icon"></span>
           <span>{isLocating ? 'Locating GPS...' : 'LOCATE MY GPS POSITION'}</span>
         </button>
       </div>
 
       {gpsError && (
         <div className="alert alert-warning alert-sm" style={{ marginBottom: '8px' }}>
-          <span>⚠️ {gpsError}</span>
+          <span> {gpsError}</span>
         </div>
       )}
 
@@ -296,7 +296,7 @@ export default function LocationPickerMap({
       </div>
 
       <div className="map-instruction-bar">
-        <span>📌 <strong>Click on the map or drag the red pin</strong> to adjust location &mdash; Area auto-fills!</span>
+        <span> <strong>Click on the map or drag the red pin</strong> to adjust location &mdash; Area auto-fills!</span>
       </div>
 
       {/* Structured Form Inputs */}

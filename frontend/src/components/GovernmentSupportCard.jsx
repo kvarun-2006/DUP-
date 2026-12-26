@@ -45,7 +45,7 @@ export default function GovernmentSupportCard({ incident }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
         <div>
           <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '700', color: '#1e293b' }}>
-            🏛️ Government Support &amp; Insurance Eligibility
+             Government Support &amp; Insurance Eligibility
           </h4>
           <p style={{ margin: '2px 0 0', fontSize: '0.8125rem', color: '#64748b' }}>
             Grounded evaluation of Indian and Telangana programs based on reported damage and crop: <strong>{incident?.crop_type || 'Cotton'}</strong>.

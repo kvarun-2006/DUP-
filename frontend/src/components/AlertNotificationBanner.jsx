@@ -120,7 +120,7 @@ export default function AlertNotificationBanner({
         data-testid="toggle-alerts-btn"
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '1.4rem' }}>🔔</span>
+          <span style={{ fontSize: '1.4rem' }}></span>
           <div>
             <div style={{ fontWeight: '800', fontSize: '0.95rem', color: '#991b1b' }}>
               {currentLang === 'te'
@@ -182,7 +182,7 @@ export default function AlertNotificationBanner({
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span style={{ fontSize: '1.2rem' }}>
-                      {alert.alert_type === 'WEATHER' ? '🌧️' : alert.alert_type === 'COMMUNITY_RISK' ? '⚠️' : alert.alert_type === 'HARVEST' ? '🌾' : '🌱'}
+                      {alert.alert_type === 'WEATHER' ? '' : alert.alert_type === 'COMMUNITY_RISK' ? '' : alert.alert_type === 'HARVEST' ? '' : ''}
                     </span>
                     <span style={{ fontWeight: '800', fontSize: '0.95rem', color: '#0f172a' }}>
                       {alert.title}
@@ -208,7 +208,7 @@ export default function AlertNotificationBanner({
 
                 {alert.detailed_reasoning && (
                   <div style={{ fontSize: '0.75rem', color: '#64748b', fontStyle: 'italic', marginBottom: '10px' }}>
-                    💡 {alert.detailed_reasoning}
+                     {alert.detailed_reasoning}
                   </div>
                 )}
 
@@ -231,10 +231,10 @@ export default function AlertNotificationBanner({
                       }}
                     >
                       {alert.action_type === 'CHECK_CROP'
-                        ? (currentLang === 'te' ? '📸 పంటను తనిఖీ చేయండి' : '📸 Check Crop')
+                        ? (currentLang === 'te' ? 'పంటను తనిఖీ చేయండి' : 'Check Crop')
                         : alert.action_type === 'VIEW_HARVEST_PLAN'
-                        ? (currentLang === 'te' ? '🌾 కోత ప్రణాళిక' : '🌾 Harvest Plan')
-                        : (currentLang === 'te' ? '📅 కార్యాచరణ చూడండి' : '📅 View Plan')}
+                        ? (currentLang === 'te' ? 'కోత ప్రణాళిక' : 'Harvest Plan')
+                        : (currentLang === 'te' ? 'కార్యాచరణ చూడండి' : 'View Plan')}
                     </button>
 
                     <button
@@ -252,7 +252,7 @@ export default function AlertNotificationBanner({
                         cursor: 'pointer',
                       }}
                     >
-                      {speakingId === alert.id ? '⏹️ Stop' : '🔊 Listen'}
+                      {speakingId === alert.id ? '⏹ Stop' : 'Listen'}
                     </button>
                   </div>
 

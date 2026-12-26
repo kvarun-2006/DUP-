@@ -1,5 +1,5 @@
 from typing import Optional, Dict, Any, List
-from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Body, Query, status
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Body, Query, Header, status
 from fastapi.responses import JSONResponse
 from app.models.database_models import (
     IncidentSubmissionRequest,
@@ -14,6 +14,8 @@ from app.models.database_models import (
 )
 from app.services.incident_service import (
     create_farmer_incident,
+    get_incident_by_client_submission_id,
+    normalize_client_submission_id,
     get_incident_by_id,
     start_work_on_incident,
     reject_incident,
@@ -76,6 +78,8 @@ router = APIRouter(tags=["Incidents"])
 
 
 def _community_error(exc: Exception):
+    if isinstance(exc, PermissionError):
+        return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={"success": False, "message": str(exc)})
     if isinstance(exc, ValueError):
         return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail={"success": False, "message": str(exc)})
     if isinstance(exc, RuntimeError):
@@ -83,14 +87,26 @@ def _community_error(exc: Exception):
     return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"success": False, "message": str(exc)})
 
 
-@router.get("/community/posts", summary="List farmer community posts")
+@router.get("/community/posts", summary="List farmer community posts (default 5 km radius)")
 async def community_posts(
     limit: int = Query(30, ge=1, le=50),
     current_farmer_id: Optional[str] = Query(None),
     current_farmer_phone: Optional[str] = Query(None),
+    latitude: Optional[float] = Query(None, ge=-90, le=90),
+    longitude: Optional[float] = Query(None, ge=-180, le=180),
+    radius_km: float = Query(5.0, gt=0, le=100),
+    scope: str = Query("nearby", pattern="^(nearby|all)$"),
 ):
     try:
-        return list_posts(limit=limit, current_farmer_id=current_farmer_id, current_farmer_phone=current_farmer_phone)
+        return list_posts(
+            limit=limit,
+            current_farmer_id=current_farmer_id,
+            current_farmer_phone=current_farmer_phone,
+            latitude=latitude,
+            longitude=longitude,
+            radius_km=radius_km,
+            scope=scope,
+        )
     except Exception as exc:
         raise _community_error(exc)
 
@@ -168,6 +184,20 @@ async def mark_comment_helpful(comment_id: str, payload: Dict[str, Any] = Body(.
             farmer_phone=payload.get("farmer_phone"),
             farmer_name=farmer_name,
         )
+    except Exception as exc:
+        raise _community_error(exc)
+
+
+@router.delete("/community/comments/{comment_id}", summary="Delete own community comment")
+async def delete_community_comment(
+    comment_id: str,
+    farmer_id: Optional[str] = Query(None),
+    farmer_phone: Optional[str] = Query(None),
+):
+    try:
+        from app.services.community_service import delete_comment
+
+        return delete_comment(comment_id=comment_id, farmer_id=farmer_id, farmer_phone=farmer_phone)
     except Exception as exc:
         raise _community_error(exc)
 
@@ -252,12 +282,21 @@ async def lookup_farmer(phone: str = Query(..., description="Farmer 10-digit mob
     description="Allows a farmer to submit an agricultural incident without authentication. Automatically normalizes phone number and links to existing or newly created farmer record.",
 )
 async def submit_incident_json(
-    payload: IncidentSubmissionRequest = Body(...)
+    payload: IncidentSubmissionRequest = Body(...),
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
 ):
     """
     JSON Endpoint for farmer incident submission.
     """
     try:
+        effective_submission_id = normalize_client_submission_id(
+            payload.client_submission_id or idempotency_key
+        )
+        if effective_submission_id:
+            existing = get_incident_by_client_submission_id(effective_submission_id)
+            if existing:
+                return JSONResponse(status_code=status.HTTP_200_OK, content=existing)
+
         result = create_farmer_incident(
             farmer_name=payload.farmer_name,
             farmer_phone=payload.farmer_phone,
@@ -268,8 +307,11 @@ async def submit_incident_json(
             longitude=payload.longitude,
             photo_url=payload.photo_url,
             photos=payload.photos,
-            photo_file=None
+            photo_file=None,
+            client_submission_id=effective_submission_id,
         )
+        if result.get("idempotent_replay"):
+            return JSONResponse(status_code=status.HTTP_200_OK, content=result)
         return result
     except ValueError as ve:
         raise HTTPException(
@@ -384,13 +426,30 @@ async def submit_incident_form(
     latitude: Optional[float] = Form(None),
     longitude: Optional[float] = Form(None),
     photo_url: Optional[str] = Form(None),
+    client_submission_id: Optional[str] = Form(None),
     photo: Optional[UploadFile] = File(None),
     photos: Optional[List[UploadFile]] = File(None),
     audio: Optional[UploadFile] = File(None),
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
 ):
     """
     Form-data Endpoint for farmer incident submission with optional direct photo (up to 4) & audio upload.
     """
+    try:
+        effective_submission_id = normalize_client_submission_id(
+            client_submission_id or idempotency_key
+        )
+        # Lookup-first idempotency guard: return existing incident BEFORE reading/uploading files or running AI
+        if effective_submission_id:
+            existing = get_incident_by_client_submission_id(effective_submission_id)
+            if existing:
+                return JSONResponse(status_code=status.HTTP_200_OK, content=existing)
+    except ValueError as ve:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"success": False, "message": str(ve)}
+        )
+
     # If farmer spoke instead of typing, provide placeholder until transcription completes
     effective_description = description.strip() if description and description.strip() else ("Voice Agricultural Incident" if audio else "")
     
@@ -442,8 +501,14 @@ async def submit_incident_form(
             photos_filenames=photos_filenames,
             photos_content_types=photos_content_types,
             audio_file=audio,
-            audio_bytes=audio_bytes
+            audio_bytes=audio_bytes,
+            client_submission_id=effective_submission_id,
         )
+
+        # If a concurrent request with the same client_submission_id won the DB insert race,
+        # return the persisted record immediately WITHOUT running post-insert AI again.
+        if result.get("idempotent_replay"):
+            return JSONResponse(status_code=status.HTTP_200_OK, content=result)
 
         incident_id = result["incident_id"]
         uploaded_photos = result.get("photos", [])

@@ -16,10 +16,17 @@ class TTSService:
 
     @staticmethod
     def get_language_code(lang: str) -> str:
-        if "te" in lang.lower():
+        low = (lang or "te").lower()
+        if low.startswith("te") or "telugu" in low:
             return "te"
-        if "hi" in lang.lower():
+        if low.startswith("hi") or "hindi" in low:
             return "hi"
+        if low.startswith("ta") or "tamil" in low:
+            return "ta"
+        if low.startswith("kn") or "kannada" in low:
+            return "kn"
+        if low.startswith("mr") or "marathi" in low:
+            return "mr"
         return "en"
 
     @classmethod

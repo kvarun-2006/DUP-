@@ -27,7 +27,7 @@ export default function SoilProfileCard({ soilData }) {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '1.4rem' }}>🧪</span>
+          <span style={{ fontSize: '1.4rem' }}></span>
           <div>
             <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>
               {currentLang === 'te' ? 'నేల సమాచారం (Soil Profile)' : 'Soil Profile'}
@@ -49,7 +49,7 @@ export default function SoilProfileCard({ soilData }) {
             border: isVerified ? '1px solid #a7f3d0' : '1px solid #fde68a',
           }}
         >
-          {isVerified ? '🛡️ AEO Verified' : '📝 Farmer Stated'}
+          {isVerified ? 'AEO Verified' : 'Farmer Stated'}
         </span>
       </div>
 
@@ -102,7 +102,7 @@ export default function SoilProfileCard({ soilData }) {
           lineHeight: 1.4,
         }}
       >
-        ℹ️ {currentLang === 'te'
+        ℹ {currentLang === 'te'
           ? 'ఖచ్చితమైన pH & N-P-K విలువలు ల్యాబ్ పరీక్ష నివేదిక ద్వారా మాత్రమే తెలుస్తాయి. సాధారణ ఫోటో ఆధారంగా రసాయన పరిమాణాలను ఊహించలేము.'
           : 'Exact pH & NPK nutrient quantities require a laboratory soil test report. Standard photos do not fabricate chemical measurements.'}
       </div>

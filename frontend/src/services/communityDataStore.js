@@ -846,7 +846,8 @@ export function normalizeBackendPost(p) {
       en: contentStr,
     }),
     original_language: initialMatch?.original_language || p.original_language || 'te',
-    approximate_location: initialMatch?.approximate_location || p.approximate_location || (p.author?.village ? `${p.author.village} (~2 km away)` : 'Ghatkesar Mandal (~2.5 km away)'),
+    approximate_location: initialMatch?.approximate_location || p.approximate_location || (p.distance_km != null ? `${p.distance_km} km away` : (p.author?.village || 'Nearby')),
+    distance_km: p.distance_km ?? null,
     severity: initialMatch?.severity || p.severity || 'Medium',
     created_at: p.created_at || initialMatch?.created_at || new Date().toISOString(),
     photo_url: p.photo_url || initialMatch?.photo_url || null,
@@ -893,27 +894,41 @@ export function getAllPosts() {
   });
 }
 
-export async function fetchLiveCommunityPosts() {
+export async function fetchLiveCommunityPosts(options = {}) {
+  const opts = typeof options === 'object' && options !== null ? options : {};
+  const radiusKm = opts.radiusKm ?? 5.0;
+  const scope = opts.scope || 'nearby';
   try {
-    const res = await apiGetCommunityPosts(50);
-    if (res?.success && Array.isArray(res.posts) && res.posts.length > 0) {
+    const res = await apiGetCommunityPosts(50, {
+      latitude: opts.latitude,
+      longitude: opts.longitude,
+      radiusKm,
+      scope,
+    });
+    if (res?.success && Array.isArray(res.posts)) {
       const livePosts = res.posts.map(normalizeBackendPost).filter(Boolean);
-      const currentStored = getAllPosts();
-
-      const liveIds = new Set(livePosts.map((p) => p.id));
-      // Only keep user session posts that were just created optimistically and are not old fake posts
-      const userSessionPosts = currentStored.filter(
-        (p) => !liveIds.has(p.id) && !['post-1', 'post-2', 'post-3', 'post-4', 'post-5'].includes(p.id) && (p.id.startsWith('post-') || p.id.startsWith('session-'))
-      );
-
-      const merged = [...livePosts, ...userSessionPosts];
-      setStored(STORAGE_KEYS.POSTS, merged);
-      return merged;
+      setStored(STORAGE_KEYS.POSTS, livePosts);
+      return {
+        posts: livePosts,
+        location_required: Boolean(res.location_required),
+        location_source: res.location_source || null,
+        radius_km: res.radius_km ?? radiusKm,
+        scope: res.scope || scope,
+        message: res.message || null,
+      };
     }
   } catch (err) {
     console.warn('Could not sync live community posts from backend:', err?.message || err);
+    throw err;
   }
-  return getAllPosts();
+  return {
+    posts: [],
+    location_required: false,
+    location_source: null,
+    radius_km: radiusKm,
+    scope,
+    message: null,
+  };
 }
 
 export function createCommunityPost(postData) {
@@ -1140,14 +1155,20 @@ export function getAllProblems() {
   });
 }
 
-export async function fetchLiveLocalProblems() {
+export async function fetchLiveLocalProblems(options = {}) {
   try {
     const clusterRes = await apiGetClusters().catch(() => null);
     let nearbyRes = null;
-    try {
-      nearbyRes = await apiGetNearbyIncidents({ latitude: 17.449871, longitude: 78.6715, radiusKm: 25 });
-    } catch (e) {
-      // ignore
+    if (options?.latitude != null && options?.longitude != null) {
+      try {
+        nearbyRes = await apiGetNearbyIncidents({
+          latitude: options.latitude,
+          longitude: options.longitude,
+          radiusKm: options.radiusKm ?? 5,
+        });
+      } catch (e) {
+        // ignore
+      }
     }
 
     const liveProblems = [];
@@ -1358,38 +1379,72 @@ export function createAeoAnnouncement(data) {
 // SPEECH SYNTHESIS & VOICE UTILITIES
 // =============================================================================
 
-export function speakText(text, lang = 'te', onEnd = null) {
+let _activeCommunityAudio = null;
+const _communityTtsBase = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
+
+function _speakWithBrowser(text, lang, onEnd) {
   if (typeof window === 'undefined' || !window.speechSynthesis) {
-    console.warn('SpeechSynthesis not supported');
     if (onEnd) onEnd();
     return;
   }
-
-  // Cancel any ongoing speech
   window.speechSynthesis.cancel();
-
   const utterance = new SpeechSynthesisUtterance(text);
-  // Configure appropriate voice code
-  if (lang === 'te') {
-    utterance.lang = 'te-IN';
-  } else if (lang === 'hi') {
-    utterance.lang = 'hi-IN';
-  } else {
-    utterance.lang = 'en-IN';
-  }
-
+  if (lang === 'te') utterance.lang = 'te-IN';
+  else if (lang === 'hi') utterance.lang = 'hi-IN';
+  else if (lang === 'ta') utterance.lang = 'ta-IN';
+  else if (lang === 'kn') utterance.lang = 'kn-IN';
+  else if (lang === 'mr') utterance.lang = 'mr-IN';
+  else utterance.lang = 'en-IN';
   utterance.rate = 0.95;
   utterance.pitch = 1.0;
-
   if (onEnd) {
     utterance.onend = onEnd;
     utterance.onerror = onEnd;
   }
-
   window.speechSynthesis.speak(utterance);
 }
 
+export function speakText(text, lang = 'te', onEnd = null) {
+  stopSpeaking();
+  if (!text) {
+    if (onEnd) onEnd();
+    return;
+  }
+  const cleanLang = (lang || 'te').toLowerCase().slice(0, 2);
+  if (cleanLang === 'en') {
+    _speakWithBrowser(text, 'en', onEnd);
+    return;
+  }
+  const params = new URLSearchParams({ text: String(text).slice(0, 500), language: cleanLang });
+  fetch(`${_communityTtsBase}/api/v1/ai/tts?${params.toString()}`, { method: 'POST' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (data?.audio_base64 && typeof Audio !== 'undefined') {
+        const audio = new Audio(data.audio_base64);
+        _activeCommunityAudio = audio;
+        audio.onended = () => {
+          _activeCommunityAudio = null;
+          if (onEnd) onEnd();
+        };
+        audio.onerror = () => {
+          _activeCommunityAudio = null;
+          _speakWithBrowser(text, cleanLang, onEnd);
+        };
+        audio.play().catch(() => _speakWithBrowser(text, cleanLang, onEnd));
+      } else {
+        _speakWithBrowser(text, cleanLang, onEnd);
+      }
+    })
+    .catch(() => _speakWithBrowser(text, cleanLang, onEnd));
+}
+
 export function stopSpeaking() {
+  if (_activeCommunityAudio) {
+    try {
+      _activeCommunityAudio.pause();
+    } catch {}
+    _activeCommunityAudio = null;
+  }
   if (typeof window !== 'undefined' && window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }

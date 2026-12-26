@@ -83,7 +83,7 @@ export default function OfficerAdvisorySection({
     <section className="evidence-panel advisory-panel" data-testid="aeo-advisory-section">
       <div className="evidence-panel-header">
         <div className="panel-title-wrap">
-          <span className="panel-icon">📢</span>
+          <span className="panel-icon"></span>
           <div>
             <h3 className="panel-title">AEO Official Advisory &amp; Audio</h3>
             <span className="panel-subtitle">Localized field instructions sent to farmer</span>
@@ -99,10 +99,10 @@ export default function OfficerAdvisorySection({
             <div className="advisory-header-row">
               <div className="advisory-meta-badges">
                 <span className="badge-lang-tag" data-testid="advisory-lang-badge">
-                  🌐 {currentAdvisory.target_language}
+                   {currentAdvisory.target_language}
                 </span>
                 <span className="badge-officer-tag">
-                  👤 Officer: {currentAdvisory.officer_id || 'AEO001'}
+                   Officer: {currentAdvisory.officer_id || 'AEO001'}
                 </span>
               </div>
               <button
@@ -115,7 +115,7 @@ export default function OfficerAdvisorySection({
                 }}
                 data-testid="edit-advisory-btn"
               >
-                ✏️ Update Advisory
+                 Update Advisory
               </button>
             </div>
 
@@ -133,7 +133,7 @@ export default function OfficerAdvisorySection({
             {currentAdvisory.audio_url ? (
               <div className="advisory-audio-row" data-testid="advisory-audio-row">
                 <div className="audio-lbl-wrap">
-                  <span className="audio-icon">🔊</span>
+                  <span className="audio-icon"></span>
                   <span className="audio-lbl">Farmer Voice Advisory ({currentAdvisory.target_language} TTS):</span>
                 </div>
                 <audio
@@ -147,7 +147,7 @@ export default function OfficerAdvisorySection({
               </div>
             ) : (
               <div className="audio-fallback-pill" data-testid="audio-fallback-pill">
-                ℹ️ Audio speech generation not available &bull; Text advisory saved and delivered.
+                ℹ Audio speech generation not available &bull; Text advisory saved and delivered.
               </div>
             )}
 
@@ -174,7 +174,7 @@ export default function OfficerAdvisorySection({
 
             {submitError && (
               <div className="form-error-banner" data-testid="advisory-error-msg">
-                ⚠️ {submitError}
+                 {submitError}
               </div>
             )}
 
@@ -237,7 +237,7 @@ export default function OfficerAdvisorySection({
                   disabled={submitting}
                   data-testid="send-advisory-btn"
                 >
-                  {submitting ? 'Localizing & Synthesizing Audio...' : '📢 Send Localized Advisory + Audio'}
+                  {submitting ? 'Localizing & Synthesizing Audio...' : 'Send Localized Advisory + Audio'}
                 </button>
               </div>
             </form>
@@ -246,7 +246,7 @@ export default function OfficerAdvisorySection({
 
         {/* Safety Note */}
         <div className="advisory-safety-note" data-testid="advisory-safety-note">
-          <span className="safety-icon">🛡️</span>
+          <span className="safety-icon"></span>
           <span className="safety-text">
             <strong>Authoritative Advice:</strong> The AEO is the official agricultural authority. AI is used strictly for linguistic translation into the farmer&apos;s dialect and does not invent or alter treatments.
           </span>

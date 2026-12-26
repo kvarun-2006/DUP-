@@ -57,13 +57,13 @@ export default function LocalProblemsSection({ onSelectProblem }) {
         <>
           <div className="problems-section-intro">
             <div>
-              <h3>🔍 Agricultural Problems Around You</h3>
+              <h3> Agricultural Problems Around You</h3>
               <p>Clustered reports from nearby farmers in your mandal with verified AEO advisories.</p>
             </div>
             <div className="problems-legend">
-              <span className="legend-tag status-aeo-verified">🛡️ AEO Verified</span>
-              <span className="legend-tag status-under-investigation">🔬 Under Investigation</span>
-              <span className="legend-tag status-emerging">⚠️ Emerging</span>
+              <span className="legend-tag status-aeo-verified"> AEO Verified</span>
+              <span className="legend-tag status-under-investigation"> Under Investigation</span>
+              <span className="legend-tag status-emerging"> Emerging</span>
             </div>
           </div>
 
@@ -108,12 +108,12 @@ export default function LocalProblemsSection({ onSelectProblem }) {
 
                   {prob.status === 'AEO Verified' && prob.aeo_verified_response ? (
                     <div className="aeo-verified-preview-strip">
-                      <span>🛡️ Official AEO Response Issued</span>
+                      <span> Official AEO Response Issued</span>
                       <small>Verified by {prob.aeo_verified_response.officer_name}</small>
                     </div>
                   ) : (
                     <div className="emerging-status-preview-strip">
-                      <span>🔬 Field Reports Under Review</span>
+                      <span> Field Reports Under Review</span>
                       <small>Local field alerts active</small>
                     </div>
                   )}
@@ -125,7 +125,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
                       onClick={(e) => handleFacingToo(prob.id, e)}
                       data-testid={`facing-too-btn-${prob.id}`}
                     >
-                      <span>{prob.user_facing_this_too ? '✓ Recorded: Facing This Too' : "🌱 I'm Facing This Too"}</span>
+                      <span>{prob.user_facing_this_too ? '✓ Recorded: Facing This Too' : "I'm Facing This Too"}</span>
                     </button>
 
                     <button
@@ -167,7 +167,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
             </h1>
 
             <div className="detail-meta-row">
-              <span>📍 Approximate Area: <strong>{selectedProblem.approximate_area}</strong></span>
+              <span> Approximate Area: <strong>{selectedProblem.approximate_area}</strong></span>
               <span>&bull; First reported: {selectedProblem.first_reported}</span>
               <span>&bull; Activity: {selectedProblem.latest_activity}</span>
             </div>
@@ -186,7 +186,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
                 onClick={(e) => handleFacingToo(selectedProblem.id, e)}
                 data-testid="detail-facing-too-btn"
               >
-                <span>🌱</span>
+                <span></span>
                 <strong>
                   {selectedProblem.user_facing_this_too
                     ? "✓ You're Linked to this Problem Cluster"
@@ -202,7 +202,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
             <div className="aeo-verified-response-card card" data-testid="aeo-verified-card">
               <div className="aeo-verified-header">
                 <div className="aeo-badge-large">
-                  <span className="shield-icon">🛡️</span>
+                  <span className="shield-icon"></span>
                   <div>
                     <h2>OFFICIAL AEO VERIFIED RESPONSE</h2>
                     <span>Issued by Department of Agriculture &bull; Official Inspection</span>
@@ -217,7 +217,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
 
               <div className="aeo-verified-body">
                 <div className="verified-section">
-                  <h4>🔬 Diagnostic Field Finding:</h4>
+                  <h4> Diagnostic Field Finding:</h4>
                   <p>
                     {selectedProblem.aeo_verified_response.summary[langKey] ||
                       selectedProblem.aeo_verified_response.summary.te ||
@@ -226,7 +226,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
                 </div>
 
                 <div className="verified-section action-section">
-                  <h4>🌾 Prescribed Treatment & Preventive Action:</h4>
+                  <h4> Prescribed Treatment & Preventive Action:</h4>
                   <pre className="prescribed-action-text">
                     {selectedProblem.aeo_verified_response.recommended_action[langKey] ||
                       selectedProblem.aeo_verified_response.recommended_action.te ||
@@ -246,7 +246,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
                     )
                   }
                 >
-                  🔊 Hear Official Advisory in {langKey.toUpperCase()}
+                   Hear Official Advisory in {langKey.toUpperCase()}
                 </button>
               </div>
 
@@ -258,7 +258,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
             </div>
           ) : (
             <div className="aeo-investigation-pending card">
-              <span className="pending-icon">🔬</span>
+              <span className="pending-icon"></span>
               <div>
                 <strong>AEO Field Investigation in Progress</strong>
                 <p>
@@ -270,7 +270,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
 
           {/* Investigation & Clustered Timeline */}
           <div className="problem-timeline-card card">
-            <h3>📈 Cluster Progress & Investigation Journey</h3>
+            <h3> Cluster Progress & Investigation Journey</h3>
             <div className="cluster-timeline-steps">
               {selectedProblem.timeline.map((step, idx) => (
                 <div key={idx} className="timeline-step-row">

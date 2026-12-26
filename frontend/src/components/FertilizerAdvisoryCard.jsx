@@ -82,7 +82,7 @@ export default function FertilizerAdvisoryCard({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '1.6rem' }}>🧪</span>
+          <span style={{ fontSize: '1.6rem' }}></span>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
               {currentLang === 'te' ? 'ఎరువుల సలహా (Fertilizer)' : 'Nutrient & Fertilizer Advisory'}
@@ -108,8 +108,8 @@ export default function FertilizerAdvisoryCard({
           }}
         >
           {hasWashoffRisk
-            ? currentLang === 'te' ? '⚠️ వర్షపు నష్టం ప్రమాదం' : '⚠️ Wash-off Risk'
-            : currentLang === 'te' ? '🌱 పోషక అవసరం' : '🌱 Stage Nutrient'}
+            ? currentLang === 'te' ? 'వర్షపు నష్టం ప్రమాదం' : 'Wash-off Risk'
+            : currentLang === 'te' ? 'పోషక అవసరం' : 'Stage Nutrient'}
         </span>
       </div>
 
@@ -240,7 +240,7 @@ export default function FertilizerAdvisoryCard({
                 >
                   {loggedAck
                     ? (currentLang === 'te' ? '✓ నమోదైంది' : '✓ Logged')
-                    : (currentLang === 'te' ? '🧪 ఎరువు వేశాను' : '🧪 I Applied Fertilizer')}
+                    : (currentLang === 'te' ? 'ఎరువు వేశాను' : 'I Applied Fertilizer')}
                 </button>
               </div>
             )}

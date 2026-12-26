@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getMyIssues } from '../services/api';
+import {
+  OFFLINE_QUEUE_UPDATED_EVENT,
+  OFFLINE_STATUS,
+  isIndexedDbAvailable,
+  listPendingComplaints,
+  listSyncedConfirmations,
+  deleteOfflineComplaint,
+} from '../services/offlineComplaintStore';
+import { syncPendingComplaints, retryFailedComplaint } from '../services/offlineSyncManager';
 import './MyIssuesPage.css';
 
 const getStoredProfile = () => {
@@ -19,31 +28,31 @@ const getCacheKey = (profile) => {
 
 const getCropIcon = (crop = '') => {
   const c = String(crop || '').toLowerCase();
-  if (c.includes('cotton') || c.includes('పత్తి') || c.includes('कपास')) return '☁️';
-  if (c.includes('chilli') || c.includes('mirchi') || c.includes('మిరప') || c.includes('मिर्च')) return '🌶️';
-  if (c.includes('paddy') || c.includes('rice') || c.includes('వరి') || c.includes('धान')) return '🌾';
-  if (c.includes('tomato') || c.includes('టమాటా') || c.includes('टमाटर')) return '🍅';
-  if (c.includes('maize') || c.includes('corn') || c.includes('మొక్కజొన్న')) return '🌽';
-  if (c.includes('groundnut') || c.includes('వేరుశనగ')) return '🥜';
-  if (c.includes('wheat') || c.includes('గోధుమ')) return '🌾';
-  return '🌱';
+  if (c.includes('cotton') || c.includes('పత్తి') || c.includes('कपास')) return '';
+  if (c.includes('chilli') || c.includes('mirchi') || c.includes('మిరప') || c.includes('मिर्च')) return '';
+  if (c.includes('paddy') || c.includes('rice') || c.includes('వరి') || c.includes('धान')) return '';
+  if (c.includes('tomato') || c.includes('టమాటా') || c.includes('टमाटर')) return '';
+  if (c.includes('maize') || c.includes('corn') || c.includes('మొక్కజొన్న')) return '';
+  if (c.includes('groundnut') || c.includes('వేరుశనగ')) return '';
+  if (c.includes('wheat') || c.includes('గోధుమ')) return '';
+  return '';
 };
 
 const getStatusDetails = (status = '') => {
   const s = String(status || '').toUpperCase();
   if (s.includes('INVESTIGAT')) {
-    return { className: 'status-investigating', label: '🔬 Under Investigation' };
+    return { className: 'status-investigating', label: 'Under Investigation' };
   }
   if (s.includes('AI') || s.includes('ANALYZ')) {
-    return { className: 'status-ai_analyzed', label: '🤖 AI Analyzed' };
+    return { className: 'status-ai_analyzed', label: 'AI Analyzed' };
   }
   if (s.includes('ADVIS') || s.includes('AEO')) {
-    return { className: 'status-aeo_advised', label: '🛡️ AEO Advised' };
+    return { className: 'status-aeo_advised', label: 'AEO Advised' };
   }
   if (s.includes('RESOLV') || s.includes('CLOSE')) {
     return { className: 'status-resolved', label: '✅ Resolved' };
   }
-  return { className: 'status-default', label: s || '📋 Reported' };
+  return { className: 'status-default', label: s || 'Reported' };
 };
 
 const getIssueDisplayTitle = (issue) => {
@@ -104,6 +113,10 @@ export default function MyIssuesPage() {
   const [expandedIssueId, setExpandedIssueId] = useState(null);
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
+  const [pendingOffline, setPendingOffline] = useState([]);
+  const [syncedOffline, setSyncedOffline] = useState([]);
+  const [isSyncingNow, setIsSyncingNow] = useState(false);
+  const [syncFeedback, setSyncFeedback] = useState('');
   const [loading, setLoading] = useState(() => {
     const p = getStoredProfile();
     return Boolean((p?.farmer_id || p?.phone) && issues.length === 0);
@@ -179,6 +192,68 @@ export default function MyIssuesPage() {
     return () => window.removeEventListener('kisaansathi_auth_changed', handleAuthChange);
   }, []);
 
+  const loadOfflineQueue = () => {
+    if (!isIndexedDbAvailable()) return;
+    Promise.all([listPendingComplaints(), listSyncedConfirmations()])
+      .then(([pending, synced]) => {
+        setPendingOffline(Array.isArray(pending) ? pending : []);
+        setSyncedOffline(Array.isArray(synced) ? synced : []);
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadOfflineQueue();
+    window.addEventListener(OFFLINE_QUEUE_UPDATED_EVENT, loadOfflineQueue);
+    return () => window.removeEventListener(OFFLINE_QUEUE_UPDATED_EVENT, loadOfflineQueue);
+  }, []);
+
+  const handleSyncNow = async () => {
+    setIsSyncingNow(true);
+    setSyncFeedback('');
+    try {
+      const res = await syncPendingComplaints();
+      if (res.synced.length > 0) {
+        setSyncFeedback(`Synced ${res.synced.length} complaint(s) to the server.`);
+        const currentProfile = getStoredProfile();
+        if (currentProfile?.farmer_id || currentProfile?.phone) {
+          loadIssues(currentProfile.phone || null, true);
+        }
+      } else if (res.failed.length > 0) {
+        setSyncFeedback(`${res.failed.length} complaint(s) could not be submitted. Check details below.`);
+      } else if (res.skipped && res.reason !== 'QUEUE_EMPTY') {
+        setSyncFeedback('Still waiting for a connection to the server. Your complaints remain safely saved on this device.');
+      }
+      loadOfflineQueue();
+    } catch {
+      setSyncFeedback('Unable to sync right now. Your complaints remain saved on this device.');
+    } finally {
+      setIsSyncingNow(false);
+    }
+  };
+
+  const handleRetryFailed = async (clientSubmissionId) => {
+    setIsSyncingNow(true);
+    setSyncFeedback('');
+    try {
+      const res = await retryFailedComplaint(clientSubmissionId);
+      if (res.synced.length > 0) {
+        setSyncFeedback('Complaint synchronized successfully.');
+        const currentProfile = getStoredProfile();
+        if (currentProfile?.farmer_id || currentProfile?.phone) {
+          loadIssues(currentProfile.phone || null, true);
+        }
+      } else if (res.failed.length > 0) {
+        setSyncFeedback('Retry rejected by the server. Please review the error message.');
+      } else {
+        setSyncFeedback('Still offline. Complaint kept pending with the same submission ID.');
+      }
+      loadOfflineQueue();
+    } finally {
+      setIsSyncingNow(false);
+    }
+  };
+
   const lookupFarmer = (event) => {
     event.preventDefault();
     const cleanPhone = phone.trim().replace(/\D/g, '');
@@ -206,16 +281,207 @@ export default function MyIssuesPage() {
       <header className="community-hero">
         <div>
           <span className="community-kicker">Your farmer profile</span>
-          <h1>📋 My Issues</h1>
+          <h1> My Issues</h1>
           <p>Problems you have reported to your Agricultural Extension Officer.</p>
         </div>
-        <Link to="/report" className="btn btn-primary">Report a problem</Link>
+        <Link
+          to="/report"
+          className="btn btn-primary"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '10px 20px',
+            borderRadius: '10px',
+            backgroundColor: '#15803d',
+            color: '#ffffff',
+            fontWeight: '700',
+            fontSize: '0.9rem',
+            textDecoration: 'none',
+            boxShadow: '0 3px 10px rgba(21, 128, 61, 0.22)',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Report a problem
+        </Link>
       </header>
 
       <nav className="community-page-tabs" aria-label="Farmer pages">
-        <Link className="active" to="/my-issues">📋 My Issues</Link>
-        <Link to="/community">👥 Farmer Community</Link>
+        <Link className="active"to="/my-issues"> My Issues</Link>
+        <Link to="/community"> Farmer Community</Link>
       </nav>
+
+      {/* Locally Saved / Offline Queue Section (distinct from server-confirmed issues) */}
+      {(pendingOffline.length > 0 || syncedOffline.length > 0) && (() => {
+        const hasPending = pendingOffline.length > 0;
+        return (
+        <section
+          className="card offline-issues-section"
+          data-testid="offline-queue-section"
+          style={{
+            background: hasPending ? '#fffbeb' : '#f0fdf4',
+            border: `1.5px solid ${hasPending ? '#fcd34d' : '#86efac'}`,
+            borderRadius: '14px',
+            padding: '18px 20px',
+            margin: '16px 0 24px 0',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
+            <div>
+              <h2 style={{ fontSize: '1.05rem', fontWeight: '800', color: hasPending ? '#78350f' : '#166534', margin: 0 }}>
+                {hasPending
+                  ? `Saved on This Device (${pendingOffline.length} pending)`
+                  : 'Recently Synced to Server'}
+              </h2>
+              <p style={{ fontSize: '0.8rem', color: hasPending ? '#92400e' : '#15803d', margin: '2px 0 0 0' }}>
+                {hasPending
+                  ? 'These complaints are stored locally and are separate from officially submitted server complaints.'
+                  : 'Your previously saved offline complaint(s) have been confirmed and submitted to the server.'}
+              </p>
+            </div>
+            {hasPending && (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={handleSyncNow}
+                disabled={isSyncingNow}
+                data-testid="sync-now-btn"
+              >
+                {isSyncingNow ? 'Syncing...' : 'Sync Now'}
+              </button>
+            )}
+          </div>
+
+          {syncFeedback && (
+            <div
+              data-testid="sync-feedback-banner"
+              style={{
+                background: '#ffffff',
+                border: '1px solid #fde68a',
+                borderRadius: '8px',
+                padding: '8px 12px',
+                fontSize: '0.825rem',
+                color: '#78350f',
+                marginBottom: '12px',
+              }}
+            >
+              {syncFeedback}
+            </div>
+          )}
+
+          {pendingOffline.map((item) => {
+            const isFailed = item.status === OFFLINE_STATUS.FAILED;
+            const isItemSyncing = item.status === OFFLINE_STATUS.SYNCING;
+            return (
+              <article
+                key={item.client_submission_id}
+                data-testid={`offline-pending-card-${item.client_submission_id}`}
+                style={{
+                  background: '#ffffff',
+                  border: `1px solid ${isFailed ? '#fca5a5' : '#fde68a'}`,
+                  borderRadius: '10px',
+                  padding: '12px 14px',
+                  marginBottom: '10px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <strong style={{ color: '#0f172a' }}>
+                    {getCropIcon(item.payload?.crop)} {item.payload?.crop || 'Crop'} — {item.payload?.description || 'Saved complaint'}
+                  </strong>
+                  <span
+                    style={{
+                      fontSize: '0.75rem',
+                      fontWeight: '700',
+                      padding: '2px 10px',
+                      borderRadius: '999px',
+                      background: isFailed ? '#fef2f2' : '#fef3c7',
+                      color: isFailed ? '#b91c1c' : '#92400e',
+                      border: `1px solid ${isFailed ? '#fca5a5' : '#f59e0b'}`,
+                    }}
+                  >
+                    {isFailed
+                      ? 'Needs Attention (Not Submitted)'
+                      : isItemSyncing
+                      ? 'Syncing...'
+                      : 'Pending Sync (Saved Locally)'}
+                  </span>
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '6px' }}>
+                  Queue ID: <code>{item.client_submission_id.slice(0, 8)}</code>
+                  {item.retry_count > 0 && ` • Retries: ${item.retry_count}`}
+                </div>
+                {item.last_error && (
+                  <div style={{ fontSize: '0.8rem', color: isFailed ? '#b91c1c' : '#92400e', marginTop: '4px' }}>
+                    {item.last_error}
+                  </div>
+                )}
+                {isFailed && (
+                  <div style={{ marginTop: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => handleRetryFailed(item.client_submission_id)}
+                      disabled={isSyncingNow}
+                      data-testid={`retry-failed-btn-${item.client_submission_id}`}
+                    >
+                      Retry Submission
+                    </button>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+
+          {syncedOffline.map((item) => (
+            <article
+              key={item.client_submission_id}
+              data-testid={`offline-synced-card-${item.client_submission_id}`}
+              style={{
+                background: '#ffffff',
+                border: '1px solid #86efac',
+                borderRadius: '10px',
+                padding: '10px 14px',
+                marginBottom: '8px',
+                fontSize: '0.85rem',
+                color: '#166534',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+              }}
+            >
+              <div>
+                <strong>✅ Synced to Server</strong> — {item.payload?.crop || 'Crop'} • Reference ID:{' '}
+                <strong>{item.reference_id}</strong>
+                {item.synced_at && (
+                  <span style={{ display: 'block', fontSize: '0.75rem', color: '#15803d', marginTop: '2px' }}>
+                    Confirmed at {new Date(item.synced_at).toLocaleString()}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => deleteOfflineComplaint(item.client_submission_id)}
+                aria-label="Dismiss synced confirmation"
+                title="Dismiss this confirmation notice"
+                style={{
+                  background: 'transparent',
+                  border: '1px solid #bbf7d0',
+                  borderRadius: '6px',
+                  color: '#166534',
+                  cursor: 'pointer',
+                  fontSize: '0.75rem',
+                  fontWeight: '700',
+                  padding: '4px 10px',
+                }}
+              >
+                Dismiss
+              </button>
+            </article>
+          ))}
+        </section>
+        );
+      })()}
 
       {/* If farmer is NOT logged in: Show clear authentication prompt */}
       {!isLoggedIn && (
@@ -232,7 +498,7 @@ export default function MyIssuesPage() {
             boxShadow: '0 4px 14px rgba(0,0,0,0.04)',
           }}
         >
-          <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>🔒</div>
+          <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}></div>
           <h2 style={{ fontSize: '1.35rem', fontWeight: '800', color: '#0f172a', margin: '0 0 8px 0' }}>
             Farmer Login Required to View Your Issues
           </h2>
@@ -248,7 +514,7 @@ export default function MyIssuesPage() {
               data-testid="open-auth-modal-btn"
               style={{ borderRadius: '24px', padding: '10px 24px', fontWeight: '700', fontSize: '0.9rem' }}
             >
-              🔑 Login with Mobile Number
+               Login with Mobile Number
             </button>
           </div>
 
@@ -296,12 +562,28 @@ export default function MyIssuesPage() {
 
       {isLoggedIn && !loading && !error && !issues.length && (
         <div className="community-state" style={{ padding: '40px 20px', textAlign: 'center', background: '#f8fafc', borderRadius: '16px', border: '1px dashed #cbd5e1', margin: '20px 0' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '8px' }}>🌾</div>
+          <div style={{ fontSize: '2rem', marginBottom: '8px' }}></div>
           <h3 style={{ color: '#0f172a', margin: '0 0 6px 0' }}>No Issues Reported Yet</h3>
           <p style={{ color: '#64748b', fontSize: '0.9rem', margin: '0 0 16px 0' }}>
             You haven't reported any crop problems under this mobile number yet.
           </p>
-          <Link to="/report" className="btn btn-primary" style={{ borderRadius: '20px' }}>
+          <Link
+            to="/report"
+            className="btn btn-primary"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '10px 22px',
+              borderRadius: '20px',
+              backgroundColor: '#15803d',
+              color: '#ffffff',
+              fontWeight: '700',
+              fontSize: '0.9rem',
+              textDecoration: 'none',
+              boxShadow: '0 3px 10px rgba(21, 128, 61, 0.22)',
+            }}
+          >
             Report a Problem Now
           </Link>
         </div>
@@ -355,7 +637,7 @@ export default function MyIssuesPage() {
                         {statusInfo.label}
                       </span>
                       <span className="my-issue-date-tag">
-                        📅 {issue.created_at ? new Date(issue.created_at).toLocaleDateString() : 'Recently'}
+                         {issue.created_at ? new Date(issue.created_at).toLocaleDateString() : 'Recently'}
                       </span>
                     </div>
 
@@ -375,7 +657,7 @@ export default function MyIssuesPage() {
                       </span>
                       {hasAudio && (
                         <span className="my-issue-voice-chip">
-                          🎙️ Voice Recorded
+                           Voice Recorded
                         </span>
                       )}
                     </div>
@@ -406,7 +688,7 @@ export default function MyIssuesPage() {
                     <div className="my-issue-quote-box">
                       <div className="my-issue-quote-header">
                         <span className="my-issue-quote-label">
-                          🎙️ Complete Farmer Speech / Description:
+                           Complete Farmer Speech / Description:
                         </span>
                       </div>
                       <p className="my-issue-full-transcript">
@@ -426,11 +708,11 @@ export default function MyIssuesPage() {
                     {/* Metadata & Analysis Details */}
                     <div className="my-issue-details-grid">
                       <div className="my-issue-detail-card">
-                        <h4>🌾 Crop & Field</h4>
+                        <h4> Crop & Field</h4>
                         <p>{issue.crop || 'General Crop'}</p>
                       </div>
                       <div className="my-issue-detail-card">
-                        <h4>🛡️ Officer Status</h4>
+                        <h4> Officer Status</h4>
                         <p>{statusInfo.label}</p>
                       </div>
                     </div>
@@ -459,7 +741,7 @@ export default function MyIssuesPage() {
                           navigate(`/community/problems/${issue.id}`);
                         }}
                       >
-                        🚀 Open Full Complaint Journey & Advisory →
+                         Open Full Complaint Journey & Advisory →
                       </button>
                       <button
                         type="button"

@@ -148,7 +148,7 @@ export default function FarmerPage() {
       <div className="farmer-report-shell">
         <div className="farmer-community-link-row">
           <Link to="/community" className="btn btn-secondary">
-            👥 Farmer Community
+             Farmer Community
           </Link>
           <span>Discuss farmer experiences and verified AEO guidance</span>
         </div>
@@ -157,7 +157,7 @@ export default function FarmerPage() {
           <div className="farmer-auth-step-container" data-testid="farmer-auth-step">
             <div className="card farmer-auth-step-card">
               <div className="farmer-auth-header">
-                <div className="farmer-auth-icon-badge">🌾</div>
+                <div className="farmer-auth-icon-badge"></div>
                 <h2 className="farmer-auth-title">
                   {authStep === 'PHONE' ? 'Report a Crop Problem' : 'Farmer Registration'}
                 </h2>
@@ -203,7 +203,7 @@ export default function FarmerPage() {
                       />
                     </div>
                     <small className="form-hint">
-                      🔒 No login or password required. Your mobile number connects your report with your local Agricultural Extension Officer (AEO).
+                       No login or password required. Your mobile number connects your report with your local Agricultural Extension Officer (AEO).
                     </small>
                   </div>
 
@@ -229,7 +229,7 @@ export default function FarmerPage() {
                         setAuthError('');
                       }}
                     >
-                      ✏️ Change Number
+                       Change Number
                     </button>
                   </div>
 
@@ -252,7 +252,7 @@ export default function FarmerPage() {
                       data-testid="farmer-name-input"
                     />
                     <small className="form-hint">
-                      🌾 Your name helps the Agricultural Extension Officer identify and address you in their advisory.
+                       Your name helps the Agricultural Extension Officer identify and address you in their advisory.
                     </small>
                   </div>
 

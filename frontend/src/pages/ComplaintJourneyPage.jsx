@@ -71,7 +71,7 @@ export default function ComplaintJourneyPage() {
           </button>
         </div>
         <div className="card" style={{ padding: '40px', textAlign: 'center', background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '12px' }}>🌱</div>
+          <div style={{ fontSize: '2rem', marginBottom: '12px' }}></div>
           <h3 style={{ margin: '0 0 8px 0', color: '#1e293b' }}>Loading Complaint Journey...</h3>
           <p style={{ margin: 0, color: '#64748b', fontSize: '0.9rem' }}>Retrieving your field problem history and verified AEO updates.</p>
         </div>
@@ -93,7 +93,7 @@ export default function ComplaintJourneyPage() {
           </button>
         </div>
         <div className="card" style={{ padding: '32px', textAlign: 'center', background: '#fff', borderRadius: '16px', border: '1px solid #fecaca' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '10px' }}>⚠️</div>
+          <div style={{ fontSize: '2rem', marginBottom: '10px' }}></div>
           <h3 style={{ color: '#dc2626', margin: '0 0 8px 0' }}>Could Not Load Issue Journey</h3>
           <p style={{ color: '#64748b', margin: '0 0 16px 0' }}>{error}</p>
           <button type="button" className="btn btn-primary" onClick={() => navigate('/my-issues')}>
@@ -107,7 +107,7 @@ export default function ComplaintJourneyPage() {
   const status = (problem?.status || 'NEW').toUpperCase();
   const timeline = problem?.timeline || [];
   const crop = problem?.crop || 'Crop';
-  const cropIcon = problem?.crop_icon || '🌱';
+  const cropIcon = problem?.crop_icon || '';
   const photo = problem?.photo_url || problem?.photos?.[0];
   const advisory = problem?.advisory;
 
@@ -139,35 +139,35 @@ export default function ComplaintJourneyPage() {
       title: 'Complaint Registered',
       titleTe: 'ఫిర్యాదు నమోదు',
       subtitle: 'Recorded in system with field photos',
-      icon: '📝',
+      icon: '',
     },
     {
       step: 2,
       title: 'AI Diagnostics',
       titleTe: 'AI రోగ నిర్ధారణ',
       subtitle: 'Multimodal pest & disease triaged',
-      icon: '🤖',
+      icon: '',
     },
     {
       step: 3,
       title: 'Mandal Verification',
       titleTe: 'ప్రాంతీయ పరిశీలన',
       subtitle: 'Cluster analysis & AEO assigned',
-      icon: '🏛️',
+      icon: '',
     },
     {
       step: 4,
       title: 'Field Investigation',
       titleTe: 'క్షేత్ర స్థాయి తనిఖీ',
       subtitle: 'Officer inspection & verification',
-      icon: '🔍',
+      icon: '',
     },
     {
       step: 5,
       title: 'AEO Guidance & Solution',
       titleTe: 'AEO సలహా & పరిష్కారం',
       subtitle: 'Official treatment prescription issued',
-      icon: '🛡️',
+      icon: '',
     },
   ];
 
@@ -255,7 +255,7 @@ export default function ComplaintJourneyPage() {
               backgroundColor: '#f0fdf4',
             }}
           >
-            👥 View Community Feed
+             View Community Feed
           </Link>
           <span
             style={{
@@ -316,11 +316,11 @@ export default function ComplaintJourneyPage() {
               {problem?.description || `${crop} Field Problem Report`}
             </h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', color: '#475569', fontSize: '0.85rem' }}>
-              <span>📍 {problem?.locality || 'Padamati Sai Guda, Ghatkesar Mandal'}</span>
-              <span>👨‍🌾 {problem?.farmer_name || 'Farmer'}</span>
+              <span> {problem?.locality || 'Padamati Sai Guda, Ghatkesar Mandal'}</span>
+              <span>‍ {problem?.farmer_name || 'Farmer'}</span>
               {problem?.priority && (
                 <span style={{ fontWeight: '600', color: problem.priority === 'HIGH' ? '#dc2626' : '#2563eb' }}>
-                  ⚡ {problem.priority} Priority
+                   {problem.priority} Priority
                 </span>
               )}
             </div>
@@ -357,7 +357,7 @@ export default function ComplaintJourneyPage() {
                   fontWeight: '700',
                 }}
               >
-                🔍 Zoom
+                 Zoom
               </span>
             </div>
           )}
@@ -378,7 +378,7 @@ export default function ComplaintJourneyPage() {
       >
         <div style={{ marginBottom: '22px' }}>
           <h2 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#0f172a', margin: '0 0 4px 0' }}>
-            📈 Complaint Resolution Journey (ఫిర్యాదు పురోగతి ప్రయాణం)
+             Complaint Resolution Journey (ఫిర్యాదు పురోగతి ప్రయాణం)
           </h2>
           <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>
             Live status of actions taken from complaint registration to verified officer resolution.
@@ -455,7 +455,7 @@ export default function ComplaintJourneyPage() {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <span style={{ fontSize: '2rem' }}>🛡️</span>
+              <span style={{ fontSize: '2rem' }}></span>
               <div>
                 <span
                   style={{
@@ -496,7 +496,7 @@ export default function ComplaintJourneyPage() {
                 gap: '6px',
               }}
             >
-              <span>{isPlayingAudio ? '⏹️' : '🔊'}</span>
+              <span>{isPlayingAudio ? '⏹' : ''}</span>
               <span>{isPlayingAudio ? 'Stop Listening' : `Hear Advisory in ${langKey.toUpperCase()}`}</span>
             </button>
           </div>
@@ -515,7 +515,7 @@ export default function ComplaintJourneyPage() {
           >
             {advisory.advisory?.title && (
               <div style={{ fontWeight: '800', color: '#166534', fontSize: '1.05rem', marginBottom: '8px' }}>
-                📋 {advisory.advisory.title}
+                 {advisory.advisory.title}
               </div>
             )}
             {typeof advisory.advisory === 'object'
@@ -538,7 +538,7 @@ export default function ComplaintJourneyPage() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <span style={{ fontSize: '1.75rem' }}>🎙️</span>
+            <span style={{ fontSize: '1.75rem' }}></span>
             <div style={{ flex: 1 }}>
               <strong style={{ fontSize: '0.925rem', color: '#0f172a', display: 'block' }}>
                 Original Farmer Voice Audio
@@ -563,7 +563,7 @@ export default function ComplaintJourneyPage() {
           }}
         >
           <h2 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#0f172a', margin: '0 0 16px 0' }}>
-            📅 Case Timeline & Action History (చర్యల పూర్తి వివరాలు)
+             Case Timeline & Action History (చర్యల పూర్తి వివరాలు)
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {timeline.map((event, i) => (
