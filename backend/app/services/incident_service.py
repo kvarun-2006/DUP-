@@ -2198,9 +2198,7 @@ def get_government_support_options(incident_id: str) -> Dict[str, Any]:
         v_sd = sd.get("voice") or {}
         if v_sd.get("problem"):
             detected_issue = v_sd.get("problem")
-        elif ai_records[0].get("preliminary_disease"):
-            detected_issue = ai_records[0].get("preliminary_disease")
-
+        
     # Controlled official scheme database
     schemes = [
         {
@@ -2514,7 +2512,7 @@ def get_farmer_incident_history(farmer_id: str) -> Dict[str, Any]:
     if not client:
         return {"success": False, "history": []}
 
-    res = client.table("incidents").select("id, crop, priority, status, description, created_at, ai_analysis(id, preliminary_disease, structured_data)").eq("farmer_id", farmer_id).order("created_at", desc=True).execute()
+    res = client.table("incidents").select("id, crop, priority, status, description, created_at, ai_analysis(id, structured_data)").eq("farmer_id", farmer_id).order("created_at", desc=True).execute()
     incidents = res.data or []
 
     farmer_res = client.table("farmers").select("id, name, phone, village").eq("id", farmer_id).execute()
@@ -2532,8 +2530,7 @@ def get_farmer_incident_history(farmer_id: str) -> Dict[str, Any]:
             "priority": inc.get("priority") or "MEDIUM",
             "status": inc.get("status") or "RESOLVED",
             "description": inc.get("description"),
-            "diagnosis": sd.get("aeo_verification", {}).get("confirmed_diagnosis") or ai_rec.get("preliminary_disease") or "Crop Assessment",
-            "created_at": inc.get("created_at")
+            "diagnosis": sd.get("aeo_verification", {}).get("confirmed_diagnosis") or sd.get("voice", {}).get("problem") or "Crop Assessment",
         })
 
     return {
