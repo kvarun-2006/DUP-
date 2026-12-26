@@ -892,7 +892,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
       <div className="farmer-assistant-container" data-testid="farmer-assistant-screen-1">
         <div className="farmer-welcome-hero-card card">
           <div className="assistant-avatar-halo">
-            <span className="assistant-avatar-emoji"></span>
+            <span className="assistant-avatar-emoji">🌱</span>
           </div>
 
           <h1 className="farmer-hero-title">
@@ -933,7 +933,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
       <div className="farmer-assistant-container" data-testid="farmer-assistant-offline-saved">
         <div className="farmer-welcome-hero-card card" style={{ borderColor: '#f59e0b', background: '#fffbeb' }}>
           <div className="assistant-avatar-halo" style={{ background: '#fef3c7' }}>
-            <span className="assistant-avatar-emoji"></span>
+            <span className="assistant-avatar-emoji">📶</span>
           </div>
 
           <span
@@ -1365,7 +1365,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
       {/* Top Header Bar */}
       <div className="assistant-top-bar">
         <div className="assistant-identity">
-          <div className="assistant-avatar-sm"></div>
+          <div className="assistant-avatar-sm">🌱</div>
           <div>
             <h2 className="assistant-heading">{strings.screen1Title || 'Crop Issue Assistant'}</h2>
             <span className="assistant-lang-badge">
@@ -1381,7 +1381,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
             onClick={() => setTtsEnabled(!ttsEnabled)}
             title={ttsEnabled ? 'Voice output ON' : 'Voice output OFF'}
           >
-            {ttsEnabled ? '' : ''}
+            {ttsEnabled ? '🔊' : '🔇'}
           </button>
         </div>
       </div>
@@ -1390,7 +1390,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
       <div className="conversation-thread" data-testid="conversation-thread">
         {/* 1. Initial AI Bubble: Greeting */}
         <div className="chat-bubble-row ai-row" data-testid="ai-bubble-greeting">
-          <div className="bubble-avatar"></div>
+          <div className="bubble-avatar">🌱</div>
           <div className="bubble ai-bubble">
             <div className="bubble-content-row">
               <p className="bubble-text">
@@ -1402,7 +1402,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 onClick={() => handleSpeak(strings.greeting)}
                 title="Listen to this message"
               >
-                
+                🔊
               </button>
             </div>
           </div>
@@ -1435,7 +1435,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
         {/* 3. Processing Indicators */}
         {(isProcessingAsr || isAnalyzingIntent) && (
           <div className="chat-bubble-row ai-row processing-row" data-testid="ai-processing-bubble">
-            <div className="bubble-avatar"></div>
+            <div className="bubble-avatar">🌱</div>
             <div className="bubble ai-bubble processing-bubble">
               <div className="processing-spinner-row">
                 <span className="inline-spinner"></span>
@@ -1462,7 +1462,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
         {/* 5. AI Response Bubble */}
         {analysisResult && (
           <div className="chat-bubble-row ai-row" data-testid="ai-response-bubble">
-            <div className="bubble-avatar"></div>
+            <div className="bubble-avatar">🌱</div>
             <div className="bubble ai-bubble">
               <div className="bubble-content-row">
                 <p className="bubble-text">
@@ -1679,7 +1679,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
         {/* 6. Photo Guidance (Revealed ONLY after farmer clicks [Yes, Continue]) */}
         {subStage === 'PHOTO_GUIDANCE' && isAgriRelated && (
           <div className="chat-bubble-row ai-row" data-testid="ai-photo-guidance-bubble">
-            <div className="bubble-avatar"></div>
+            <div className="bubble-avatar">🌱</div>
             <div className="bubble ai-bubble photo-guidance-bubble">
               <div className="bubble-content-row">
                 <p className="bubble-text">

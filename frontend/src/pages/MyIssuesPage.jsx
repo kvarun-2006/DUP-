@@ -282,7 +282,6 @@ export default function MyIssuesPage() {
         <div>
           <span className="community-kicker">Your farmer profile</span>
           <h1> My Issues</h1>
-          <p>Problems you have reported to your Agricultural Extension Officer.</p>
         </div>
         <Link
           to="/report"
@@ -305,11 +304,6 @@ export default function MyIssuesPage() {
           Report a problem
         </Link>
       </header>
-
-      <nav className="community-page-tabs" aria-label="Farmer pages">
-        <Link className="active"to="/my-issues"> My Issues</Link>
-        <Link to="/community"> Farmer Community</Link>
-      </nav>
 
       {/* Locally Saved / Offline Queue Section (distinct from server-confirmed issues) */}
       {(pendingOffline.length > 0 || syncedOffline.length > 0) && (() => {
@@ -591,12 +585,6 @@ export default function MyIssuesPage() {
 
       {isLoggedIn && issues.length > 0 && (
         <div className="my-issues-list">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.875rem', color: '#64748b', fontWeight: '600' }}>
-              Showing {issues.length} reported issue{issues.length === 1 ? '' : 's'} for <strong>{profile?.name || profile?.phone}</strong>
-            </span>
-          </div>
-
           {issues.map((issue) => {
             const isExpanded = expandedIssueId === issue.id;
             const title = getIssueDisplayTitle(issue);

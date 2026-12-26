@@ -21,10 +21,6 @@ export default function LandingPage() {
               <span className="hero-headline-text">{t.heroTitle}</span>
             </h1>
 
-            <p className="hero-tagline">
-              {t.heroDescription}
-            </p>
-
             <div className="hero-actions">
               <Link to="/report" className="btn btn-hero-primary">
                 <span>{t.heroCta}</span>

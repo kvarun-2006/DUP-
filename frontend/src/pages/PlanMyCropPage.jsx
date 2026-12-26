@@ -22,8 +22,193 @@ export default function PlanMyCropPage() {
   const [portfolioResult, setPortfolioResult] = useState(null);
   const [selectedActivities, setSelectedActivities] = useState([]);
   const [ignoredActivities, setIgnoredActivities] = useState([]);
+  const [expandedCropCodes, setExpandedCropCodes] = useState({});
   // Single source of truth: { [cropCode]: string | number } — ONLY selected crops live here
   const [cropAllocations, setCropAllocations] = useState({});
+
+  const toggleCropDetails = (cropCode) => {
+    setExpandedCropCodes((prev) => ({ ...prev, [cropCode]: !prev[cropCode] }));
+  };
+
+  // Localized strings for Recommendation-First Dynamic Allocation & Detailed Breakdown
+  const isTe = String(currentLang || 'en').startsWith('te');
+  const isHi = String(currentLang || 'en').startsWith('hi');
+  const allocUi = isTe
+    ? {
+        summaryTitle: 'భూమి కేటాయింపు సారాంశం',
+        clearAll: 'అన్నీ క్లియర్ చేయండి',
+        total: 'మొత్తం',
+        allocated: 'కేటాయించినది',
+        remaining: 'మిగిలినది',
+        overBy: 'అదనంగా',
+        ac: 'ఎకరాలు',
+        overErr: (t) => `మొత్తం కేటాయించిన భూమి మీ అందుబాటులో ఉన్న ${t} ఎకరాలను మించిపోయింది.`,
+        recTitle: 'సిఫార్సు చేయబడిన పంటలు',
+        recSub: 'మీకు కావలసిన పంటలను ఎంచుకొని, ప్రతి పంటకు ఎన్ని ఎకరాలు కేటాయించాలో నిర్ణయించండి. కొంత భూమిని ఖాళీగా కూడా ఉంచవచ్చు.',
+        selectBtn: '+ ఎంచుకోండి',
+        removeBtn: 'తొలగించండి',
+        noLandLeft: 'భూమి మిగలలేదు',
+        seasonLbl: 'కాలం',
+        durationLbl: 'వ్యవధి',
+        estCost: 'అంచనా ఖర్చు',
+        estNetReturn: 'అంచనా నికర రాబడి',
+        viewDetails: 'పూర్తి వివరాలు ▾',
+        hideDetails: 'వివరాలు దాచు ▴',
+        acresToAlloc: 'కేటాయించాల్సిన ఎకరాలు:',
+        maxRem: (m) => `(గరిష్టంగా ${m} ఎకరాలు మిగిలాయి)`,
+        useRem: (m) => `మిగిలినది వాడండి (${m} ఎకరాలు)`,
+        whyTitle: 'ఈ పంటను ఎందుకు సిఫార్సు చేస్తున్నాము?',
+        whySoil: (s, c) => `${s} నేల ${c} పంటకు నీటి పారుదల మరియు నేల పరిస్థితులను బట్టి అనుకూలంగా ఉంటుంది.`,
+        whySeason: (sn) => `${sn} కాలం ఈ పంటకు తగిన ప్రాంతాలలో అనుకూలంగా ఉంటుంది.`,
+        whyDiv: 'ఇతర పంటలతో కలిపి వైవిధ్య సాగుకు ఇది మంచి ఎంపిక.',
+        reqTitle: 'సాగు అవసరాలు',
+        soilLbl: 'నేల',
+        soilVal: (s) => `${s} నేల; నీటి పారుదల పరిశీలించాలి`,
+        waterLbl: 'నీటి అవసరం',
+        sowingLbl: 'విత్తే సమయం',
+        sowingVal: 'స్థానిక AEO తో ధృవీకరించండి',
+        finTitle: (a) => `ఆర్థిక అంచనాలు (${a} ఎకరాలకు)`,
+        invLbl: 'సాగు పెట్టుబడి',
+        grossLbl: 'మొత్తం రాబడి (లాభం కాదు)',
+        netLbl: 'అంచనా నికర రాబడి',
+        finNote: (a) => `ఈ అంచనాలు ${a} ఎకరాలకు లెక్కించబడ్డాయి; పెట్టుబడి పెట్టే ముందు స్థానిక విత్తనాలు, ఎరువులు, కూలి మరియు మార్కెట్ ధరలను నిర్ధారించుకోండి.`,
+        riskTitle: 'ఈ సిఫార్సును ఏవి ప్రభావితం చేయవచ్చు?',
+        riskRainHigh: (p) => `అధిక వర్షం అవకాశం (${p}%) — నీరు నిల్వ ఉండకుండా మరియు శిలీంధ్ర తెగుళ్లపై జాగ్రత్త.`,
+        riskRainGen: 'అకాల వర్షాలు లేదా పొడి వాతావరణం నీటి అవసరాలను మరియు దిగుబడిని మార్చవచ్చు.',
+        riskDrain: 'నల్లరేగడి నేలలో నీరు నిల్వ ఉంటే వేర్ల ఆరోగ్యం దెబ్బతినవచ్చు.',
+        riskHeat: (t) => `అధిక ఉష్ణోగ్రత (${t}°C) కీలక దశల్లో వేడి ఒత్తిడిని పెంచవచ్చు.`,
+        riskMarket: 'స్థానిక మార్కెట్ ధరల మార్పులు నికర రాబడిని ప్రభావితం చేయవచ్చు.',
+        relTitle: 'ఈ సమాచారం ఎంత నమ్మదగినది?',
+        confBadge: (c) => `${c} విశ్వాసం`,
+        relBody: (miss) => `నేల రకం మరియు కాలం అందుబాటులో ఉన్నాయి, కానీ ${miss} వివరాలు అందుబాటులో లేవు.`,
+        missFallback: 'నేల పరీక్ష ఫలితాలు మరియు ప్రస్తుత స్థానిక మార్కెట్ ధరలు',
+        sourceLbl: 'మూలం',
+        approveBtn: '✓ ప్రణాళికను ఆమోదించి నా పొలానికి వెళ్లండి',
+        savingBtn: '⏳ సేవ్ అవుతోంది...',
+        addOptTitle: 'మీ పొలానికి అదనపు ఆదాయ అవకాశాలు',
+        addOptSub: 'ఇవి పూర్తిగా ఐచ్ఛికం — నచ్చిన వాటిని జోడించండి లేదా వదిలేయండి.',
+        addActBtn: '+ జోడించు',
+        addedActBtn: '✓ జోడించబడింది',
+        ignoreBtn: 'వదిలేయి',
+        ignoredBtn: 'వదిలేయబడింది',
+      }
+    : isHi
+    ? {
+        summaryTitle: 'भूमि आवंटन सारांश',
+        clearAll: 'सभी हटाएं',
+        total: 'कुल',
+        allocated: 'आवंटित',
+        remaining: 'शेष',
+        overBy: 'अधिक',
+        ac: 'एकड़',
+        overErr: (t) => `कुल आवंटित भूमि आपकी उपलब्ध ${t} एकड़ से अधिक है।`,
+        recTitle: 'अनुशंसित फसलें',
+        recSub: 'अपनी पसंद की फसलें चुनें और तय करें कि प्रत्येक में कितने एकड़ बोने हैं। कुछ भूमि खाली भी छोड़ सकते हैं।',
+        selectBtn: '+ चुनें',
+        removeBtn: 'हटाएं',
+        noLandLeft: 'भूमि शेष नहीं',
+        seasonLbl: 'मौसम',
+        durationLbl: 'अवधि',
+        estCost: 'अनुमानित लागत',
+        estNetReturn: 'अनुमानित शुद्ध आय',
+        viewDetails: 'पूरी जानकारी ▾',
+        hideDetails: 'जानकारी छुपाएं ▴',
+        acresToAlloc: 'आवंटित एकड़:',
+        maxRem: (m) => `(अधिकतम ${m} एकड़ शेष)`,
+        useRem: (m) => `शेष का उपयोग करें (${m} एकड़)`,
+        whyTitle: 'हम यह फसल क्यों सुझा रहे हैं?',
+        whySoil: (s, c) => `${s} मिट्टी जल निकासी के अनुसार ${c} के लिए उपयुक्त हो सकती है।`,
+        whySeason: (sn) => `${sn} मौसम इस फसल के लिए अनुकूल है।`,
+        whyDiv: 'विविधीकरण के लिए यह अच्छा विकल्प है।',
+        reqTitle: 'खेती की आवश्यकताएं',
+        soilLbl: 'मिट्टी',
+        soilVal: (s) => `${s} मिट्टी; जल निकासी जांचें`,
+        waterLbl: 'पानी की जरूरत',
+        sowingLbl: 'बुवाई का समय',
+        sowingVal: 'स्थानीय AEO से पुष्टि करें',
+        finTitle: (a) => `वित्तीय अनुमान (${a} एकड़ के लिए)`,
+        invLbl: 'खेती निवेश',
+        grossLbl: 'कुल आय (लाभ नहीं)',
+        netLbl: 'अनुमानित शुद्ध आय',
+        finNote: (a) => `यह अनुमान ${a} एकड़ के लिए है; निवेश से पहले स्थानीय लागत और मंडी भाव की पुष्टि करें।`,
+        riskTitle: 'इसे क्या प्रभावित कर सकता है?',
+        riskRainHigh: (p) => `अधिक बारिश की संभावना (${p}%) — जलभराव से सावधान रहें।`,
+        riskRainGen: 'असामान्य बारिश या सूखा सिंचाई और उपज को प्रभावित कर सकता है।',
+        riskDrain: 'काली मिट्टी में जलभराव से जड़ों को नुकसान हो सकता है।',
+        riskHeat: (t) => `उच्च तापमान (${t}°C) से फसल पर गर्मी का तनाव हो सकता है।`,
+        riskMarket: 'मंडी भाव में बदलाव से शुद्ध आय बदल सकती है।',
+        relTitle: 'यह जानकारी कितनी विश्वसनीय है?',
+        confBadge: (c) => `${c} भरोसा`,
+        relBody: (miss) => `मिट्टी और मौसम उपलब्ध हैं, लेकिन ${miss} उपलब्ध नहीं हैं।`,
+        missFallback: 'मिट्टी जांच रिपोर्ट और ताज़ा मंडी भाव',
+        sourceLbl: 'स्रोत',
+        approveBtn: '✓ योजना मंजूर करें और मेरा खेत देखें',
+        savingBtn: '⏳ सेव हो रहा है...',
+        addOptTitle: 'आपके खेत के लिए अतिरिक्त आय के अवसर',
+        addOptSub: 'ये पूरी तरह वैकल्पिक हैं — जोड़ें या छोड़ें।',
+        addActBtn: '+ जोड़ें',
+        addedActBtn: '✓ जोड़ा गया',
+        ignoreBtn: 'छोड़ें',
+        ignoredBtn: 'छोड़ा गया',
+      }
+    : {
+        summaryTitle: 'Land Allocation Summary',
+        clearAll: 'Clear All',
+        total: 'Total',
+        allocated: 'Allocated',
+        remaining: 'Remaining',
+        overBy: 'Over by',
+        ac: 'ac',
+        overErr: (t) => `Total allocated acreage exceeds your available ${t} acres. Please reduce an allocation before approving.`,
+        recTitle: 'Recommended Crops for Your Farm',
+        recSub: 'Select the crops you want and decide how many acres to allocate to each. You can leave land unallocated.',
+        selectBtn: '+ Select',
+        removeBtn: 'Remove',
+        noLandLeft: 'No land left',
+        seasonLbl: 'Season',
+        durationLbl: 'Duration',
+        estCost: 'Est. Cost',
+        estNetReturn: 'Est. Net Return',
+        viewDetails: 'View full details ▾',
+        hideDetails: 'Hide details ▴',
+        acresToAlloc: 'Acres to allocate:',
+        maxRem: (m) => `(max ${m} ac remaining)`,
+        useRem: (m) => `Use Remaining (${m} ac)`,
+        whyTitle: 'Why are we recommending this crop?',
+        whySoil: (s, c) => `${s} soil can be suitable for ${c}, depending on drainage and actual soil conditions.`,
+        whySeason: (sn) => `${sn} season fits this crop in suitable growing regions.`,
+        whyDiv: 'Can be considered as a diversification option alongside other crops.',
+        reqTitle: 'Growing requirements',
+        soilLbl: 'Soil',
+        soilVal: (s) => `${s} soil; drainage needs check`,
+        waterLbl: 'Water demand',
+        sowingLbl: 'Sowing window',
+        sowingVal: 'Confirm locally verified dates with AEO',
+        finTitle: (a) => `Financial estimates (for ${a} acre${a === 1 ? '' : 's'})`,
+        invLbl: 'Cultivation investment',
+        grossLbl: 'Gross revenue (not profit)',
+        netLbl: 'Estimated net return',
+        finNote: (a) => `Estimates scaled proportionally to ${a} ac; verify local seed, input, labor costs and mandi prices before investing.`,
+        riskTitle: 'What could affect this recommendation?',
+        riskRainHigh: (p) => `High rain probability (${p}%) — watch for waterlogging and fungal pressure.`,
+        riskRainGen: 'Unusual rainfall or dry spells can shift irrigation needs and yield.',
+        riskDrain: 'Poor drainage or waterlogging in black soil can affect root health.',
+        riskHeat: (t) => `High temperature (${t}°C) may increase heat stress during sensitive stages.`,
+        riskMarket: 'Changes in local mandi/market prices can change actual net return.',
+        relTitle: 'How reliable is this information?',
+        confBadge: (c) => `${c} CONFIDENCE`,
+        relBody: (miss) => `Soil type and season are available, but ${miss} may be missing.`,
+        missFallback: 'lab soil measurements and current local market prices',
+        sourceLbl: 'Source',
+        approveBtn: '✓ Approve Plan & Go to My Farm',
+        savingBtn: '⏳ Saving...',
+        addOptTitle: 'Additional opportunities for your farm',
+        addOptSub: 'These are optional and separate from your main crops. Add or ignore each suggestion.',
+        addActBtn: '+ Add Activity',
+        addedActBtn: '✓ Added to Plan',
+        ignoreBtn: 'Ignore',
+        ignoredBtn: 'Ignored',
+      };
 
   // Decimal-safe helpers (integer hundredths avoid floating-point drift like 0.1 + 0.2 !== 0.3)
   const toHundredths = (v) => {
@@ -747,7 +932,7 @@ export default function PlanMyCropPage() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
               <strong style={{ color: isOverAllocated ? '#991b1b' : '#14532d', fontSize: '1rem' }}>
-                {currentLang === 'te' ? 'భూమి కేటాయింపు సారాంశం' : currentLang === 'hi' ? 'भूमि आवंटन सारांश' : 'Land Allocation Summary'}
+                {allocUi.summaryTitle}
               </strong>
               {selectedMainCropCodes.length > 0 && (
                 <button
@@ -765,7 +950,7 @@ export default function PlanMyCropPage() {
                     cursor: 'pointer',
                   }}
                 >
-                  Clear All
+                  {allocUi.clearAll}
                 </button>
               )}
             </div>
@@ -793,18 +978,18 @@ export default function PlanMyCropPage() {
 
             <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '0.88rem', color: '#0f172a' }}>
               <span data-testid="summary-total-land">
-                <strong>Total:</strong> {formatAcres(totalFarmHundredths)} ac
+                <strong>{allocUi.total}:</strong> {formatAcres(totalFarmHundredths)} {allocUi.ac}
               </span>
               <span data-testid="summary-allocated-land">
-                <strong>Allocated:</strong> {formatAcres(totalAllocatedHundredths)} ac
+                <strong>{allocUi.allocated}:</strong> {formatAcres(totalAllocatedHundredths)} {allocUi.ac}
               </span>
               <span
                 data-testid="summary-remaining-land"
                 style={{ color: isOverAllocated ? '#dc2626' : '#15803d', fontWeight: '800' }}
               >
                 {isOverAllocated
-                  ? `Over by ${formatAcres(totalAllocatedHundredths - totalFarmHundredths)} ac`
-                  : `Remaining: ${formatAcres(remainingHundredths)} ac`}
+                  ? `${allocUi.overBy} ${formatAcres(totalAllocatedHundredths - totalFarmHundredths)} ${allocUi.ac}`
+                  : `${allocUi.remaining}: ${formatAcres(remainingHundredths)} ${allocUi.ac}`}
               </span>
             </div>
 
@@ -845,10 +1030,10 @@ export default function PlanMyCropPage() {
           {/* RECOMMENDED CROPS — Select any crop(s) and allocate decimal acres */}
           <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '18px' }}>
             <h2 style={{ margin: '0 0 4px', fontSize: '1.15rem', fontWeight: '800', color: '#0f172a' }}>
-              {currentLang === 'te' ? 'సిఫార్సు చేయబడిన పంటలు' : currentLang === 'hi' ? 'अनुशंसित फसलें' : 'Recommended Crops for Your Farm'}
+              {allocUi.recTitle}
             </h2>
             <p style={{ margin: '0 0 12px', fontSize: '0.82rem', color: '#64748b' }}>
-              Select the crops you want and decide how many acres to allocate to each. You can leave land unallocated.
+              {allocUi.recSub}
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {(
@@ -878,7 +1063,7 @@ export default function PlanMyCropPage() {
                            {item.item_name}
                         </strong>
                         <div style={{ fontSize: '0.76rem', color: '#475569', marginTop: '2px' }}>
-                          {item.plot_name || 'Main Plot'} • Season: {item.season || portfolioResult.season} • Duration: {item.estimated_duration}
+                          {item.plot_name || 'Main Plot'} • {allocUi.seasonLbl}: {item.season || portfolioResult.season} • {allocUi.durationLbl}: {item.estimated_duration}
                         </div>
                       </div>
 
@@ -901,19 +1086,175 @@ export default function PlanMyCropPage() {
                               cursor: isSelectDisabled ? 'not-allowed' : 'pointer',
                             }}
                           >
-                            {isChosen ? 'Remove' : isSelectDisabled ? 'No land left' : '+ Select'}
+                            {isChosen ? allocUi.removeBtn : isSelectDisabled ? allocUi.noLandLeft : allocUi.selectBtn}
                           </button>
                         );
                       })()}
                     </div>
 
-                    <div style={{ fontSize: '0.82rem', color: '#334155', marginTop: '6px' }}>
-                      Est. Cost/plot: <strong>₹{Number(item.estimated_cost || 0).toLocaleString()}</strong> •{' '}
-                      Est. Gross Revenue: <strong>₹{Number(item.estimated_gross_revenue_min || 0).toLocaleString()} – ₹{Number(item.estimated_gross_revenue_max || 0).toLocaleString()}</strong>
-                    </div>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '3px' }}>
-                      {item.risk_note}
-                    </div>
+                    {/* Compact Financial Preview + Expandable Details Toggle */}
+                    {(() => {
+                      const isExpanded = Boolean(expandedCropCodes[item.crop_code]);
+                      const baseArea = Number(item.allocated_area_acres) || Number(acres) || 1;
+                      const displayArea = isChosen && toHundredths(allocVal) > 0 ? fromHundredths(toHundredths(allocVal)) : baseArea;
+                      const scale = baseArea > 0 ? displayArea / baseArea : 1;
+                      const scaledCost = Math.round(Number(item.estimated_cost || 0) * scale);
+                      const scaledRevMin = Math.round(Number(item.estimated_gross_revenue_min || 0) * scale);
+                      const scaledRevMax = Math.round(Number(item.estimated_gross_revenue_max || 0) * scale);
+                      const netMin = scaledRevMin - scaledCost;
+                      const netMax = scaledRevMax - scaledCost;
+                      const weather = portfolioResult.weather || {};
+                      const missingFactors = portfolioResult.completeness?.missing_factors || [];
+                      const confidence = (portfolioResult.completeness?.confidence || 'moderate').toUpperCase();
+                      const soilLabel = (item.soil_type || soilType || 'Local soil').toString();
+                      const soilPretty = soilLabel.charAt(0).toUpperCase() + soilLabel.slice(1).toLowerCase();
+                      const waterLabel = (item.water_requirement || 'moderate').replace(/_/g, ' ');
+
+                      // Dynamic risks combining live weather, soil, crop note & market variability
+                      const dynamicRisks = [];
+                      if (weather.rain_prob_pct != null && Number(weather.rain_prob_pct) >= 50) {
+                        dynamicRisks.push(allocUi.riskRainHigh(weather.rain_prob_pct));
+                      } else {
+                        dynamicRisks.push(allocUi.riskRainGen);
+                      }
+                      if (soilLabel.toUpperCase().includes('BLACK')) {
+                        dynamicRisks.push(allocUi.riskDrain);
+                      }
+                      if (weather.temperature_c != null && Number(weather.temperature_c) >= 35) {
+                        dynamicRisks.push(allocUi.riskHeat(weather.temperature_c));
+                      }
+                      if (item.risk_note && !isTe && !isHi) {
+                        dynamicRisks.push(item.risk_note);
+                      }
+                      dynamicRisks.push(allocUi.riskMarket);
+
+                      const rowStyle = {
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        padding: '6px 0',
+                        borderBottom: '1px solid #e2e8f0',
+                        fontSize: '0.8rem',
+                      };
+
+                      return (
+                        <>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '6px' }}>
+                            <div style={{ fontSize: '0.82rem', color: '#334155' }}>
+                              {allocUi.estCost} ({displayArea} {allocUi.ac}): <strong>₹{scaledCost.toLocaleString()}</strong> •{' '}
+                              {allocUi.estNetReturn}:{' '}
+                              <strong style={{ color: netMin >= 0 ? '#15803d' : '#b91c1c' }}>
+                                ₹{netMin.toLocaleString()} – ₹{netMax.toLocaleString()}
+                              </strong>
+                            </div>
+                            <button
+                              type="button"
+                              data-testid={`details-toggle-${item.crop_code}`}
+                              onClick={() => toggleCropDetails(item.crop_code)}
+                              style={{
+                                background: 'transparent',
+                                border: '1px solid #cbd5e1',
+                                borderRadius: '8px',
+                                padding: '4px 10px',
+                                fontSize: '0.76rem',
+                                fontWeight: '700',
+                                color: '#334155',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {isExpanded ? allocUi.hideDetails : allocUi.viewDetails}
+                            </button>
+                          </div>
+
+                          {isExpanded && (
+                            <div
+                              data-testid={`crop-details-panel-${item.crop_code}`}
+                              style={{
+                                marginTop: '12px',
+                                padding: '14px',
+                                borderRadius: '12px',
+                                background: '#f8fafc',
+                                border: '1px solid #cbd5e1',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '12px',
+                              }}
+                            >
+                              {/* 1. Why recommended */}
+                              <div>
+                                <div style={{ fontSize: '0.8rem', fontWeight: '800', color: '#0f172a', marginBottom: '4px' }}>
+                                  {allocUi.whyTitle}
+                                </div>
+                                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.79rem', color: '#334155', lineHeight: 1.5 }}>
+                                  <li>{allocUi.whySoil(soilPretty, item.item_name)}</li>
+                                  <li>{allocUi.whySeason(item.season || portfolioResult.season)}</li>
+                                  <li>{!isTe && !isHi && item.rotation_benefits ? item.rotation_benefits : allocUi.whyDiv}</li>
+                                </ul>
+                              </div>
+
+                              {/* 2. Growing requirements */}
+                              <div>
+                                <div style={{ fontSize: '0.8rem', fontWeight: '800', color: '#0f172a', marginBottom: '4px' }}>
+                                  {allocUi.reqTitle}
+                                </div>
+                                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '4px 10px' }}>
+                                  <div style={rowStyle}><span style={{ color: '#64748b' }}>{allocUi.soilLbl}</span><strong style={{ color: '#0f172a' }}>{allocUi.soilVal(soilPretty)}</strong></div>
+                                  <div style={rowStyle}><span style={{ color: '#64748b' }}>{allocUi.waterLbl}</span><strong style={{ color: '#0f172a', textTransform: 'capitalize' }}>{waterLabel}</strong></div>
+                                  <div style={rowStyle}><span style={{ color: '#64748b' }}>{allocUi.seasonLbl}</span><strong style={{ color: '#0f172a' }}>{item.season || portfolioResult.season}</strong></div>
+                                  <div style={rowStyle}><span style={{ color: '#64748b' }}>{allocUi.durationLbl}</span><strong style={{ color: '#0f172a' }}>{item.estimated_duration}</strong></div>
+                                  <div style={{ ...rowStyle, borderBottom: 'none' }}><span style={{ color: '#64748b' }}>{allocUi.sowingLbl}</span><strong style={{ color: '#0f172a' }}>{allocUi.sowingVal}</strong></div>
+                                </div>
+                              </div>
+
+                              {/* 3. Financial estimates */}
+                              <div>
+                                <div style={{ fontSize: '0.8rem', fontWeight: '800', color: '#0f172a', marginBottom: '4px' }}>
+                                  {allocUi.finTitle(displayArea)}
+                                </div>
+                                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '4px 10px' }}>
+                                  <div style={rowStyle}><span style={{ color: '#64748b' }}>{allocUi.invLbl}</span><strong style={{ color: '#0f172a' }}>₹{scaledCost.toLocaleString()}</strong></div>
+                                  <div style={rowStyle}><span style={{ color: '#64748b' }}>{allocUi.grossLbl}</span><strong style={{ color: '#0f172a' }}>₹{scaledRevMin.toLocaleString()} – ₹{scaledRevMax.toLocaleString()}</strong></div>
+                                  <div style={{ ...rowStyle, borderBottom: 'none' }}><span style={{ color: '#64748b' }}>{allocUi.netLbl}</span><strong style={{ color: netMin >= 0 ? '#15803d' : '#b91c1c' }}>₹{netMin.toLocaleString()} – ₹{netMax.toLocaleString()}</strong></div>
+                                </div>
+                                <div style={{ fontSize: '0.73rem', color: '#64748b', marginTop: '4px' }}>
+                                  {allocUi.finNote(displayArea)}
+                                </div>
+                              </div>
+
+                              {/* 4. Dynamic risks */}
+                              <div>
+                                <div style={{ fontSize: '0.8rem', fontWeight: '800', color: '#0f172a', marginBottom: '4px' }}>
+                                  {allocUi.riskTitle}
+                                </div>
+                                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.79rem', color: '#334155', lineHeight: 1.5 }}>
+                                  {dynamicRisks.map((r, rIdx) => (
+                                    <li key={rIdx}>{r}</li>
+                                  ))}
+                                </ul>
+                              </div>
+
+                              {/* 5. Reliability / Confidence */}
+                              <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '8px 10px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '2px' }}>
+                                  <strong style={{ fontSize: '0.79rem', color: '#92400e' }}>{allocUi.relTitle}</strong>
+                                  <span style={{ fontSize: '0.7rem', fontWeight: '800', padding: '2px 7px', borderRadius: '999px', background: '#fef3c7', color: '#92400e', border: '1px solid #fcd34d' }}>
+                                    {allocUi.confBadge(confidence)}
+                                  </span>
+                                </div>
+                                <div style={{ fontSize: '0.76rem', color: '#78350f', lineHeight: 1.4 }}>
+                                  {allocUi.relBody(
+                                    missingFactors.length > 0
+                                      ? missingFactors.slice(0, 3).map((m) => String(m).replace(/_/g, ' ')).join(', ')
+                                      : allocUi.missFallback
+                                  )}
+                                  {item.source_reference ? ` ${allocUi.sourceLbl}: ${item.source_reference}.` : ''}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
 
                     {/* Editable decimal acreage control shown only when selected */}
                     {isChosen && (
@@ -933,7 +1274,7 @@ export default function PlanMyCropPage() {
                           htmlFor={`alloc-input-${item.crop_code}`}
                           style={{ fontSize: '0.82rem', fontWeight: '700', color: '#166534' }}
                         >
-                          Acres to allocate:
+                          {allocUi.acresToAlloc}
                         </label>
                         <input
                           id={`alloc-input-${item.crop_code}`}
@@ -955,7 +1296,7 @@ export default function PlanMyCropPage() {
                           }}
                         />
                         <span style={{ fontSize: '0.76rem', color: '#64748b' }}>
-                          (max {maxForThisCrop} ac remaining)
+                          {allocUi.maxRem(maxForThisCrop)}
                         </span>
                         <button
                           type="button"
@@ -971,7 +1312,7 @@ export default function PlanMyCropPage() {
                             cursor: 'pointer',
                           }}
                         >
-                          Use Remaining ({maxForThisCrop} ac)
+                          {allocUi.useRem(maxForThisCrop)}
                         </button>
                       </div>
                     )}
@@ -1117,7 +1458,7 @@ export default function PlanMyCropPage() {
                     transition: 'all 0.15s ease',
                   }}
                 >
-                  {submittingCrop ? '⏳ Saving...' : '✓ Approve Plan & Go to My Farm'}
+                  {submittingCrop ? allocUi.savingBtn : allocUi.approveBtn}
                 </button>
               );
             })()}

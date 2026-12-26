@@ -27,6 +27,21 @@ function MainLayout() {
   const [isNotifDrawerOpen, setIsNotifDrawerOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('dharvani_theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const mode = darkMode ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', mode);
+    try {
+      localStorage.setItem('dharvani_theme', mode);
+    } catch {}
+  }, [darkMode]);
   const [unreadCount, setUnreadCount] = useState(() => getUnreadNotificationsCount());
   const [syncNotification, setSyncNotification] = useState(null);
   const [authSession, setAuthSession] = useState(() => {
@@ -134,7 +149,7 @@ function MainLayout() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <span style={{ fontSize: '1.5rem' }}></span>
+            <span style={{ fontSize: '1.5rem' }}>🌱</span>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span style={{ fontWeight: '800', fontSize: '1.05rem', color: '#ffffff', letterSpacing: '-0.01em' }}>
@@ -193,7 +208,7 @@ function MainLayout() {
         <header className="navbar">
           <div className="navbar-left">
             <Link to="/" className="navbar-brand">
-              <span className="brand-logo"></span>
+              <span className="brand-logo">🌱</span>
               <span className="brand-name">{t.appName || 'DharVani'}</span>
             </Link>
 
@@ -238,6 +253,33 @@ function MainLayout() {
           </div>
 
           <div className="navbar-right" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Theme Toggle (Light / Dark) */}
+            <button
+              type="button"
+              className="btn-theme-toggle"
+              onClick={() => setDarkMode((prev) => !prev)}
+              title={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+              data-testid="theme-toggle-btn"
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '50%',
+                backgroundColor: darkMode ? '#1e293b' : '#f8fafc',
+                border: `1px solid ${darkMode ? '#334155' : '#cbd5e1'}`,
+                color: darkMode ? '#fbbf24' : '#334155',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '1.05rem',
+                cursor: 'pointer',
+                padding: 0,
+                transition: 'all 0.15s ease',
+              }}
+            >
+              {darkMode ? '☀' : '☾'}
+            </button>
+
             {/* 1. Notifications: Symbol only with badge, uncluttered */}
             <button
               type="button"

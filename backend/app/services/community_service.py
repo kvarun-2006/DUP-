@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from app.core.phone import normalize_phone
 from app.database.session import get_supabase_client
 from app.services.incident_service import (
+    compute_incident_priority_detail,
     decode_postgis_point,
     format_incident_location,
     get_incident_by_id,
@@ -612,6 +613,7 @@ def list_posts(
 
         village_name = farmer.get("village") or "Nearby"
         approx_label = f"{distance_km:.1f} km away" if distance_km is not None else village_name
+        prio_detail = compute_incident_priority_detail(inc, all_incidents=incidents)
 
         community_items.append({
             "id": inc_id,
@@ -628,7 +630,9 @@ def list_posts(
             "original_language": "te",
             "distance_km": distance_km,
             "approximate_location": f"{village_name} • {approx_label}" if distance_km is not None else village_name,
-            "severity": inc.get("priority") or "Medium",
+            "severity": prio_detail["priority"],
+            "priority": prio_detail["priority"],
+            "priority_reasons": prio_detail["reasons"],
             "created_at": inc.get("created_at"),
             "photo_url": photo_url,
             "photos": photos_list,
@@ -753,6 +757,10 @@ def list_farmer_incidents(farmer_id: Optional[str] = None, farmer_phone: Optiona
             profile["latitude"] = location["latitude"]
             profile["longitude"] = location["longitude"]
     for incident in incidents:
+        prio_detail = compute_incident_priority_detail(incident, all_incidents=incidents)
+        incident["priority"] = prio_detail["priority"]
+        incident["priority_score"] = prio_detail["score"]
+        incident["priority_reasons"] = prio_detail["reasons"]
         incident.pop("location", None)
     result = {"success": True, "farmer": profile, "incidents": incidents}
     _cache_set(cache_key, result)
@@ -901,6 +909,16 @@ def get_problem(problem_id: str) -> Dict[str, Any]:
     if not photo_url and isinstance(incident.get("photos"), list) and incident["photos"]:
         photo_url = incident["photos"][0]
     
+    all_recent_incidents = []
+    try:
+        all_recent_incidents = client.table("incidents").select("id, status, priority, location, created_at").order("created_at", desc=True).limit(100).execute().data or []
+    except Exception:
+        all_recent_incidents = [incident]
+    incident_for_prio = dict(incident)
+    if ai_details:
+        incident_for_prio["ai_analysis"] = [ai_details]
+    prio_detail = compute_incident_priority_detail(incident_for_prio, all_incidents=all_recent_incidents)
+
     result = {"success": True, "problem": {
         "id": str(incident["id"]),
         "crop": crop_name,
@@ -911,7 +929,9 @@ def get_problem(problem_id: str) -> Dict[str, Any]:
         "audio_url": incident.get("audio_url"),
         "created_at": incident.get("created_at"),
         "status": incident.get("status") or "NEW",
-        "priority": incident.get("priority") or "LOW",
+        "priority": prio_detail["priority"],
+        "priority_score": prio_detail["score"],
+        "priority_reasons": prio_detail["reasons"],
         "timeline": timeline,
         "locality": farmer.get("village") or "Padamati Sai Guda, Ghatkesar",
         "farmer_name": farmer.get("name") or "Farmer",
