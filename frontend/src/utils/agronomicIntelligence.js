@@ -34,6 +34,8 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       treatmentAdvisory: {
         chemical:
           'Foliar spray of Mancozeb 75% WP @ 2.5 g/L or Chlorothalonil 75% WP @ 2.0 g/L. For advanced spread, rotate with Azoxystrobin 23% SC @ 1.0 mL/L or Difenoconazole 25% EC @ 0.5 mL/L.',
+        organic:
+          'Foliar spray of Neem oil (Azadirachtin 1500 ppm) @ 3–5 mL/L or Neem Seed Kernel Extract (NSKE) 5%. Soil drench/spray with Trichoderma viride @ 5 g/L or Pseudomonas fluorescens @ 5 g/L to suppress fungal spread naturally.',
         cultural:
           'Prune and safely burn or bury infected lower leaves. Shift from overhead sprinkling to furrow or drip irrigation to keep foliage dry. Ensure adequate plant spacing for canopy ventilation.',
       },
@@ -63,6 +65,8 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       treatmentAdvisory: {
         chemical:
           'Spray Copper Oxychloride 50% WP @ 3.0 g/L or Mancozeb 75% WP @ 2.5 g/L at 7–10 day intervals. In severe outbreaks, spray Pyraclostrobin 20% WG @ 1.0 g/L.',
+        organic:
+          'Spray Trichoderma viride @ 5 g/L or Pseudomonas fluorescens @ 5 g/L at 10-day intervals. Neem oil (3 mL/L) mixed with mild soap solution helps reduce fungal spore germination; enrich soil with vermicompost.',
         cultural:
           'Remove infected lower foliage; apply organic straw mulch to prevent rain splashing spores from soil onto leaves; avoid overhead watering.',
       },
@@ -90,6 +94,8 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       treatmentAdvisory: {
         chemical:
           'Immediate preventive/curative spray of Cymoxanil 8% + Mancozeb 64% WP @ 2.5 g/L or Metalaxyl 8% + Mancozeb 64% WP @ 2.5 g/L.',
+        organic:
+          'Preventive spray of Bordeaux mixture (1%) or bio-fungicide Trichoderma harzianum @ 5 g/L / Bacillus subtilis @ 5 g/L in early stages before heavy outbreaks. Strengthen soil immunity with well-decomposed FYM and neem cake.',
         cultural:
           'Immediately harvest mature fruits; destroy heavily infected plants; avoid field operations when foliage is wet to prevent spore transfer.',
       },
@@ -117,6 +123,8 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       treatmentAdvisory: {
         chemical:
           'Control whitefly vector: Foliar spray of Diafenthiuron 50% WP @ 1.2 g/L or Acetamiprid 20% SP @ 0.4 g/L, or Spiromesifen 22.9% SC @ 1.0 mL/L.',
+        organic:
+          'Spray Neem Seed Kernel Extract (NSKE) 5% or Azadirachtin 1500 ppm @ 3 mL/L to repel whiteflies. Apply Verticillium lecanii @ 5 g/L (entomopathogenic fungus) during cool evening hours; grow border marigold/maize trap rows.',
         cultural:
           'Install yellow sticky traps @ 15–20 traps/acre; remove and destroy early infected virus-reservoir plants; use silver reflective mulch.',
       },
@@ -135,6 +143,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Inspect lower canopy for defoliation rate', 'Check fruit calyx for lesions'],
       treatmentAdvisory: {
         chemical: 'Foliar spray of Propiconazole 25% EC @ 1 mL/L or Carbendazim 12% + Mancozeb 63% WP @ 2 g/L.',
+        organic: 'Spray Pseudomonas fluorescens @ 5 g/L or Trichoderma viride @ 5 g/L; alternate with Neem oil @ 3 mL/L in humid spells. Apply neem cake to soil around root zone to boost plant vigor.',
         cultural: 'Ensure good field drainage and prune affected lower foliage.',
       },
     },
@@ -150,6 +159,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Inspect leaf undersides for white fungal bloom', 'Check for shed leaves around plant base'],
       treatmentAdvisory: {
         chemical: 'Foliar spray of Wettable Sulphur 80% WP @ 3 g/L or Myclobutanil 10% WP @ 1 g/L.',
+        organic: 'Spray diluted sour buttermilk (1:10 ratio) or baking soda solution (5 g/L + few drops of mild soap) on leaf undersides. Neem oil @ 3 mL/L during evening hours also suppresses powdery mildew colonies.',
         cultural: 'Maintain uniform irrigation to prevent moisture stress.',
       },
     },
@@ -165,6 +175,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Check leaf underside with 10x lens for minute yellow mites or slender thrips'],
       treatmentAdvisory: {
         chemical: 'For Thrips: Fipronil 5% SC @ 2 mL/L; For Mites: Spiromesifen 22.9% SC @ 1 mL/L.',
+        organic: 'Spray Neem Seed Kernel Extract (NSKE) 5% or Azadirachtin 1500 ppm @ 3 mL/L. Use Beauveria bassiana or Lecanicillium lecanii @ 5 g/L in cool evening hours for biological thrips/mite suppression.',
         cultural: 'Intercrop with barrier crops like maize/sorghum; install blue and yellow sticky traps.',
       },
     },
@@ -182,6 +193,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Examine leaf lesions for diamond shape and panicle nodes for dark constriction'],
       treatmentAdvisory: {
         chemical: 'Spray Tricyclazole 75% WP @ 0.6 g/L or Isoprothiolane 40% EC @ 1.5 mL/L.',
+        organic: 'Foliar spray of Pseudomonas fluorescens @ 5–10 g/L (1 kg/acre) or Bacillus subtilis @ 5 g/L in early stages. Seed/soil treatment with Trichoderma viride and Panchagavya (3% spray) improves natural blast tolerance.',
         cultural: 'Split nitrogen fertilizer doses; avoid excessive urea; maintain balanced potash.',
       },
     },
@@ -197,6 +209,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Part tillers to inspect lower sheath just above water line'],
       treatmentAdvisory: {
         chemical: 'Foliar spray directed at base: Hexaconazole 5% EC @ 2 mL/L or Validamycin 3% L @ 2.5 mL/L.',
+        organic: 'Apply Pseudomonas fluorescens @ 1 kg/acre mixed with FYM or sand to the base of tillers. Soil incorporation of Trichoderma harzianum and neem cake reduces survival of sclerotia.',
         cultural: 'Drain field for 2–3 days; apply recommended potassium dose; avoid excessive nitrogen.',
       },
     },
@@ -212,6 +225,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Assess soil fertility and fertilizer schedule with farmer'],
       treatmentAdvisory: {
         chemical: 'Spray Mancozeb 75% WP @ 2.5 g/L or Propiconazole 25% EC @ 1 mL/L.',
+        organic: 'Spray Pseudomonas fluorescens @ 5 g/L or Neem oil @ 3 mL/L as a foliar preventive. Enrich soil with vermicompost, green manure (dhaincha/sunhemp), and neem cake to correct nutrient stress.',
         cultural: 'Apply balanced NPK with potassium and zinc sulphate; improve soil organic matter.',
       },
     },
@@ -229,6 +243,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Crack open 20 bolls across field to check for internal pink/American larvae'],
       treatmentAdvisory: {
         chemical: 'Spray Emamectin Benzoate 5% SG @ 0.5 g/L or Chlorantraniliprole 18.5% SC @ 0.3 mL/L.',
+        organic: 'Release Trichogramma egg parasitoids and spray HaNPV (250 LE/acre) or Bacillus thuringiensis (Bt) @ 2 g/L against young larvae. Spray Neem Seed Kernel Extract (NSKE) 5% to deter egg laying.',
         cultural: 'Install pheromone traps @ 5/acre; hand-pick and destroy damaged squares.',
       },
     },
@@ -244,6 +259,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Check vein-delimited angular corners of spots and black stem lesions'],
       treatmentAdvisory: {
         chemical: 'Spray Streptocycline @ 0.1 g/L + Copper Oxychloride 50% WP @ 2.5 g/L.',
+        organic: 'Spray Pseudomonas fluorescens @ 5 g/L or Neem oil (3 mL/L) during early stages to suppress bacterial spread. Apply well-decomposed FYM with Trichoderma enriched compost to boost immunity.',
         cultural: 'Destroy crop residues; avoid field work when plants are wet.',
       },
     },
@@ -261,6 +277,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Unfurl 20 central plant whorls to check for larvae with inverted Y mark on head'],
       treatmentAdvisory: {
         chemical: 'Direct spray into whorl: Spinetoram 11.7% SC @ 0.5 mL/L or Chlorantraniliprole 18.5% SC @ 0.4 mL/L.',
+        organic: 'Apply Bacillus thuringiensis (Bt) @ 2 g/L or Metarhizium anisopliae @ 5 g/L directly into plant whorls during late evening. Spray Neem oil / Azadirachtin 1500 ppm @ 5 mL/L and encourage natural egg parasitoids (Telenomus / Trichogramma).',
         cultural: 'Apply dry sand or wood ash into whorls; install pheromone traps @ 5/acre.',
       },
     },
@@ -276,6 +293,7 @@ export const AGRONOMIC_DISEASE_PROFILES = {
       aeoFieldChecks: ['Measure lesion size on lower leaves; check whether ear leaf is infected'],
       treatmentAdvisory: {
         chemical: 'Spray Mancozeb 75% WP @ 2.5 g/L or Azoxystrobin 18.2% + Difenoconazole 11.4% SC @ 1 mL/L.',
+        organic: 'Spray Trichoderma viride @ 5 g/L or Pseudomonas fluorescens @ 5 g/L at early symptom onset. Supplement soil with neem cake and organic compost to strengthen foliar resistance.',
         cultural: 'Ensure proper crop rotation; avoid overhead irrigation.',
       },
     },

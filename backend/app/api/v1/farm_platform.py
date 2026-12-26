@@ -901,6 +901,41 @@ async def synthesize_speech(
     return await TTSService.synthesize_speech(text=text, language=language)
 
 
+@router.get(
+    "/ai/tts/stream",
+    summary="Streaming Text-to-Speech Audio",
+    description="Streams raw MP3 chunks for immediate playback with in-memory LRU caching."
+)
+async def stream_speech(
+    text: str = Query(...),
+    language: str = Query("te")
+):
+    from fastapi.responses import Response, StreamingResponse
+    from app.services.tts_service import TTSService
+
+    cached = TTSService.get_cached_bytes(text=text, language=language)
+    if cached is not None:
+        audio_bytes, provider = cached
+        return Response(
+            content=audio_bytes,
+            media_type="audio/mpeg",
+            headers={
+                "Cache-Control": "public, max-age=3600",
+                "X-TTS-Cache": "HIT",
+                "X-TTS-Provider": provider,
+            },
+        )
+
+    return StreamingResponse(
+        TTSService.stream_speech_bytes(text=text, language=language),
+        media_type="audio/mpeg",
+        headers={
+            "Cache-Control": "public, max-age=3600",
+            "X-TTS-Cache": "MISS",
+        },
+    )
+
+
 # ==============================================================================
 # PHASE 13 — ALERTS & PROACTIVE NOTIFICATIONS
 # ==============================================================================

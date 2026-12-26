@@ -471,43 +471,6 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
                     <span>No AI visual analysis is available for this incident. Officer visual inspection required.</span>
                   </div>
                 )}
-
-                {/* Per-Image Evaluation & Agricultural Relevance */}
-                {imageEvaluations && imageEvaluations.length > 0 && (
-                  <div className="image-evals-list" style={{ marginTop: '16px' }} data-testid="per-image-eval-list">
-                    <h5 style={{ margin: '0 0 10px 0', fontSize: '0.875rem', color: '#334155', fontWeight: 600 }}>
-                      Per-Image Evidence Evaluation:
-                    </h5>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      {imageEvaluations.map((ev, idx) => (
-                        <div key={idx} style={{ padding: '10px 14px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.85rem' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                            <span style={{ fontWeight: 600, color: '#1e293b' }}>Photo #{ev.image_index || idx + 1}</span>
-                            <span className={`status-pill ${
-                              ev.status === 'RELEVANT' ? 'status-pill-resolved' :
-                              ev.status === 'LIMITED_EVIDENCE' ? 'status-pill-progress' :
-                              'status-pill-rejected'
-                            }`} style={{ fontSize: '0.725rem', padding: '2px 8px' }}>
-                              {ev.status}
-                            </span>
-                          </div>
-                          <p style={{ margin: 0, color: '#475569', fontSize: '0.8125rem', lineHeight: 1.4 }}>
-                            {ev.relationship_to_complaint}
-                          </p>
-                          {ev.visual_evidence && ev.visual_evidence.length > 0 && (
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
-                              {ev.visual_evidence.map((ve, vIdx) => (
-                                <span key={vIdx} style={{ fontSize: '0.7rem', padding: '1px 6px', background: '#dbeafe', color: '#1e40af', borderRadius: '4px' }}>
-                                  ✓ {ve}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             ) : (
               <div className="empty-panel-box" data-testid="no-photo-empty-state">
@@ -659,30 +622,37 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
               {/* Technical Cause & Etiology Callout Card */}
               <div
                 style={{
-                  padding: '14px 16px',
+                  padding: '16px 18px',
                   background: '#f8fafc',
-                  borderRadius: '8px',
+                  borderRadius: '10px',
                   border: '1.5px solid #e2e8f0',
                   borderLeft: '4px solid #3b82f6',
                   marginBottom: '14px',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                  <span style={{ fontSize: '1rem' }}></span>
-                  <strong style={{ fontSize: '0.875rem', color: '#1e293b' }}>
-                    Agronomic Etiology &amp; Technical Root Cause (Why this disease occurs):
+                <div style={{ marginBottom: '8px' }}>
+                  <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 800, color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '2px' }}>
+                    Cause &amp; Background
+                  </span>
+                  <strong style={{ fontSize: '0.92rem', color: '#0f172a' }}>
+                    Agronomic Etiology &amp; Technical Root Cause (Why this disease occurs)
                   </strong>
                 </div>
-                <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.6, color: '#334155' }}>
-                  {agronomicData.technicalCause}
-                </p>
+                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.875rem', lineHeight: 1.65, color: '#334155', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  {String(agronomicData.technicalCause || '')
+                    .split(/(?<=\.)\s+(?=[A-Z])/)
+                    .filter(Boolean)
+                    .map((line, li) => (
+                      <li key={`cause-${li}`}>{line}</li>
+                    ))}
+                </ul>
 
                 {agronomicData.environmentalTriggers && agronomicData.environmentalTriggers.length > 0 && (
-                  <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #cbd5e1' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      Environmental Precursors &amp; Vectors:
+                  <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed #cbd5e1' }}>
+                    <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
+                      Environmental Precursors &amp; Vectors
                     </span>
-                    <ul style={{ margin: '4px 0 0 0', paddingLeft: '18px', fontSize: '0.8125rem', color: '#475569', lineHeight: 1.5 }}>
+                    <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.84rem', color: '#475569', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       {agronomicData.environmentalTriggers.map((trig, ti) => (
                         <li key={`trig-${ti}`}>{trig}</li>
                       ))}
@@ -694,43 +664,144 @@ export default function EvidenceComparisonCard({ incident, simplifiedView = fals
               {/* Voice ↔ Photo Correlation Synthesis */}
               <div
                 style={{
-                  padding: '12px 14px',
+                  padding: '14px 16px',
                   background: '#ffffff',
-                  borderRadius: '8px',
+                  borderRadius: '10px',
                   border: '1px solid #e2e8f0',
+                  borderLeft: '4px solid #6366f1',
                   marginBottom: '14px',
                 }}
               >
-                <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
-                   Farmer Voice &bull; Visual Evidence Synthesis:
+                <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
+                  Farmer Voice &bull; Visual Evidence Synthesis
                 </span>
-                <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.6, color: '#1e293b' }}>
-                  {agronomicData.voicePhotoSynthesis}
-                </p>
+                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.875rem', lineHeight: 1.65, color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  {String(agronomicData.voicePhotoSynthesis || '')
+                    .split(/(?<=\.)\s+(?=[A-Z])/)
+                    .filter(Boolean)
+                    .map((line, si) => (
+                      <li key={`synth-${si}`}>{line}</li>
+                    ))}
+                </ul>
               </div>
 
               {/* Recommended AEO Field Verification & Advisory Guidance (rendered in simplified inspection view) */}
               {simplifiedView && (
                 <div
                   style={{
-                    padding: '12px 14px',
+                    padding: '16px 18px',
                     background: '#f0fdf4',
-                    borderRadius: '8px',
+                    borderRadius: '10px',
                     border: '1px solid #bbf7d0',
+                    borderLeft: '4px solid #16a34a',
                     marginBottom: '12px',
                   }}
                 >
-                  <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
-                     Recommended AEO Field Verification Checklist:
+                  <span style={{ display: 'block', fontSize: '0.76rem', fontWeight: 800, color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
+                    Recommended AEO Field Verification Checklist
                   </span>
-                  <ul style={{ margin: '4px 0 8px 0', paddingLeft: '18px', fontSize: '0.8125rem', color: '#166534', lineHeight: 1.5 }}>
+                  <ul style={{ margin: '0 0 12px 0', paddingLeft: '18px', fontSize: '0.84rem', color: '#166534', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     {agronomicData.aeoFieldChecks.map((check, ci) => (
                       <li key={`check-${ci}`}>{check}</li>
                     ))}
                   </ul>
                   {agronomicData.treatmentAdvisory && (
-                    <div style={{ borderTop: '1px dashed #86efac', paddingTop: '6px', fontSize: '0.8125rem', color: '#14532d', lineHeight: 1.4 }}>
-                      <strong>Department Standard Advisory (ICAR / Dept of Agriculture):</strong> {agronomicData.treatmentAdvisory.chemical}
+                    <div
+                      style={{
+                        borderTop: '1px dashed #86efac',
+                        paddingTop: '12px',
+                        marginTop: '4px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                          <div>
+                            <span style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#166534', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                              Recommended Solution (Most Probable Match)
+                            </span>
+                            <strong style={{ fontSize: '0.9rem', color: '#14532d' }}>
+                              {agronomicData.primaryCondition}
+                            </strong>
+                          </div>
+                          {agronomicData.confidencePercent > 0 && (
+                            <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#dcfce7', color: '#166534', border: '1px solid #86efac' }}>
+                              {agronomicData.confidencePercent}% indication
+                            </span>
+                          )}
+                        </div>
+
+                        {agronomicData.treatmentAdvisory.chemical && (
+                          <div
+                            style={{
+                              background: '#ffffff',
+                              border: '1px solid #bbf7d0',
+                              borderRadius: '8px',
+                              padding: '10px 12px',
+                            }}
+                          >
+                            <span style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, color: '#15803d', marginBottom: '4px' }}>
+                              Chemical / Spray Treatment (ICAR / Dept of Agriculture):
+                            </span>
+                            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.84rem', color: '#14532d', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                              {String(agronomicData.treatmentAdvisory.chemical)
+                                .replace(/\.$/, '')
+                                .split(/\s+or\s+|;\s+/i)
+                                .filter(Boolean)
+                                .map((opt, oi) => (
+                                  <li key={`adv-${oi}`}>{opt.trim()}</li>
+                                ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {agronomicData.treatmentAdvisory.organic && (
+                          <div
+                            style={{
+                              background: '#ffffff',
+                              border: '1px solid #bbf7d0',
+                              borderRadius: '8px',
+                              padding: '10px 12px',
+                            }}
+                          >
+                            <span style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, color: '#15803d', marginBottom: '4px' }}>
+                              Organic &amp; Bio-Control Methods:
+                            </span>
+                            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.84rem', color: '#14532d', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                              {String(agronomicData.treatmentAdvisory.organic)
+                                .split(/(?<=\.)\s+|;\s+/)
+                                .map((s) => s.trim())
+                                .filter(Boolean)
+                                .map((step, oi) => (
+                                  <li key={`org-${oi}`}>{step}</li>
+                                ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {agronomicData.treatmentAdvisory.cultural && (
+                          <div
+                            style={{
+                              background: '#ffffff',
+                              border: '1px solid #bbf7d0',
+                              borderRadius: '8px',
+                              padding: '10px 12px',
+                            }}
+                          >
+                            <span style={{ display: 'block', fontSize: '0.74rem', fontWeight: 800, color: '#15803d', marginBottom: '4px' }}>
+                              Fertilizer, Nutrition &amp; Cultural Care:
+                            </span>
+                            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.84rem', color: '#14532d', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                              {String(agronomicData.treatmentAdvisory.cultural)
+                                .split(/(?<=\.)\s+|;\s+/)
+                                .map((s) => s.trim())
+                                .filter(Boolean)
+                                .map((step, si) => (
+                                  <li key={`cult-${si}`}>{step}</li>
+                                ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>

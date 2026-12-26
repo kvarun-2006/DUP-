@@ -1381,13 +1381,31 @@ export function createAeoAnnouncement(data) {
 
 let _activeCommunityAudio = null;
 const _communityTtsBase = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
+const _communityTtsCache = new Map();
+const _MAX_COMMUNITY_TTS_CACHE = 100;
+
+function _playCommunityAudio(audioBase64, text, cleanLang, onEnd) {
+  const audio = new Audio(audioBase64);
+  _activeCommunityAudio = audio;
+  audio.onended = () => {
+    _activeCommunityAudio = null;
+    if (onEnd) onEnd();
+  };
+  audio.onerror = () => {
+    _activeCommunityAudio = null;
+    _speakWithBrowser(text, cleanLang, onEnd);
+  };
+  audio.play().catch(() => _speakWithBrowser(text, cleanLang, onEnd));
+}
 
 function _speakWithBrowser(text, lang, onEnd) {
   if (typeof window === 'undefined' || !window.speechSynthesis) {
     if (onEnd) onEnd();
     return;
   }
-  window.speechSynthesis.cancel();
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+  }
   const utterance = new SpeechSynthesisUtterance(text);
   if (lang === 'te') utterance.lang = 'te-IN';
   else if (lang === 'hi') utterance.lang = 'hi-IN';
@@ -1415,27 +1433,24 @@ export function speakText(text, lang = 'te', onEnd = null) {
     _speakWithBrowser(text, 'en', onEnd);
     return;
   }
-  const params = new URLSearchParams({ text: String(text).slice(0, 500), language: cleanLang });
-  fetch(`${_communityTtsBase}/api/v1/ai/tts?${params.toString()}`, { method: 'POST' })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
-      if (data?.audio_base64 && typeof Audio !== 'undefined') {
-        const audio = new Audio(data.audio_base64);
-        _activeCommunityAudio = audio;
-        audio.onended = () => {
-          _activeCommunityAudio = null;
-          if (onEnd) onEnd();
-        };
-        audio.onerror = () => {
-          _activeCommunityAudio = null;
-          _speakWithBrowser(text, cleanLang, onEnd);
-        };
-        audio.play().catch(() => _speakWithBrowser(text, cleanLang, onEnd));
-      } else {
-        _speakWithBrowser(text, cleanLang, onEnd);
-      }
-    })
-    .catch(() => _speakWithBrowser(text, cleanLang, onEnd));
+  if (typeof Audio === 'undefined') {
+    _speakWithBrowser(text, cleanLang, onEnd);
+    return;
+  }
+  const clipped = String(text).slice(0, 500);
+  const params = new URLSearchParams({ text: clipped, language: cleanLang });
+  const streamUrl = `${_communityTtsBase}/api/v1/ai/tts/stream?${params.toString()}`;
+  const audio = new Audio(streamUrl);
+  _activeCommunityAudio = audio;
+  audio.onended = () => {
+    if (_activeCommunityAudio === audio) _activeCommunityAudio = null;
+    if (onEnd) onEnd();
+  };
+  audio.onerror = () => {
+    if (_activeCommunityAudio === audio) _activeCommunityAudio = null;
+    _speakWithBrowser(text, cleanLang, onEnd);
+  };
+  audio.play().catch(() => _speakWithBrowser(text, cleanLang, onEnd));
 }
 
 export function stopSpeaking() {
@@ -1445,7 +1460,7 @@ export function stopSpeaking() {
     } catch {}
     _activeCommunityAudio = null;
   }
-  if (typeof window !== 'undefined' && window.speechSynthesis) {
+  if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.speaking) {
     window.speechSynthesis.cancel();
   }
 }

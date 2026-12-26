@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { IconMic } from './DharVaniIcons';
 import {
   togglePostWorkedForMe,
   toggleCommentWorkedForMe,
@@ -236,7 +237,7 @@ export default function CommunityPostCard({ post, onUpdate }) {
       {post.has_voice && (
         <div className="post-voice-note-card" data-testid={`post-voice-note-${post.id}`}>
           <div className="voice-note-info">
-            <span className="voice-mic-icon"></span>
+            <span className="voice-mic-icon" style={{ display: 'inline-flex', color: '#16a34a' }}><IconMic size={15} /></span>
             <div>
               <strong>Original Farmer Voice Description</strong>
               <small>Recorded in field ({post.voice_duration || '0:28'})</small>

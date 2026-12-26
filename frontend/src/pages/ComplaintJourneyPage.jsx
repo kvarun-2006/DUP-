@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getCommunityProblem } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import { speakText, stopSpeaking } from '../services/communityDataStore';
+import CollidingBobLoader from '../components/CollidingBobLoader';
 
 // In-memory quick cache for instant navigation back and forth
 const JOURNEY_CACHE = new Map();
@@ -70,10 +71,9 @@ export default function ComplaintJourneyPage() {
             ← Back to My Issues
           </button>
         </div>
-        <div className="card" style={{ padding: '40px', textAlign: 'center', background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '12px' }}></div>
-          <h3 style={{ margin: '0 0 8px 0', color: '#1e293b' }}>Loading Complaint Journey...</h3>
-          <p style={{ margin: 0, color: '#64748b', fontSize: '0.9rem' }}>Retrieving your field problem history and verified AEO updates.</p>
+        <div className="card" style={{ padding: '28px', textAlign: 'center', background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+          <CollidingBobLoader label="Loading Complaint Journey..." height={96} />
+          <p style={{ margin: '8px 0 0', color: '#64748b', fontSize: '0.88rem' }}>Retrieving your field problem history and verified AEO updates.</p>
         </div>
       </main>
     );

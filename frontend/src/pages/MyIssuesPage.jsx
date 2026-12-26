@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext';
 import { getMyIssues } from '../services/api';
 import {
   OFFLINE_QUEUE_UPDATED_EVENT,
@@ -10,6 +11,7 @@ import {
   deleteOfflineComplaint,
 } from '../services/offlineComplaintStore';
 import { syncPendingComplaints, retryFailedComplaint } from '../services/offlineSyncManager';
+import CollidingBobLoader from '../components/CollidingBobLoader';
 import './MyIssuesPage.css';
 
 const getStoredProfile = () => {
@@ -98,6 +100,7 @@ const getIssueSnippet = (issue) => {
 
 export default function MyIssuesPage() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [profile, setProfile] = useState(() => getStoredProfile());
   const [issues, setIssues] = useState(() => {
     const p = getStoredProfile();
@@ -301,7 +304,7 @@ export default function MyIssuesPage() {
             whiteSpace: 'nowrap',
           }}
         >
-          Report a problem
+          {t.navReportProblem || 'Raise an Issue'}
         </Link>
       </header>
 
@@ -543,8 +546,8 @@ export default function MyIssuesPage() {
 
       {/* If farmer IS logged in: Render loading state or their issue list */}
       {isLoggedIn && loading && !issues.length && (
-        <div className="community-state" style={{ padding: '32px', textAlign: 'center', color: '#64748b' }}>
-          Loading your reported issues...
+        <div className="card" style={{ padding: '24px', borderRadius: '16px', marginBottom: '16px' }}>
+          <CollidingBobLoader label="Loading your reported issues..." height={96} />
         </div>
       )}
 
@@ -578,7 +581,7 @@ export default function MyIssuesPage() {
               boxShadow: '0 3px 10px rgba(21, 128, 61, 0.22)',
             }}
           >
-            Report a Problem Now
+            {t.navReportProblem || 'Raise an Issue'}
           </Link>
         </div>
       )}

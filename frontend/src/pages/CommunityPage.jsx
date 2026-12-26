@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useLiquidGlassPill } from '../components/useLiquidGlassPill';
+import { IconLeaf, IconMessage, IconUsers, IconAlert, IconPen } from '../components/DharVaniIcons';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { getAllPosts, fetchLiveCommunityPosts } from '../services/communityDataStore';
@@ -18,6 +20,8 @@ export default function CommunityPage() {
     if (location.pathname.includes('/problems')) return 'PROBLEMS';
     return 'FEED';
   });
+  const commTabsRef = useRef(null);
+  const commPill = useLiquidGlassPill(commTabsRef, '.comm-tab-link.active', [activeTab]);
 
   const [posts, setPosts] = useState([]);
   const [cropFilter, setCropFilter] = useState('ALL');
@@ -143,7 +147,7 @@ export default function CommunityPage() {
       <header className="community-main-header">
         <div className="header-brand-block">
           <div className="brand-pill">
-            <span className="brand-emoji"></span>
+            <span className="brand-emoji" style={{ display: 'inline-flex', color: '#16a34a' }}><IconLeaf size={14} /></span>
             <span>Krishi Sahayak Field Network</span>
           </div>
           <h1 className="community-page-title">Farmer Community</h1>
@@ -152,14 +156,33 @@ export default function CommunityPage() {
           </p>
         </div>
 
-        <div className="header-right-actions">
+        <div
+          className="header-right-actions"
+          style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}
+        >
           <button
             type="button"
             className="locality-pill"
             onClick={handleUseGpsLocation}
             title="Use your GPS location to find farmers within 5 km"
             data-testid="use-gps-location-btn"
-            style={{ cursor: 'pointer', border: '1px solid #cbd5e1', background: '#f8fafc' }}
+            style={{
+              height: '42px',
+              padding: '0 16px',
+              borderRadius: '999px',
+              cursor: 'pointer',
+              border: '1px solid #cbd5e1',
+              background: '#f8fafc',
+              color: '#1e293b',
+              fontSize: '0.86rem',
+              fontWeight: '700',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              whiteSpace: 'nowrap',
+              margin: 0,
+              lineHeight: 1,
+            }}
           >
             <span>
               {locationSource === 'gps'
@@ -177,6 +200,20 @@ export default function CommunityPage() {
             className="btn btn-primary btn-create-community-post"
             onClick={() => setIsCreateModalOpen(true)}
             data-testid="open-create-post-modal-btn"
+            style={{
+              height: '42px',
+              padding: '0 20px',
+              borderRadius: '999px',
+              fontSize: '0.88rem',
+              fontWeight: '700',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              whiteSpace: 'nowrap',
+              margin: 0,
+              lineHeight: 1,
+              boxShadow: '0 3px 10px rgba(21, 128, 61, 0.22)',
+            }}
           >
             <span>＋ Share Problem / Create Post</span>
           </button>
@@ -184,14 +221,22 @@ export default function CommunityPage() {
       </header>
 
       {/* 2. STRICTLY THREE CORE TABS NAVIGATION */}
-      <nav className="community-navigation-tabs" aria-label="Community Core Tabs">
+      <nav ref={commTabsRef} className="community-navigation-tabs liquid-glass-tabs" aria-label="Community Core Tabs">
+        <span
+          className={`liquid-glass-tab-indicator ${commPill.visible ? 'is-visible' : ''}`}
+          style={{
+            transform: `translateX(${commPill.left}px)`,
+            width: `${commPill.width}px`,
+          }}
+          aria-hidden="true"
+        />
         <button
           type="button"
           className={`comm-tab-link ${activeTab === 'FEED' ? 'active' : ''}`}
           onClick={() => setActiveTab('FEED')}
           data-testid="tab-feed"
         >
-          <span className="tab-icon"></span>
+          <span className="tab-icon" style={{ display: 'inline-flex' }}><IconMessage size={16} /></span>
           <span className="tab-text">Community Feed</span>
         </button>
 
@@ -201,7 +246,7 @@ export default function CommunityPage() {
           onClick={() => setActiveTab('GROUPS')}
           data-testid="tab-groups"
         >
-          <span className="tab-icon"></span>
+          <span className="tab-icon" style={{ display: 'inline-flex' }}><IconUsers size={16} /></span>
           <span className="tab-text">Farmer Groups</span>
         </button>
 
@@ -211,7 +256,7 @@ export default function CommunityPage() {
           onClick={() => setActiveTab('PROBLEMS')}
           data-testid="tab-problems"
         >
-          <span className="tab-icon"></span>
+          <span className="tab-icon" style={{ display: 'inline-flex' }}><IconAlert size={16} /></span>
           <span className="tab-text">Local Problems</span>
         </button>
       </nav>
@@ -224,7 +269,7 @@ export default function CommunityPage() {
             {/* Quick summary banner */}
             <div className="feed-banner-card card">
               <div className="feed-banner-left">
-                <span className="banner-emoji"></span>
+                <span className="banner-emoji" style={{ display: 'inline-flex', color: '#16a34a' }}><IconUsers size={22} /></span>
                 <div>
                   <h3>What are farmers experiencing and discussing?</h3>
                   <p>
@@ -312,11 +357,11 @@ export default function CommunityPage() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '1.25rem',
+                  color: '#16a34a',
                   flexShrink: 0,
                 }}
               >
-                
+                <IconPen size={18} />
               </div>
               <div
                 style={{

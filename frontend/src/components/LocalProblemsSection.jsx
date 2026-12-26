@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { IconShield, IconAlert } from './DharVaniIcons';
 import {
   getAllProblems,
   fetchLiveLocalProblems,
@@ -202,7 +203,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
             <div className="aeo-verified-response-card card" data-testid="aeo-verified-card">
               <div className="aeo-verified-header">
                 <div className="aeo-badge-large">
-                  <span className="shield-icon"></span>
+                  <span className="shield-icon" style={{ display: 'inline-flex', color: '#16a34a' }}><IconShield size={16} /></span>
                   <div>
                     <h2>OFFICIAL AEO VERIFIED RESPONSE</h2>
                     <span>Issued by Department of Agriculture &bull; Official Inspection</span>
@@ -258,7 +259,7 @@ export default function LocalProblemsSection({ onSelectProblem }) {
             </div>
           ) : (
             <div className="aeo-investigation-pending card">
-              <span className="pending-icon"></span>
+              <span className="pending-icon" style={{ display: 'inline-flex', color: '#b45309' }}><IconAlert size={16} /></span>
               <div>
                 <strong>AEO Field Investigation in Progress</strong>
                 <p>

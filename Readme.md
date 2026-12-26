@@ -1,377 +1,284 @@
-# 🌾 KisaanSaathi (కిసాన్‌సాథి / किसान साथी)
-### *AI-Powered, Voice-First Agricultural Decision Platform & Incident Response Network*
+# DharVani (ధ్‌వాణి / धरवाणी)
+### *AI-Powered, Voice-First Smart Agriculture Platform & Incident Response Network*
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-19+-61DAFB.svg?style=flat&logo=react&logoColor=black)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-6+-646CFF.svg?style=flat&logo=vite&logoColor=white)](https://vitejs.dev)
+[![Vite](https://img.shields.io/badge/Vite-8+-646CFF.svg?style=flat&logo=vite&logoColor=white)](https://vitejs.dev)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%2B%20PostGIS-3ECF8E.svg?style=flat&logo=supabase&logoColor=white)](https://supabase.com)
 [![Fireworks AI](https://img.shields.io/badge/Fireworks%20AI-GLM--5.3--Flash-FF6B6B.svg?style=flat)](https://fireworks.ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
 
-## 📖 Table of Contents
-1. [Executive Summary & Vision](#-executive-summary--vision)
-2. [Target Users & Personas](#-target-users--personas)
-3. [What We Are Solving](#-what-we-are-solving)
-4. [Core Architectural Pillars & Key Features](#-core-architectural-pillars--key-features)
-   - [Pillar 1: Plan My Crop (పంట ప్రణాళిక)](#pillar-1-plan-my-crop-పంట-ప్రణాళిక)
-   - [Pillar 2: My Farm — Three-Pillar Decision Hub (నా పొలం)](#pillar-2-my-farm--three-pillar-decision-hub-నా-పొలం)
-   - [Pillar 3: Hyperlocal Community & Outbreak Radar (కమ్యూనిటీ)](#pillar-3-hyperlocal-community--outbreak-radar-కమ్యూనిటీ)
-   - [Multimodal Voice-First Complaint Assistant (సమస్య నివేదిక)](#multimodal-voice-first-complaint-assistant-సమస్య-నివేదిక)
-   - [AEO Officer Incident Management & Broadcast Portal](#aeo-officer-incident-management--broadcast-portal)
-5. [AI, Vision & Speech Intelligence Stack](#-ai-vision--speech-intelligence-stack)
-6. [Technology Stack](#-technology-stack)
-7. [Project Directory Structure](#-project-directory-structure)
-8. [Database Schema & PostGIS Architecture](#-database-schema--postgis-architecture)
-9. [Getting Started & Local Setup](#-getting-started--local-setup)
-10. [API Documentation](#-api-documentation)
-11. [Testing & Quality Assurance](#-testing--quality-assurance)
+## Table of Contents
+1. [Executive Summary & Vision](#executive-summary--vision)
+2. [Core Features](#core-features)
+   - [Plan My Crop 2.0 (Dynamic Land Allocation)](#1-plan-my-crop-20--dynamic-land-allocation)
+   - [My Farm & 24-Hour Locked Daily Plans](#2-my-farm--24-hour-locked-daily-plans)
+   - [Mandi Intelligence & Advisor](#3-mandi-intelligence--advisor)
+   - [Nearby Farmer Community (5 km Radius)](#4-nearby-farmer-community-5-km-radius)
+   - [Raise an Issue (Voice, Photo & Offline Support)](#5-raise-an-issue-voice-photo--offline-support)
+   - [AEO Officer Portal & Simplified Case File](#6-aeo-officer-portal--simplified-case-file)
+3. [AI, Vision & Speech Stack](#ai-vision--speech-stack)
+4. [Frontend UX & Production Polish](#frontend-ux--production-polish)
+5. [Technology Stack](#technology-stack)
+6. [Project Structure](#project-structure)
+7. [Database Schema & Migrations](#database-schema--migrations)
+8. [Getting Started](#getting-started)
+9. [Key API Endpoints](#key-api-endpoints)
+10. [Testing](#testing)
 
 ---
 
-## 🌟 Executive Summary & Vision
+## Executive Summary & Vision
 
-**KisaanSaathi** is an end-to-end digital agriculture operating system designed for Indian smallholder farmers and Agricultural Extension Officers (AEOs). 
+**DharVani** is an end-to-end digital agriculture platform built for Indian smallholder farmers and Agricultural Extension Officers (AEOs).
 
-Traditional farm advisory systems are either text-heavy, static, or disconnected from the ground reality. **KisaanSaathi** transforms agricultural extension into a **conversational, multilingual, voice-first, and geographically grounded experience**. 
+By combining **multi-crop portfolio planning**, **24-hour locked daily crop & enterprise schedules**, **real-time government mandi prices**, **multimodal AI pest/disease inspection**, **offline-capable complaint reporting**, **hyperlocal 5 km community discussions**, and **fast streaming multilingual audio**, DharVani helps farmers move seamlessly from crop planning to daily cultivation and rapid issue resolution.
 
-By uniting **real-time weather intelligence**, **crop growth lifecycle modelling**, **multimodal vision inspection**, **hyperlocal pest outbreak radar**, and **government AEO triage workflows**, KisaanSaathi empowers farmers to make precise daily decisions from seed sowing to harvest.
-
----
-
-## 👥 Target Users & Personas
-
-| User Persona | Profile & Needs | How KisaanSaathi Solves It |
-|---|---|---|
-| **Smallholder Farmer (రైతు / किसान)** | Multilingual (Telugu, Hindi, English), low-to-medium digital literacy, needs spoken advice in regional dialects without typing complex text. | Voice-first interactions in local language, 1-tap dynamic farm briefings, camera-based AI pest diagnosis, and instant voice Q&A. |
-| **Agricultural Extension Officer (AEO)** | Government officer overseeing 10–20 villages, overwhelmed with manual phone calls, lacking spatial outbreak visualization. | GIS heatmap cluster radar, automated priority triage (HIGH/MED/LOW), one-click digital advisories, and village-wide broadcast alerts. |
-| **Farming Community / Cluster** | Farmers in neighboring fields facing localized pest migrations (e.g., Pink Bollworm, Thrips, Stem Borer). | Hyperlocal signal radar, 1-tap "Me Too" (నాకూ ఇదే సమస్య ఉంది) confirmation, and early community warnings. |
+Supported languages: **English (`en`)**, **Telugu (`te`)**, **Hindi (`hi`)**, **Tamil (`ta`)**, **Kannada (`kn`)**, and **Marathi (`mr`)**.
 
 ---
 
-## 🎯 What We Are Solving
+## Core Features
 
-1. **Information Asymmetry**: Farmers often apply the wrong fertilizers or excess pesticides due to lack of timely expert advice.
-2. **Language & Literacy Barriers**: Complex agricultural portals require typing in English. KisaanSaathi provides native voice input and natural spoken audio playback (TTS).
-3. **Delayed Pest & Disease Containment**: Isolated pest attacks spread rapidly across adjoining fields before officers are alerted. KisaanSaathi creates an automated spatial outbreak radar.
-4. **Disconnected Farm Lifecycle**: Planning tools, daily farm monitoring, and issue reporting are usually separate apps. In KisaanSaathi, choosing a crop in *Plan My Crop* immediately activates and persists a live crop cycle in *My Farm*.
+### 1. Plan My Crop 2.0 — Dynamic Land Allocation
+- **Recommendation-First Workflow:** Analyses the farm's location, acres, soil type, water availability, season, and preferences to return suitable crop candidates (no forced crop-count question).
+- **Dynamic Decimal Acreage Allocation:** Farmers select any suitable crops and allocate exact decimal acreage (e.g., `0.5`, `1.25` ac) with a live visual progress bar, integer-hundredths precision, and a **hard cap** that prevents over-allocation.
+- **Server-Side Authoritative Validation:** Recomputes and validates allocations using `Decimal` arithmetic (`ROUND_HALF_UP`), plot ownership, and intercropping groups on the backend.
+- **Optional Additional Income Enterprises:** Recommends suitable side enterprises (beekeeping, poultry, mushroom cultivation, dairy/livestock, and aquaculture — with aquaculture strictly gated on a declared suitable pond).
+- **Detailed Localized Crop Breakdown:** Expandable 5-section view per recommendation covering *Why recommended*, *Growing requirements*, *Financial estimates (investment & net return)*, *Dynamic weather/soil risks*, and *Confidence & missing factors*.
+- **Explicit Approval Lifecycle:** Only farmer-approved selections persist as active crop cycles and enterprises in *My Farm*.
 
----
+### 2. My Farm & 24-Hour Locked Daily Plans
+- **Clean Active-Plan Dashboard:** Shows only the farmer's latest approved active crop cycles and enterprises (with stale-while-revalidate caching scoped per phone number).
+- **24-Hour Locked Daily Plans:** Generates weather-, season-, and crop-age-aware daily tasks **once every 24 hours** for both **crop cycles** and **farming enterprises** (including aquaculture, beekeeping, poultry, and dairy), localized in Telugu, Hindi, and English.
 
-## 🏛️ Core Architectural Pillars & Key Features
+### 3. Mandi Intelligence & Advisor
+- **Live Government Prices:** Real daily prices fetched from `data.gov.in` (**AGMARKNET**) — never fabricates prices and gracefully reports unavailability when the feed is down.
+- **Price History & Trend Charts:** 7d / 30d / 90d / 1y modal, min, and max price history charts computed strictly from reported data.
+- **Multi-Mandi Comparison:** Side-by-side comparison of 2–4 mandi markets with deltas and reporting dates.
+- **Transport-Aware Mandi Advisor:** Compares nearby mandis after configurable transport cost per km per quintal, with a mandatory disclaimer that historical trends are not future predictions.
 
-```
-                                  KISAANSAATHI PLATFORM
-                                             │
-      ┌──────────────────────────────┬───────┴───────────────────────┬──────────────────────────────┐
-      │                              │                               │                              │
-┌─────▼──────────┐            ┌──────▼────────┐               ┌──────▼────────┐              ┌──────▼────────┐
-│  PLAN MY CROP  │            │    MY FARM    │               │   COMMUNITY   │              │ REPORT PROBLEM│
-│ (Crop Planning)│            │(Decision Hub) │               │(Outbreak Radar│              │ (Voice + ASR) │
-└────────────────┘            └───────────────┘               └───────────────┘              └───────────────┘
-```
+### 4. Nearby Farmer Community (5 km Radius)
+- **Geographic Discovery:** Uses Haversine distance computed from existing farm/incident coordinates (no extra location table required) with strict `<= 5.0 km` filtering for the *Nearby* feed and a separate *All Community* toggle.
+- **Privacy-Safe:** Displays approximate distance only (never exposes exact farm coordinates or phone numbers).
+- **Persistent Discussions:** Create posts with images, like/unlike with duplicate protection, comment and delete own comments with backend ownership validation.
 
-### Pillar 1: Plan My Crop (పంట ప్రణాళిక)
-- **Soil & Farm Context Setup**: Input land area (acres/guntas), soil type (Red Soil, Black Cotton, Sandy Loam), irrigation source (Borewell, Drip, Canal), season (Kharif/Rabi/Zaid), and budget.
-- **AI Suitability & ROI Calculator**: Evaluates crops against soil composition, weather trends, expected yield, market price forecasts, and total investment cost.
-- **Persistent Farm Activation**: Clicking *"Continue with this crop"* does not simply show an estimate—it **creates a persistent crop cycle and active field** in the farmer's database record, immediately populating the *My Farm* decision hub.
+### 5. Raise an Issue (Voice, Photo & Offline Support)
+- **Multimodal Reporting:** Voice-first complaint filing in native Indian languages combined with multi-photo crop evidence capture.
+- **Dual-Layer AI Inspection:** Runs **YOLO11** object detection alongside **GLM-5.3-Flash** vision reasoning to cross-check uploaded photos against the farmer's voice report.
+- **Offline-First Submission:** If the device loses internet (or encounters an uncertain network failure), complaints are saved safely in **IndexedDB** with idempotent `client_submission_id` keys and automatically synced FIFO when connectivity returns. Online submissions go straight to the AEO portal without false offline messages.
 
----
-
-### Pillar 2: My Farm — Three-Pillar Decision Hub (నా పొలం)
-- **🎙️ Real-Time Voice Assistant Hero**:
-  - Authoritative `MediaRecorder` audio capture with streaming chunks.
-  - Speech transcription powered by AI4Bharat IndicConformer & Google STT.
-  - Fireworks AI (GLM-5.3-Flash) conversational decision engine.
-  - **Strict Agricultural Relevance Gating**: Off-topic queries (movies, politics, cricket) are politely deflected with:
-    > *"దయచేసి మీ పంట, సాగు లేదా వ్యవసాయానికి సంబంధించిన ప్రశ్నలను మాత్రమే అడగండి."*
-  - **Zero Persistent Data Storage**: Transient Q&A queries remain completely stateless in-memory for total privacy.
-- **📅 Dynamic Today's Farm Briefing Card**:
-  - Live Open-Meteo weather parameters (Temperature, Humidity, Rain Probability).
-  - Crop Stage Tracking (e.g. *Germination & Vegetative*, *Flowering & Pegging*, *Pod Development*).
-  - Irrigation Advisory based on live soil moisture and impending rainfall.
-  - AEO Advisories and community signals active in the farmer's mandal.
-  - 🔊 One-tap *"Listen in Telugu"* audio playback.
-- **🌿 Crop Lifecycle Milestones**:
-  - Real-time day counter (e.g. *Day 1*, *Day 30*).
-  - Growth stage timeline, upcoming milestone countdowns, and approximate harvest window.
-- **🧪 Smart Fertilizer & Irrigation Recommendations**:
-  - N-P-K nutrient balancing and split dose timings.
-  - Rain withholding warnings when rain probability exceeds 50%.
-- **📊 Yield & Harvest Planner**:
-  - Dynamic yield estimation calculated from temperature anomalies, soil health, and pest history.
-  - Integrated state APMC market price feeds (Agmarknet).
-- **🔔 Proactive Alert Engine**:
-  - Real-time agricultural alerts with deduplication, priority tags, and read/action tracking.
-- **📜 Farm Memory Activity Log**:
-  - Chronological activity timeline (sowing, watering, fertilizing, spraying).
+### 6. AEO Officer Portal & Simplified Case File
+- **Unified Priority Scoring:** Deterministic priority score and reasons are computed identically for both farmers and AEOs.
+- **Readable Case File UI:** Simplified header (`Priority`, `Reason`, `AI Evidence Summary`), collapsible **YOLO11** and **GLM-5.3-Flash** findings dropdowns, and scannable bulleted etiology and voice-visual synthesis cards.
+- **Complete Treatment Solutions:** For the most probable match across 14 crop disease profiles (Tomato, Chilli, Paddy, Cotton, Maize), displays three clearly separated action cards:
+  - **Chemical / Spray Treatment** (ICAR / Dept of Agriculture standard)
+  - **Organic & Bio-Control Methods** (*Trichoderma*, *Pseudomonas*, Neem oil / NSKE 5%, *Bt*, etc.)
+  - **Fertilizer, Nutrition & Cultural Care**
+- **Cluster Map & Field Actions:** Leaflet GIS cluster radar, officer verification workflow, farmer messaging, similar-cases lookup, and follow-up tracking.
 
 ---
 
-### Pillar 3: Hyperlocal Community & Outbreak Radar (కమ్యూనిటీ)
-- **Hyperlocal Outbreak Radar**: Scans for pest and disease reports within a 5 km to 25 km geographic radius.
-- **1-Tap "Me Too" Confirmation**: Neighboring farmers experiencing the same symptom can click *"నాకూ ఇదే సమస్య ఉంది"*, elevating signal confidence to `STRONG`.
-- **Verified Community Feed**: High-resolution photo posts, crop filters, and AEO officer verified badges.
+## AI, Vision & Speech Stack
+
+- **Reasoning & Advisory LLM:** Fireworks AI (`accounts/fireworks/models/glm-5p3-flash`) for intent extraction, agricultural relevance gating, and multimodal explanations.
+- **Computer Vision:** Local **YOLO11** detector + **GLM-5.3-Flash** spatial lesion mapping.
+- **Speech-to-Text (STT):** AI4Bharat IndicConformer with Google STT fallback.
+- **Streaming Text-to-Speech (TTS):**
+  - Primary provider: **`edge-tts`** neural Indian voices (`te-IN-ShrutiNeural`, `hi-IN-SwaraNeural`, `ta-IN-PallaviNeural`, `kn-IN-SapnaNeural`, `mr-IN-AarohiNeural`, `en-IN-NeerjaNeural`).
+  - **Raw MP3 Streaming** (`GET /api/v1/ai/tts/stream`) so playback begins on the first audio chunk without base64 JSON overhead.
+  - **Shared In-Memory LRU Cache** (128 entries) + frontend greeting prefetch for near-instant repeat playback.
+  - Non-blocking fallback to **`gTTS`** via `asyncio.to_thread()` if `edge-tts` is unavailable.
 
 ---
 
-### Multimodal Voice-First Complaint Assistant (సమస్య నివేదిక)
-- **3-Step Conversational Reporting**:
-  1. **Voice Input**: Farmer speaks their complaint in native Telugu or Hindi.
-  2. **AI Summary & Photo Guidance**: System extracts crop type, symptom, duration, and gives visual photo capture tips.
-  3. **Dual-Layer Multimodal Photo Inspection**: YOLO11 ONNX and GLM-5.3-Flash inspect leaf photos against the voice description to prevent blurry or invalid uploads.
-- **Automated Incident Creation**: Generates official incident reference ID (`RB-XXXX`), GPS coordinate mapping, and auto-assigns the case to the local mandal AEO.
+## Frontend UX & Production Polish
+
+- **Custom Brand Wordmark:** `DharVani` wordmark with twin symmetrical emerald leaves sprouting from the dot of `i` in both farmer and officer navbars.
+- **Global Motion System (`MotionLayer.jsx` & `motion.css`):**
+  - Animated route progress bar and scroll reading line.
+  - Smooth page transitions and staggered scroll-reveal animations (with viewport-safe guards so tall containers and headings never stay hidden).
+  - Navbar scroll elevation, button shimmer/press feedback, card hover lifts, focus rings, and floating Back-to-Top button.
+  - Full `prefers-reduced-motion` accessibility support.
+- **Custom Loaders & Boot Splash:** Reusable **Colliding White Bobs Loader** (`CollidingBobLoader.jsx`) across Mandi, My Issues, and Complaint Journey loading states, plus an instant inline boot splash in `index.html`.
+- **Clean SVG Iconography (`DharVaniIcons.jsx`):** Zero-dependency inline emerald line icons replacing legacy empty icon placeholders across all pages.
+- **Per-Tab Account Isolation (`tabSessionShim.js`):** Allows signing into two different accounts simultaneously in two browser tabs for demos and testing.
+- **Fully Localized Top Navbar:** All navigation links dynamically switch across English, Telugu, Hindi, Tamil, Kannada, and Marathi.
 
 ---
 
-### AEO Officer Incident Management & Broadcast Portal
-- **GIS Incident Cluster Map**: Leaflet / MapLibre geospatial visualization of incidents grouped by crop and severity.
-- **Triage & Diagnosis**: AEO reviews multimodal photos, voice audio, and AI diagnostic hints.
-- **One-Click Advisory Broadcast**: Dispatch SMS/push advisories to all farmers within a mandal growing the affected crop.
-- **Field Visit Scheduling & Resolution Sign-off**: Verify treatment effectiveness and close cases.
+## Technology Stack
+
+- **Frontend:** React 19, Vite 8, React Router v7, Vanilla CSS design system, Leaflet
+- **Backend:** FastAPI (Python 3.11+), Uvicorn, Pydantic v2, `edge-tts`, `gTTS`, `httpx`
+- **Database & Storage:** Supabase PostgreSQL + PostGIS, Supabase Storage (audio & crop evidence photos)
+- **External APIs:** Open-Meteo (weather), Fireworks AI (LLM/Vision), `data.gov.in` / AGMARKNET (mandi prices)
 
 ---
 
-## 🧠 AI, Vision & Speech Intelligence Stack
-
-```
-                                  AI INTELLIGENCE SUITE
-                                             │
-      ┌──────────────────────────────┼──────────────────────────────┐
-      │                              │                              │
-┌─────▼──────────┐            ┌──────▼────────┐              ┌──────▼────────┐
-│  FIREWORKS AI  │            │ DUAL-LAYER VL │              │ SPEECH ENGINE │
-│(GLM-5.3-Flash) │            │ (YOLO11+GLM)  │              │(IndicConformer│
-│ Decision Core  │            │Photo Diagnosis│              │  + Indic TTS) │
-└────────────────┘            └───────────────┘              └───────────────┘
-```
-
-1. **Reasoning & Advisory Core**:
-   - **Model**: Fireworks AI (`accounts/fireworks/models/glm-5p3-flash`).
-   - **Role**: Multilingual understanding, crop stage context matching, and agricultural relevance gating.
-2. **Multimodal Visual Inspection**:
-   - **Model**: YOLO11 (`f4m1/plant-disease-detector-12`) + GLM-5.3-Flash.
-   - **Role**: Plant pathology localization, visual disease classification, pest identification, and leaf damage severity estimation.
-3. **Speech-to-Text (STT)**:
-   - **Engine**: AI4Bharat IndicConformer (AI4Bharat ASR) + Google STT REST fallback.
-   - **Supported Dialects**: Telugu (`te-IN`), Hindi (`hi-IN`), Tamil (`ta-IN`), Kannada (`kn-IN`), English (`en-IN`).
-4. **Text-to-Speech (TTS)**:
-   - **Engine**: WebSpeech API + Indic WaveNet TTS synthesis.
-
----
-
-## 💻 Technology Stack
-
-### Frontend
-- **Framework**: React 19 + Vite
-- **Routing**: React Router DOM v7
-- **Styling**: Tailored Modern Vanilla CSS Design System (Glassmorphism, Dark/Light Themes, Accessible High-Contrast UI)
-- **Icons**: Lucide React
-- **Audio Capture**: Browser Web Audio API & `MediaRecorder`
-
-### Backend
-- **Framework**: FastAPI (Python 3.11+)
-- **Server**: Uvicorn ASGI with async worker pooling
-- **Validation**: Pydantic v2
-- **External Integrations**: Open-Meteo Weather API, Fireworks AI REST, Agmarknet Mandi Prices
-
-### Database & Spatial Engine
-- **Database**: Supabase PostgreSQL
-- **Geospatial**: PostGIS spatial indexing (`ST_DWithin`, `ST_Point`, Spatial Cluster Queries)
-- **Object Storage**: Supabase Storage (Audio recordings & crop inspection evidence photos)
-
----
-
-## 📂 Project Directory Structure
+## Project Structure
 
 ```text
-kisaansathi_clone/
+DHARVANI/
 ├── backend/
 │   ├── app/
-│   │   ├── api/
-│   │   │   └── v1/
-│   │   │       ├── farm_platform.py        # Farm context, Voice Q&A, activities, alerts, yield
-│   │   │       ├── incidents.py            # Incident submission, triage & resolution
-│   │   │       ├── aeo_workflow.py         # AEO portal, advisories & broadcasts
-│   │   │       ├── community.py            # Hyperlocal signals, posts & "Me Too"
-│   │   │       └── health.py               # Health checks
-│   │   ├── core/
-│   │   │   └── config.py                   # Environment & API key settings
-│   │   ├── database/
-│   │   │   └── session.py                  # Supabase client wrapper
-│   │   ├── models/
-│   │   │   └── farm_platform_models.py     # Pydantic schemas for farm platform
+│   │   ├── api/v1/
+│   │   │   ├── farm_platform.py        # Farm context, voice Q&A, TTS streaming, alerts, yield
+│   │   │   ├── portfolios.py           # Plan My Crop 2.0 & 24h daily plan endpoints
+│   │   │   ├── incidents.py            # Incident submission (idempotent) & map clusters
+│   │   │   ├── mandi.py                # AGMARKNET prices, history, compare & advisor
+│   │   │   └── aeo_workflow.py         # AEO triage, advisories & broadcasts
 │   │   ├── services/
-│   │   │   ├── ai_decision_engine_service.py # Fireworks AI voice Q&A engine
-│   │   │   ├── crop_lifecycle_service.py   # Crop stages, milestones & harvest calculation
-│   │   │   ├── weather_service.py          # Open-Meteo live forecast & rain probability
-│   │   │   ├── stt_service.py              # IndicConformer & Google STT transcription
-│   │   │   ├── tts_service.py              # Indic speech synthesis
-│   │   │   ├── alert_engine_service.py     # Real-time farm alerts
-│   │   │   ├── yield_harvest_service.py    # Yield estimation & harvest planning
-│   │   │   ├── market_price_service.py     # APMC Mandi market price feeds
-│   │   │   ├── incident_service.py         # Complaint pipeline & deduplication
-│   │   │   ├── community_signal_service.py # Spatial pest signal aggregation
-│   │   │   └── aeo_intelligence_service.py # AEO suggestions & cluster analytics
-│   │   └── main.py                         # FastAPI application entry point
-│   ├── tests/                              # Comprehensive backend test suite (200+ unit tests)
+│   │   │   ├── portfolio_recommendation_service.py
+│   │   │   ├── portfolio_service.py
+│   │   │   ├── daily_plan_service.py   # 24h locked daily plans (crops + enterprises)
+│   │   │   ├── community_service.py    # 5 km Haversine nearby feed & unified priority
+│   │   │   ├── tts_service.py          # edge-tts streaming + LRU cache + async gTTS
+│   │   │   ├── weather_service.py      # Open-Meteo integration
+│   │   │   └── ...
+│   │   └── main.py
+│   ├── tests/
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── VoiceAssistantHero.jsx      # Voice mic, live preview & advisory card
-│   │   │   ├── FarmerAiAssistant.jsx       # 3-Step complaint filing wizard
-│   │   │   ├── FarmerPillarHome.jsx        # 3 Pillars Navigation & dashboard
-│   │   │   ├── YieldHarvestPlannerCard.jsx # Yield & APMC mandi price card
-│   │   │   ├── CommunityModule.jsx         # Community radar & discussion feed
-│   │   │   ├── EvidenceComparisonCard.jsx  # Before/After diagnosis card
-│   │   │   └── IncidentClusterMap.jsx      # GIS officer heatmap
-│   │   ├── context/
-│   │   │   └── LanguageContext.jsx         # Multilingual context (Telugu/Hindi/English)
+│   │   │   ├── MotionLayer.jsx         # Global route progress, scroll-reveal & back-to-top
+│   │   │   ├── CollidingBobLoader.jsx  # Signature colliding white bobs loader
+│   │   │   ├── DharVaniIcons.jsx       # Lightweight inline SVG icon library
+│   │   │   ├── FarmerAiAssistant.jsx   # Voice-first complaint filing & offline queue
+│   │   │   ├── EvidenceComparisonCard.jsx # AEO etiology + Chemical/Organic/Cultural advice
+│   │   │   ├── AnnotatedImageViewer.jsx   # Dual-layer YOLO11/GLM viewer w/ dropdowns
+│   │   │   ├── MandiIntelligencePanel.jsx # Live prices, filters & comparison
+│   │   │   └── ...
+│   │   ├── context/LanguageContext.jsx # 6-language i18n context (en, te, hi, ta, kn, mr)
 │   │   ├── pages/
-│   │   │   ├── FarmDashboardPage.jsx       # /farm (My Farm Hub)
-│   │   │   ├── PlanMyCropPage.jsx          # /plan (Plan My Crop Wizard)
-│   │   │   ├── MyIssuesPage.jsx            # /my-issues (Complaint Journey Tracker)
-│   │   │   ├── CommunityFeedPage.jsx       # /community (Community Radar)
-│   │   │   └── AeoDashboard.jsx            # /aeo (Officer Management Portal)
-│   │   ├── services/
-│   │   │   └── api.js                      # Central frontend API client
-│   │   ├── __tests__/                      # Vitest UI test suite (140+ unit tests)
-│   │   ├── App.jsx                         # App routes & shell layout
-│   │   ├── index.css                       # Design tokens & responsive styles
-│   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
+│   │   │   ├── LandingPage.jsx
+│   │   │   ├── FarmerPillarHome.jsx    # /farm
+│   │   │   ├── PlanMyCropPage.jsx      # /plan-my-crop
+│   │   │   ├── MyIssuesPage.jsx        # /my-issues
+│   │   │   ├── ComplaintJourneyPage.jsx
+│   │   │   ├── CommunityPage.jsx       # /community
+│   │   │   ├── FarmerPage.jsx          # /report (Raise an Issue)
+│   │   │   └── AeoDashboard.jsx        # /aeo
+│   │   ├── styles/motion.css           # Motion system, loader & brand leaf styles
+│   │   ├── utils/
+│   │   │   ├── agronomicIntelligence.js # 14 disease profiles (chemical, organic, cultural)
+│   │   │   └── tabSessionShim.js       # Per-tab account isolation
+│   │   └── services/
+│   │       ├── api.js
+│   │       ├── offlineComplaintStore.js
+│   │       └── offlineSyncManager.js
+│   ├── index.html                      # Includes inline boot splash
+│   └── package.json
 ├── database/
-│   ├── schema.sql                          # Core PostgreSQL schema
-│   ├── seed.sql                            # Production seed data (farmers, farms, crops, advisories)
-│   └── postgis_setup.sql                   # Spatial indexing & distance functions
-└── README.md
+│   ├── schema.sql
+│   ├── seed.sql
+│   ├── ALL_IN_ONE_MIGRATION.sql
+│   ├── migration_plan_my_crop_v2.sql
+│   ├── migration_incident_idempotency.sql
+│   ├── migration_mandi_intelligence.sql
+│   └── migration_mandi_geo_cache.sql
+└── Readme.md
 ```
 
 ---
 
-## 🗄️ Database Schema & PostGIS Architecture
+## Database Schema & Migrations
 
-The database is built on PostgreSQL with PostGIS extensions on Supabase:
+Apply migrations to your Supabase PostgreSQL instance (with PostGIS enabled) in order, or inspect `database/ALL_IN_ONE_MIGRATION.sql`:
 
-- `farmers`: Stores farmer profiles, contact numbers, primary language, village, mandal, district, and baseline GPS coordinates.
-- `farms`: Land holdings, acreage, and default soil classifications.
-- `fields`: Individual plot boundaries, irrigation type (Drip/Sprinkler/Flood), and specific geographic center points.
-- `crop_cycles`: Tracks active crop, seed variety, sowing date, stated crop age, and stage progression.
-- `incidents`: Problem reports containing farmer ID, audio recording URL, symptom description, PostGIS `geog` location point, severity score, status, and assigned AEO ID.
-- `incident_photos`: Multi-photo evidence attachments with vision AI inspection metadata.
-- `community_posts` & `community_confirmations`: Hyperlocal radar posts and "Me Too" confirmations.
-- `aeo_advisories`: Officer broadcast advisories linked to crops, mandals, and target stages.
-- `farm_activities`: Time-series activity logs (irrigation, fertilization, spraying).
+- Core tables: `farmers`, `farms`, `fields`, `crop_cycles`, `farming_enterprises`, `farm_portfolios`, `land_allocations`, `incidents`, `incident_photos`, `community_posts`, `community_comments`, `aeo_advisories`, `farm_activities`.
+- Incremental migrations:
+  - `migration_plan_my_crop_v2.sql` — multi-plot portfolios, crop cycles, enterprises & land allocations.
+  - `migration_incident_idempotency.sql` — `client_submission_id` for duplicate-free offline sync.
+  - `migration_mandi_intelligence.sql` & `migration_mandi_geo_cache.sql` — mandi price & geo caches.
 
 ---
 
-## 🚀 Getting Started & Local Setup
+## Getting Started
 
 ### Prerequisites
-- **Node.js** (v18+)
-- **Python** (v3.11+)
-- **Supabase Account** or local PostgreSQL instance with PostGIS
-
----
+- **Node.js** 18+
+- **Python** 3.11+
+- **Supabase** project (PostgreSQL + PostGIS + Storage)
 
 ### 1. Backend Setup
 
 ```bash
-# Navigate to backend directory
 cd backend
-
-# Create and activate Python virtual environment
-python3 -m venv venv
-source venv/bin/activate  # On Windows: .\venv\Scripts\activate
-
-# Install dependencies
+python -m venv venv
+# Windows: .\venv\Scripts\activate  |  macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-
-# Create .env file with your API keys
+pip install edge-tts
 cp .env.example .env
 ```
 
-**Required `.env` Variables:**
+Configure `backend/.env`:
 ```env
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_KEY=your-supabase-anon-key
+SUPABASE_KEY=your-supabase-key
 FIREWORKS_API_KEY=your-fireworks-api-key
 GOOGLE_API_KEY=your-google-api-key
-# Mandi Intelligence (data.gov.in OGD API - AGMARKNET daily mandi prices)
-# Free registration: create an account on https://data.gov.in and generate an
-# API key under "My Account" -> "My API Key". Public demo keys are capped at
-# 10 records/request; register your own key for full results.
 DATA_GOV_API_KEY=your-data-gov-in-api-key
 DATAGOV_RESOURCE_ID=9ef84268-d588-465a-a308-a864a43d0070
 MANDI_TRANSPORT_RATE_PER_KM_PER_QUINTAL=1.5
 MANDI_CACHE_TTL_HOURS=12
 ```
 
-**Start Backend Server:**
+Start the FastAPI server:
 ```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
-The API documentation is accessible at: [http://localhost:8000/docs](http://localhost:8000/docs)
-
----
+Interactive API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
 
 ### 2. Frontend Setup
 
 ```bash
-# Navigate to frontend directory
 cd frontend
-
-# Install npm dependencies
 npm install
-
-# Start Vite development server
 npm run dev
 ```
-The web application is accessible at: [http://localhost:5173](http://localhost:5173)
+App URL: [http://localhost:5173](http://localhost:5173)
 
 ---
 
-## 📡 API Documentation
+## Key API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/api/v1/ai/voice-question` | **Voice-First Q&A**: Transcribes audio, checks agricultural relevance, and returns spoken crop advice (No storage). |
-| `GET` | `/api/v1/farmer/context` | **Unified Context Engine**: Aggregates farmer, active field, crop stage, weather, and alerts. |
-| `POST` | `/api/v1/crop-cycles/select` | **Plan to Farm**: Persists selected crop into a live field cycle. |
-| `GET` | `/api/v1/ai/irrigation/recommendation` | **Smart Irrigation**: Computes watering duration and rain withholding alerts. |
-| `GET` | `/api/v1/ai/fertilizer/recommendation` | **Nutrient Advisory**: Recommends N-P-K dosage and organic soil nutrients. |
-| `GET` | `/api/v1/yield/estimate` | **Yield Prediction**: Predicts harvest yield and revenue based on APMC market prices. |
-| `POST` | `/api/v1/incidents/submit` | **Multimodal Incident Submission**: Submits voice + photo complaint with GPS coordinates. |
-| `GET` | `/api/v1/community/signals` | **Outbreak Radar**: Returns pest outbreak signals within geographic radius. |
-| `POST` | `/api/v1/community/confirm` | **Me Too Confirmation**: Increments cluster signal confidence for neighboring farms. |
-| `POST` | `/api/v1/aeo/advisory/broadcast` | **Officer Broadcast**: Sends advisory notification to all matching farmers. |
-| `GET` | `/api/v1/mandi/prices` | **Mandi Intelligence**: Real daily mandi prices from data.gov.in (AGMARKNET). Never fabricates prices - returns `available: false` when the government feed is unavailable. |
-| `GET` | `/api/v1/mandi/history` | **Mandi Price History**: 7d/30d/90d/1y modal/min/max history with a trend computed strictly from real reported history (not a forecast). |
-| `GET` | `/api/v1/mandi/compare` | **Multi-Mandi Comparison**: Latest modal prices per market with deltas and reporting dates. |
-| `POST` | `/api/v1/mandi/advisor` | **Mandi Advisor**: Trend explanation + configurable transport-cost comparison with mandatory "historical trend is not a future prediction" disclaimer. |
+| `POST` | `/api/v1/portfolios/recommend` | Generates suitable crop & enterprise candidates for the farm/plots. |
+| `POST` | `/api/v1/portfolios/approve-unified` | Validates allocations (`Decimal`) and activates approved crop cycles & enterprises. |
+| `GET` | `/api/v1/portfolios/crop-cycles/{id}/daily-plan` | 24-hour locked daily plan for an active crop cycle. |
+| `GET` | `/api/v1/portfolios/enterprises/{id}/daily-plan` | 24-hour locked daily plan for an active farming enterprise. |
+| `GET` | `/api/v1/farmer/context` | Unified farm context (active crops, weather, stage, alerts). |
+| `GET` | `/api/v1/ai/tts/stream` | Streams raw MP3 audio via `edge-tts` with in-memory LRU caching. |
+| `POST` | `/api/v1/ai/tts` | Backward-compatible JSON/base64 TTS synthesis endpoint. |
+| `POST` | `/api/v1/incidents/submit` | Voice + photo complaint submission with idempotent `client_submission_id`. |
+| `GET` | `/api/v1/community/posts` | Nearby (5 km Haversine) or All Community posts. |
+| `DELETE` | `/api/v1/community/comments/{comment_id}` | Deletes a comment with backend ownership verification. |
+| `GET` | `/api/v1/mandi/prices` | Live AGMARKNET daily mandi prices (`data.gov.in`). |
+| `GET` | `/api/v1/mandi/history` | Historical mandi prices & trend (7d / 30d / 90d / 1y). |
+| `GET` | `/api/v1/mandi/compare` | Side-by-side multi-mandi price comparison. |
+| `POST` | `/api/v1/mandi/advisor` | Transport-aware mandi advisor with mandatory disclaimer. |
 
 ---
 
-## 🧪 Testing & Quality Assurance
+## Testing & Production Build
 
-### Frontend Test Suite (Vitest)
 ```bash
+# Frontend tests & production build
 cd frontend
 npm test
-```
-- **23 Test Suites**, **143 Tests Passing** covering all UI components, Language Context, Voice Assistant Hero, Evidence Cards, and Officer Dashboards.
+npm run build
 
-### Backend Test Suite (Unittest / Pytest)
-```bash
+# Backend tests
 cd backend
 python -m unittest discover -s tests
 ```
-- **200+ Unit & Integration Tests** covering Context Engine, PostGIS spatial queries, Fireworks AI prompting, Crop Lifecycle state machines, and AEO triage.
 
 ---
 
-## 📄 License
-This project is open-source and licensed under the [MIT License](LICENSE).
+## License
+Open-source under the [MIT License](LICENSE).

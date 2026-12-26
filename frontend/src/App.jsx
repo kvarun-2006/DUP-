@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Routes, Route, NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import FarmerPage from './pages/FarmerPage';
@@ -13,6 +13,7 @@ import LanguageSelector from './components/LanguageSelector';
 import MandiIntelligencePanel from './components/MandiIntelligencePanel';
 import AuthModal from './components/AuthModal';
 import FarmerNotificationDrawer from './components/FarmerNotificationDrawer';
+import MotionLayer from './components/MotionLayer';
 import { getUnreadNotificationsCount } from './services/communityDataStore';
 import { startOfflineSyncListeners, OFFLINE_SYNCED_EVENT } from './services/offlineSyncManager';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -22,6 +23,43 @@ function MandiPage() {
     <div style={{ maxWidth: '1180px', margin: '0 auto', padding: '16px 16px 80px' }}>
       <MandiIntelligencePanel />
     </div>
+  );
+}
+
+function BrandWordmark({ name = 'DharVani' }) {
+  if (name !== 'DharVani') return name;
+  return (
+    <>
+      DharVan
+      <span className="brand-i-sprout">
+        i
+        <svg
+          className="brand-i-leaves"
+          width="30"
+          height="18"
+          viewBox="0 0 30 18"
+          fill="none"
+          aria-hidden="true"
+        >
+          {/* Left leaf sprouting from the dot */}
+          <path
+            d="M14.2 15.2C8.4 15.2 2.4 11.4 1.2 4.2C7.8 3.2 13.2 7.2 14.2 15.2Z"
+            fill="#22c55e"
+            stroke="#15803d"
+            strokeWidth="0.9"
+          />
+          <path d="M13.6 14.2C10.2 10.6 6.4 7.8 2.8 5.6" stroke="#dcfce7" strokeWidth="0.9" strokeLinecap="round" />
+          {/* Right leaf sprouting from the dot */}
+          <path
+            d="M15.8 15.2C21.6 15.2 27.6 11.4 28.8 4.2C22.2 3.2 16.8 7.2 15.8 15.2Z"
+            fill="#16a34a"
+            stroke="#14532d"
+            strokeWidth="0.9"
+          />
+          <path d="M16.4 14.2C19.8 10.6 23.6 7.8 27.2 5.6" stroke="#dcfce7" strokeWidth="0.9" strokeLinecap="round" />
+        </svg>
+      </span>
+    </>
   );
 }
 
@@ -36,21 +74,49 @@ function MainLayout() {
   const [isNotifDrawerOpen, setIsNotifDrawerOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => {
-    try {
-      return localStorage.getItem('dharvani_theme') === 'dark';
-    } catch {
-      return false;
-    }
-  });
+  const navRef = useRef(null);
+  const [glassPill, setGlassPill] = useState({ left: 0, width: 0, visible: false });
 
   useEffect(() => {
-    const mode = darkMode ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', mode);
+    const updateGlassPill = () => {
+      const nav = navRef.current;
+      if (!nav || window.innerWidth <= 900) {
+        setGlassPill((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const activeEl = nav.querySelector('.nav-link.active');
+      if (!activeEl) {
+        setGlassPill((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      setGlassPill({
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+        visible: true,
+      });
+    };
+
+    updateGlassPill();
+    const raf = requestAnimationFrame(updateGlassPill);
+    window.addEventListener('resize', updateGlassPill);
+    const nav = navRef.current;
+    let ro = null;
+    if (nav && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateGlassPill);
+      ro.observe(nav);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateGlassPill);
+      if (ro) ro.disconnect();
+    };
+  }, [location.pathname, t.navMyFarm, t.navMyIssues, t.navCommunity, t.navPlanMyCrop, t.mandiNavLabel, t.navReportProblem]);
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', 'light');
     try {
-      localStorage.setItem('dharvani_theme', mode);
+      localStorage.removeItem('dharvani_theme');
     } catch {}
-  }, [darkMode]);
+  }, []);
   const [unreadCount, setUnreadCount] = useState(() => getUnreadNotificationsCount());
   const [syncNotification, setSyncNotification] = useState(null);
   const [authSession, setAuthSession] = useState(() => {
@@ -162,7 +228,7 @@ function MainLayout() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span style={{ fontWeight: '800', fontSize: '1.05rem', color: '#ffffff', letterSpacing: '-0.01em' }}>
-                  DharVani
+                  <BrandWordmark name="DharVani" />
                 </span>
                 <span
                   style={{
@@ -218,84 +284,72 @@ function MainLayout() {
           <div className="navbar-left">
             <Link to="/" className="navbar-brand">
               <span className="brand-logo">🌱</span>
-              <span className="brand-name">{t.appName || 'DharVani'}</span>
+              <span className="brand-name">
+                <BrandWordmark name={t.appName || 'DharVani'} />
+              </span>
             </Link>
 
-            <nav className={`nav-links ${isMobileMenuOpen ? 'is-mobile-open' : ''}`} id="primary-nav-links">
+            <nav
+              ref={navRef}
+              className={`nav-links liquid-glass-nav ${isMobileMenuOpen ? 'is-mobile-open' : ''}`}
+              id="primary-nav-links"
+            >
+              <span
+                className={`liquid-glass-indicator ${glassPill.visible ? 'is-visible' : ''}`}
+                style={{
+                  transform: `translateX(${glassPill.left}px)`,
+                  width: `${glassPill.width}px`,
+                }}
+                aria-hidden="true"
+              />
               <NavLink
                 to="/farm"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
                 style={{ fontWeight: '800', color: '#16a34a' }}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                 {t.navMyFarm || 'My Farm'}
+                {t.navMyFarm || 'My Farm'}
               </NavLink>
               <NavLink
                 to="/my-issues"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                 My Issues
+                {t.navMyIssues || 'My Issues'}
               </NavLink>
               <NavLink
                 to="/community"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                 Community
+                {t.navCommunity || 'Community'}
               </NavLink>
               <NavLink
                 to="/plan-my-crop"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                 Plan My Crop
+                {t.navPlanMyCrop || 'Plan My Crop'}
               </NavLink>
               <NavLink
                 to="/mandi"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
                 data-testid="nav-link-mandi"
+                onClick={() => setIsMobileMenuOpen(false)}
               >
                 {t.mandiNavLabel || 'Mandi'}
               </NavLink>
               <Link
                 to="/report"
-                className="nav-link nav-link-highlight"
+                className={`nav-link nav-link-highlight ${location.pathname.startsWith('/report') || location.pathname.startsWith('/farmer') ? 'active' : ''}`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                Report a Problem
+                {t.navReportProblem || t.navReport || 'Raise an Issue'}
               </Link>
             </nav>
           </div>
 
           <div className="navbar-right" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            {/* Theme Toggle (Light / Dark) */}
-            <button
-              type="button"
-              className="btn-theme-toggle"
-              onClick={() => setDarkMode((prev) => !prev)}
-              title={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-              aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-              data-testid="theme-toggle-btn"
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '50%',
-                backgroundColor: darkMode ? '#1e293b' : '#f8fafc',
-                border: `1px solid ${darkMode ? '#334155' : '#cbd5e1'}`,
-                color: darkMode ? '#fbbf24' : '#334155',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '1.05rem',
-                cursor: 'pointer',
-                padding: 0,
-                transition: 'all 0.15s ease',
-              }}
-            >
-              {darkMode ? '☀' : '☾'}
-            </button>
-
             {/* 1. Notifications: Symbol only with badge, uncluttered */}
             <button
               type="button"
@@ -653,8 +707,12 @@ function MainLayout() {
         </div>
       )}
 
+      {/* Global motion system: route progress, scroll reveal, back-to-top */}
+      <MotionLayer />
+
       {/* Main Content */}
       <main className="main-content">
+        <div key={location.pathname} className="page-transition">
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/farm" element={<FarmerPillarHome />} />
@@ -671,6 +729,7 @@ function MainLayout() {
           <Route path="/aeo" element={<AeoDashboard />} />
           <Route path="/dashboard" element={<AeoDashboard />} />
         </Routes>
+        </div>
       </main>
     </div>
   );

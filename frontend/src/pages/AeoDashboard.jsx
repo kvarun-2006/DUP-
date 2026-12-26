@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { useLiquidGlassPill } from '../components/useLiquidGlassPill';
 import { useNavigate } from 'react-router-dom';
 import {
   listIncidents,
@@ -14,6 +15,7 @@ import {
 } from '../services/api';
 import EvidenceComparisonCard from '../components/EvidenceComparisonCard';
 import FarmerLocationMap from '../components/FarmerLocationMap';
+import { IconSearch } from '../components/DharVaniIcons';
 import IncidentClusterMap from '../components/IncidentClusterMap';
 import PriorityClustersPanel from '../components/PriorityClustersPanel';
 import ClusterDetailModal from '../components/ClusterDetailModal';
@@ -33,12 +35,18 @@ export default function AeoDashboard() {
 
   // Active top tab: 'CASES' | 'MAP' | 'VISITS' | 'ANALYTICS' | 'NOTIFICATIONS'
   const [activeTab, setActiveTab] = useState('CASES');
+  const aeoTabsRef = useRef(null);
 
   // Core incident data
   const [incidents, setIncidents] = useState([]);
   const [mapIncidents, setMapIncidents] = useState([]);
   const [clusters, setClusters] = useState([]);
   const [selectedIncident, setSelectedIncident] = useState(null);
+  const aeoPill = useLiquidGlassPill(aeoTabsRef, '.liquid-glass-tab-btn.active', [
+    activeTab,
+    incidents.length,
+    clusters.length,
+  ]);
   const [activeCluster, setActiveCluster] = useState(null);
 
   // Scheduled field visits across cases
@@ -516,15 +524,15 @@ export default function AeoDashboard() {
         </div>
 
         {/* 3. WORKSPACE TABS */}
-        <div
-          style={{
-            display: 'flex',
-            gap: '8px',
-            borderBottom: '1px solid #e2e8f0',
-            marginBottom: '20px',
-            flexWrap: 'wrap',
-          }}
-        >
+        <div ref={aeoTabsRef} className="liquid-glass-tabs" role="tablist" aria-label="AEO Workspace Tabs">
+          <span
+            className={`liquid-glass-tab-indicator ${aeoPill.visible ? 'is-visible' : ''}`}
+            style={{
+              transform: `translateX(${aeoPill.left}px)`,
+              width: `${aeoPill.width}px`,
+            }}
+            aria-hidden="true"
+          />
           {[
             { id: 'CASES', label: 'Complaints Queue', count: filteredIncidents.length },
             { id: 'MAP', label: 'Outbreak Clusters', count: clusters.length },
@@ -533,30 +541,20 @@ export default function AeoDashboard() {
             <button
               key={t.id}
               type="button"
+              role="tab"
+              aria-selected={activeTab === t.id}
+              className={`liquid-glass-tab-btn ${activeTab === t.id ? 'active' : ''}`}
               onClick={() => {
                 setActiveTab(t.id);
                 if (t.id !== 'CASES') setSelectedIncident(null);
-              }}
-              style={{
-                padding: '10px 18px',
-                border: 'none',
-                background: 'none',
-                borderBottom: activeTab === t.id ? '3px solid #15803d' : '3px solid transparent',
-                color: activeTab === t.id ? '#15803d' : '#475569',
-                fontWeight: activeTab === t.id ? '700' : '600',
-                fontSize: '0.9375rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
               }}
             >
               {t.label}
               {t.count !== undefined && (
                 <span
                   style={{
-                    backgroundColor: t.alert ? '#fee2e2' : activeTab === t.id ? '#dcfce7' : '#f1f5f9',
-                    color: t.alert ? '#dc2626' : activeTab === t.id ? '#15803d' : '#64748b',
+                    backgroundColor: t.alert ? '#fee2e2' : activeTab === t.id ? '#dcfce7' : '#e2e8f0',
+                    color: t.alert ? '#dc2626' : activeTab === t.id ? '#15803d' : '#475569',
                     fontSize: '0.6875rem',
                     fontWeight: '800',
                     padding: '2px 7px',
@@ -587,7 +585,7 @@ export default function AeoDashboard() {
                 {/* Search & Filter Bar */}
                 <div className="triage-controls-card">
                   <div className="search-input-wrap">
-                    <span className="search-icon"></span>
+                    <span className="search-icon" style={{ display: 'inline-flex', color: '#64748b' }}><IconSearch size={16} /></span>
                     <input
                       type="text"
                       className="search-input"
@@ -875,65 +873,65 @@ export default function AeoDashboard() {
                     style={{
                       backgroundColor: '#f8fafc',
                       border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
+                      borderRadius: '10px',
                       padding: '12px 16px',
                       display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      flexWrap: 'wrap',
-                      gap: '10px',
+                      flexDirection: 'column',
+                      gap: '8px',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#1e293b' }}>
-                        Deterministic Priority:
-                      </span>
-                      <span
-                        data-testid="detail-priority-value"
-                        style={{
-                          fontSize: '0.75rem',
-                          fontWeight: '800',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          backgroundColor:
-                            selectedIncident.priority === 'HIGH' || selectedIncident.priority === 'CRITICAL'
-                              ? '#fee2e2'
-                              : '#fef3c7',
-                          color:
-                            selectedIncident.priority === 'HIGH' || selectedIncident.priority === 'CRITICAL'
-                              ? '#dc2626'
-                              : '#b45309',
-                        }}
-                      >
-                        {selectedIncident.priority || 'MEDIUM'}
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#475569' }}>Why this priority?</span>
-                      {(selectedIncident.priority_reasons || (selectedIncident.priority_detail?.reasons) || [
-                        'Multiple nearby complaints',
-                        'Recent report',
-                      ]).map((reason, rI) => (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                          Priority
+                        </span>
                         <span
-                          key={rI}
+                          data-testid="detail-priority-value"
                           style={{
-                            fontSize: '0.6875rem',
-                            fontWeight: '600',
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #cbd5e1',
-                            color: '#475569',
+                            fontSize: '0.75rem',
+                            fontWeight: '800',
+                            padding: '3px 10px',
+                            borderRadius: '999px',
+                            backgroundColor:
+                              selectedIncident.priority === 'HIGH' || selectedIncident.priority === 'CRITICAL'
+                                ? '#fee2e2'
+                                : '#fef3c7',
+                            color:
+                              selectedIncident.priority === 'HIGH' || selectedIncident.priority === 'CRITICAL'
+                                ? '#dc2626'
+                                : '#b45309',
                           }}
                         >
-                          • {reason}
+                          {selectedIncident.priority || 'MEDIUM'}
                         </span>
-                      ))}
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '0.76rem', fontWeight: '600', color: '#64748b' }}>Reason:</span>
+                        {(selectedIncident.priority_reasons || (selectedIncident.priority_detail?.reasons) || [
+                          'Multiple nearby complaints',
+                          'Recent report',
+                        ]).map((reason, rI) => (
+                          <span
+                            key={rI}
+                            style={{
+                              fontSize: '0.72rem',
+                              fontWeight: '600',
+                              padding: '2px 9px',
+                              borderRadius: '999px',
+                              backgroundColor: '#ffffff',
+                              border: '1px solid #cbd5e1',
+                              color: '#334155',
+                            }}
+                          >
+                            {reason}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* 4-Quadrant Evidence Comparison Card (Voice, YOLO11, GLM-5.3-Flash) */}
+                {/* Simplified AI Evidence Header */}
                 <div
                   style={{
                     display: 'flex',
@@ -941,18 +939,20 @@ export default function AeoDashboard() {
                     justifyContent: 'space-between',
                     flexWrap: 'wrap',
                     gap: '10px',
-                    padding: '8px 12px',
-                    background: '#f8fafc',
-                    borderRadius: '8px',
+                    padding: '12px 16px',
+                    background: '#ffffff',
+                    borderRadius: '10px',
                     border: '1px solid #e2e8f0',
-                    marginBottom: '8px',
+                    marginBottom: '12px',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '1rem' }}></span>
-                    <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#1e293b' }}>
-                      Multimodal Evidence Synthesis (Voice + YOLO11 + GLM-5.3-Flash)
-                    </span>
+                  <div>
+                    <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0f172a' }}>
+                      AI Evidence Summary
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                      Voice report, photo detections, and recommended treatment options
+                    </div>
                   </div>
 
                   <button
@@ -964,19 +964,18 @@ export default function AeoDashboard() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
-                      fontSize: '0.8125rem',
-                      padding: '5px 14px',
-                      borderRadius: '6px',
-                      border: '1px solid #8b5cf6',
-                      color: '#6d28d9',
-                      backgroundColor: analyzingMultimodal ? '#f5f3ff' : '#ffffff',
+                      fontSize: '0.8rem',
+                      padding: '6px 14px',
+                      borderRadius: '8px',
+                      border: '1px solid #cbd5e1',
+                      color: '#334155',
+                      backgroundColor: analyzingMultimodal ? '#f1f5f9' : '#f8fafc',
                       cursor: analyzingMultimodal ? 'not-allowed' : 'pointer',
                       fontWeight: 700,
-                      boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
                     }}
                     data-testid="reanalyze-multimodal-btn"
                   >
-                    <span>{analyzingMultimodal ? '⏳ Analyzing with GLM-5.3-Flash...' : 'Re-run Multimodal AI Analysis'}</span>
+                    <span>{analyzingMultimodal ? 'Analyzing...' : 'Re-run AI Analysis'}</span>
                   </button>
                 </div>
 
@@ -1001,32 +1000,30 @@ export default function AeoDashboard() {
                   <div
                     style={{
                       padding: '14px 18px',
-                      background: '#f8fafc',
+                      background: '#ffffff',
                       border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
+                      borderRadius: '12px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       userSelect: 'none',
+                      boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
                     }}
                     onClick={() => setActionToolsOpen(!actionToolsOpen)}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '1.25rem' }}></span>
-                      <div>
-                        <strong style={{ fontSize: '0.9375rem', color: '#0f172a' }}>Officer Field Actions &amp; Auxiliary Tools</strong>
-                        <span style={{ display: 'block', fontSize: '0.75rem', color: '#64748b' }}>
-                          Official Advisory, Farmer Chat, Similar Issues Check, Government Support &amp; Recovery Monitoring
-                        </span>
-                      </div>
+                    <div>
+                      <strong style={{ fontSize: '0.95rem', color: '#0f172a' }}>Officer Actions &amp; Tools</strong>
+                      <span style={{ display: 'block', fontSize: '0.78rem', color: '#64748b', marginTop: '2px' }}>
+                        Verify diagnosis, message farmer, view similar cases &amp; follow-ups
+                      </span>
                     </div>
                     <button
                       type="button"
                       className="btn btn-sm btn-outline"
-                      style={{ fontSize: '0.8125rem', fontWeight: 700 }}
+                      style={{ fontSize: '0.8rem', fontWeight: 700 }}
                     >
-                      {actionToolsOpen ? '▲ Hide Tools' : '▼ Open Officer Tools'}
+                      {actionToolsOpen ? 'Hide Tools ▲' : 'Open Tools ▼'}
                     </button>
                   </div>
 

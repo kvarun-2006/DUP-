@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { IconUser } from './DharVaniIcons';
 import {
   getAllGroups,
   toggleGroupMembership,
@@ -238,7 +239,7 @@ export default function FarmerGroupsSection() {
                   <span className="audio-anim"> Talking...</span>
                 </div>
                 <div className="voice-speaker-chip">
-                  <span className="speaker-avatar"></span>
+                  <span className="speaker-avatar" style={{ display: 'inline-flex', color: '#16a34a' }}><IconUser size={16} /></span>
                   <span>Srinivas Rao (AEO)</span>
                   <span> Listening</span>
                 </div>

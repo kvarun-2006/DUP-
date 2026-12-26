@@ -1,0 +1,769 @@
+/* ==========================================================================
+   DharVani Motion System (Production Polish)
+   - Page transitions, route progress bar, scroll reading line
+   - Staggered scroll-reveal via IntersectionObserver
+   - Colliding & shattering white bobs loader
+   - Generic shimmer skeletons & spinner
+   - Button, card, nav, and focus micro-interactions
+   - Full prefers-reduced-motion support
+   ========================================================================== */
+
+:root {
+  --dv-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dv-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dv-green: #16a34a;
+  --dv-green-dark: #15803d;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ---------- Page Transitions ---------- */
+.main-content > * {
+  animation: none;
+}
+
+.page-transition {
+  animation: dvPageEnter 0.42s var(--dv-ease-out) both;
+}
+
+@keyframes dvPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ---------- Landing Hero Entrance & Ambient Motion ---------- */
+.hero-content > * {
+  animation: dvHeroRise 0.65s var(--dv-ease-out) both;
+}
+.hero-content > *:nth-child(1) { animation-delay: 40ms; }
+.hero-content > *:nth-child(2) { animation-delay: 120ms; }
+.hero-content > *:nth-child(3) { animation-delay: 200ms; }
+.hero-content > *:nth-child(4) { animation-delay: 280ms; }
+
+.hero-visual-wrapper {
+  animation: dvHeroVisualIn 0.8s var(--dv-ease-out) 160ms both;
+}
+
+@keyframes dvHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dvHeroVisualIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Scroll Reveal ---------- */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(18px) scale(0.99);
+  transition:
+    opacity 0.6s var(--dv-ease-out) var(--reveal-delay, 0ms),
+    transform 0.6s var(--dv-ease-out) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* ---------- Route Progress Bar ---------- */
+.route-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  z-index: 3000;
+  pointer-events: none;
+  background: linear-gradient(90deg, #22c55e, #16a34a 45%, #84cc16);
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+}
+
+.route-progress-bar.is-active {
+  animation: dvRouteProgress 0.65s var(--dv-ease-out) forwards;
+}
+
+@keyframes dvRouteProgress {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  70% {
+    opacity: 1;
+    transform: scaleX(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Scroll Reading Progress Line ---------- */
+.scroll-progress-line {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 2999;
+  pointer-events: none;
+}
+
+.scroll-progress-line > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(34, 197, 94, 0.85), rgba(132, 204, 22, 0.85));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+}
+
+/* ---------- Navbar Elevation & Underline ---------- */
+.navbar {
+  transition: box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.navbar.is-scrolled {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+}
+
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--dv-green);
+  transform: scaleX(0);
+  transition: transform 0.25s var(--dv-ease-out);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.nav-link.active::after,
+.nav-link-highlight::after {
+  display: none;
+}
+
+/* ---------- Liquid Glass Floating Top Navbar Pill Bar ---------- */
+@media (min-width: 901px) {
+  .navbar {
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(20px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(170%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  .liquid-glass-nav {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px !important;
+    padding: 4px !important;
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(241, 245, 249, 0.58) 100%
+    );
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 8px 28px rgba(15, 23, 42, 0.08),
+      0 2px 6px rgba(15, 23, 42, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  }
+
+  .liquid-glass-indicator {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: calc(100% - 8px);
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(220, 252, 231, 0.88) 100%
+    );
+    border: 1px solid rgba(134, 239, 172, 0.85);
+    box-shadow:
+      0 4px 14px rgba(22, 163, 74, 0.16),
+      inset 0 1px 1px rgba(255, 255, 255, 1),
+      inset 0 -1px 2px rgba(22, 163, 74, 0.08);
+    transition:
+      transform 0.44s cubic-bezier(0.32, 1.32, 0.48, 1),
+      width 0.36s cubic-bezier(0.32, 1.25, 0.48, 1),
+      opacity 0.22s ease;
+    will-change: transform, width;
+  }
+
+  .liquid-glass-indicator.is-visible {
+    opacity: 1;
+  }
+
+  .liquid-glass-nav .nav-link {
+    position: relative;
+    z-index: 1;
+    border-radius: 999px !important;
+    padding: 8px 14px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 1px solid transparent !important;
+    transition:
+      color 0.22s ease,
+      transform 0.22s var(--dv-ease-spring);
+  }
+
+  .liquid-glass-nav .nav-link::after {
+    display: none !important;
+  }
+
+  .liquid-glass-nav .nav-link:hover {
+    color: #15803d !important;
+    transform: translateY(-0.5px);
+  }
+
+  .liquid-glass-nav .nav-link:active {
+    transform: scale(0.96);
+  }
+
+  .liquid-glass-nav .nav-link.active {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #15803d !important;
+  }
+
+  .liquid-glass-nav .nav-link.nav-link-highlight:not(.active) {
+    color: #166534 !important;
+    font-weight: 700 !important;
+    background: rgba(22, 163, 74, 0.08) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .liquid-glass-indicator {
+    display: none;
+  }
+}
+
+/* ---------- Reusable Liquid Glass Tab Bar (AEO & Community) ---------- */
+.liquid-glass-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  margin-bottom: 20px;
+  border-radius: 999px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(241, 245, 249, 0.68) 100%
+  );
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow:
+    0 8px 26px rgba(15, 23, 42, 0.06),
+    0 2px 6px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.liquid-glass-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.liquid-glass-tabs .liquid-glass-tab-indicator {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  height: calc(100% - 10px);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(220, 252, 231, 0.9) 100%
+  );
+  border: 1px solid rgba(134, 239, 172, 0.85);
+  box-shadow:
+    0 4px 14px rgba(22, 163, 74, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(22, 163, 74, 0.08);
+  transition:
+    transform 0.44s cubic-bezier(0.32, 1.32, 0.48, 1),
+    width 0.36s cubic-bezier(0.32, 1.25, 0.48, 1),
+    opacity 0.22s ease;
+  will-change: transform, width;
+}
+
+.liquid-glass-tabs .liquid-glass-tab-indicator.is-visible {
+  opacity: 1;
+}
+
+.liquid-glass-tabs .liquid-glass-tab-btn,
+.liquid-glass-tabs .comm-tab-link {
+  position: relative;
+  z-index: 1;
+  border: 1px solid transparent !important;
+  border-bottom: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  padding: 9px 18px !important;
+  margin: 0 !important;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition:
+    color 0.22s ease,
+    transform 0.22s var(--dv-ease-spring);
+}
+
+.liquid-glass-tabs .liquid-glass-tab-btn:hover,
+.liquid-glass-tabs .comm-tab-link:hover {
+  color: #15803d !important;
+  transform: translateY(-0.5px);
+}
+
+.liquid-glass-tabs .liquid-glass-tab-btn:active,
+.liquid-glass-tabs .comm-tab-link:active {
+  transform: scale(0.96);
+}
+
+.liquid-glass-tabs .liquid-glass-tab-btn.active,
+.liquid-glass-tabs .comm-tab-link.active {
+  color: #15803d !important;
+  font-weight: 700;
+}
+
+/* ---------- Back To Top Button ---------- */
+.back-to-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1500;
+  box-shadow: 0 10px 24px rgba(21, 128, 61, 0.35);
+  opacity: 0;
+  transform: translateY(16px) scale(0.85);
+  pointer-events: none;
+  transition: opacity 0.3s var(--dv-ease-out), transform 0.3s var(--dv-ease-spring), box-shadow 0.2s ease;
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.back-to-top-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(21, 128, 61, 0.45);
+}
+
+/* ---------- Button Micro-Interactions ---------- */
+.btn,
+button.btn,
+a.btn {
+  transition:
+    transform 0.18s var(--dv-ease-out),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled),
+button:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-primary,
+.btn-hero-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before,
+.btn-hero-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s var(--dv-ease-out);
+  pointer-events: none;
+}
+
+.btn-primary:hover:not(:disabled)::before,
+.btn-hero-primary:hover:not(:disabled)::before {
+  left: 140%;
+}
+
+/* ---------- Card Hover Lift ---------- */
+.card,
+.community-post-card,
+.problem-cluster-card,
+.workflow-step-card,
+.detection-item-card,
+.my-issue-card {
+  transition:
+    transform 0.25s var(--dv-ease-out),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.community-post-card:hover,
+.problem-cluster-card:hover,
+.workflow-step-card:hover,
+.my-issue-card:hover,
+.detection-item-card:hover {
+  transform: translateY(-3px);
+}
+
+/* ---------- Table Rows ---------- */
+table tbody tr {
+  transition: background-color 0.18s ease;
+}
+
+table tbody tr:hover {
+  background-color: #f0fdf4;
+}
+
+/* ---------- Input & Keyboard Focus Glow ---------- */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: #22c55e !important;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.15) !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 3px solid rgba(34, 197, 94, 0.55);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* ---------- Shimmer Skeleton & Spinner Utilities ---------- */
+.dv-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #eef2f7;
+  border-radius: 10px;
+}
+
+.dv-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  animation: dvShimmer 1.3s infinite;
+}
+
+@keyframes dvShimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.dv-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid rgba(22, 163, 74, 0.18);
+  border-top-color: var(--dv-green);
+  animation: dvSpin 0.75s linear infinite;
+  display: inline-block;
+}
+
+@keyframes dvSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Colliding & Shattering White Bobs Loader ---------- */
+.bob-collide-stage {
+  position: relative;
+  width: 100%;
+  height: 108px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 50%, #14532d 0%, #064e3b 48%, #0f172a 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  box-shadow: inset 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+.bob-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 0 14px rgba(255, 255, 255, 0.95),
+    0 0 28px rgba(187, 247, 208, 0.65);
+  will-change: transform, opacity;
+}
+
+.bob-orb--left {
+  animation: dharvaniBobLeft 1.6s cubic-bezier(0.45, 0, 0.9, 1) infinite;
+}
+
+.bob-orb--right {
+  animation: dharvaniBobRight 1.6s cubic-bezier(0.45, 0, 0.9, 1) infinite;
+}
+
+.bob-impact-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: dharvaniBobRing 1.6s ease-out infinite;
+}
+
+.bob-shard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: dharvaniBobShard 1.6s ease-out infinite;
+}
+
+@keyframes dharvaniBobLeft {
+  0% {
+    opacity: 0;
+    transform: translate(calc(-50% - 140px), -50%) scale(0.75);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(calc(-50% - 120px), -50%) scale(0.95);
+  }
+  43% {
+    opacity: 1;
+    transform: translate(calc(-50% - 10px), -50%) scale(1.22, 0.84);
+  }
+  46% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.62, 1.38);
+  }
+  48%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+}
+
+@keyframes dharvaniBobRight {
+  0% {
+    opacity: 0;
+    transform: translate(calc(-50% + 140px), -50%) scale(0.75);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(calc(-50% + 120px), -50%) scale(0.95);
+  }
+  43% {
+    opacity: 1;
+    transform: translate(calc(-50% + 10px), -50%) scale(1.22, 0.84);
+  }
+  46% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.62, 1.38);
+  }
+  48%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+}
+
+@keyframes dharvaniBobRing {
+  0%, 45% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  47% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  74% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4);
+  }
+}
+
+@keyframes dharvaniBobShard {
+  0%, 45% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0) rotate(0deg);
+  }
+  47% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15) rotate(0deg);
+  }
+  80% {
+    opacity: 0.9;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.75) rotate(var(--rot));
+  }
+  94%, 100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx) * 1.18), calc(-50% + var(--ty) * 1.18 + 10px)) scale(0) rotate(var(--rot));
+  }
+}
+
+/* ---------- Boot Splash Fade ---------- */
+#dv-boot-splash {
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+#dv-boot-splash.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Brand Wordmark Sprout Leaves on "i" ---------- */
+.brand-i-sprout {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  margin-right: 12px;
+  overflow: visible;
+}
+
+.brand-i-leaves {
+  position: absolute !important;
+  top: -8px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 30px !important;
+  height: 18px !important;
+  max-width: none !important;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(21, 128, 61, 0.25));
+}
+
+/* ---------- Brand Selection ---------- */
+::selection {
+  background: rgba(34, 197, 94, 0.22);
+  color: #14532d;
+}
+
+/* ---------- Reduced Motion Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

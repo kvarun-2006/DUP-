@@ -16,6 +16,7 @@ import {
 } from '../services/offlineComplaintStore';
 import { isUncertainSubmissionError } from '../services/offlineSyncManager';
 import { createPostInCommunity, createCommunityPost } from '../services/communityDataStore';
+import { IconUser, IconMic, IconUsers, IconAlert } from './DharVaniIcons';
 
 /**
  * Helper to speak text in the farmer's selected language.
@@ -25,11 +26,21 @@ import { createPostInCommunity, createCommunityPost } from '../services/communit
  */
 let _currentFarmerAudio = null;
 const _ttsBaseUrl = (import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
+const _farmerTtsCache = new Map();
+const _MAX_FARMER_TTS_CACHE = 100;
+
+function _playCachedAudio(audioBase64, text, langKey) {
+  const audio = new Audio(audioBase64);
+  _currentFarmerAudio = audio;
+  audio.play().catch(() => _speakBrowserFallback(text, langKey));
+}
 
 function _speakBrowserFallback(text, langKey) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
   try {
-    window.speechSynthesis.cancel();
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+    }
     const utterance = new SpeechSynthesisUtterance(text);
     const langMap = {
       te: 'te-IN',
@@ -47,6 +58,35 @@ function _speakBrowserFallback(text, langKey) {
   }
 }
 
+function _buildTtsStreamUrl(text, langKey) {
+  const clipped = String(text).slice(0, 500);
+  const params = new URLSearchParams({ text: clipped, language: langKey });
+  return `${_ttsBaseUrl}/api/v1/ai/tts/stream?${params.toString()}`;
+}
+
+function prefetchFarmerText(text, langKey) {
+  if (typeof window === 'undefined' || !text) return;
+  const cleanLang = (langKey || 'en').toLowerCase().slice(0, 2);
+  if (cleanLang === 'en') return;
+  const url = _buildTtsStreamUrl(text, cleanLang);
+  if (_farmerTtsCache.has(url)) return;
+  fetch(url)
+    .then((res) => (res.ok ? res.blob() : null))
+    .then((blob) => {
+      if (!blob || !blob.size) return;
+      if (_farmerTtsCache.size >= _MAX_FARMER_TTS_CACHE) {
+        const oldestKey = _farmerTtsCache.keys().next().value;
+        if (oldestKey !== undefined) {
+          const oldUrl = _farmerTtsCache.get(oldestKey);
+          if (oldUrl) try { URL.revokeObjectURL(oldUrl); } catch {}
+          _farmerTtsCache.delete(oldestKey);
+        }
+      }
+      _farmerTtsCache.set(url, URL.createObjectURL(blob));
+    })
+    .catch(() => {});
+}
+
 function speakFarmerText(text, langKey) {
   if (typeof window === 'undefined' || !text) return;
   try {
@@ -54,7 +94,7 @@ function speakFarmerText(text, langKey) {
       _currentFarmerAudio.pause();
       _currentFarmerAudio = null;
     }
-    if ('speechSynthesis' in window) {
+    if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
       window.speechSynthesis.cancel();
     }
   } catch {}
@@ -65,19 +105,20 @@ function speakFarmerText(text, langKey) {
     return;
   }
 
-  const params = new URLSearchParams({ text: String(text).slice(0, 500), language: cleanLang });
-  fetch(`${_ttsBaseUrl}/api/v1/ai/tts?${params.toString()}`, { method: 'POST' })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
-      if (data?.audio_base64 && typeof Audio !== 'undefined') {
-        const audio = new Audio(data.audio_base64);
-        _currentFarmerAudio = audio;
-        audio.play().catch(() => _speakBrowserFallback(text, cleanLang));
-      } else {
-        _speakBrowserFallback(text, cleanLang);
-      }
-    })
-    .catch(() => _speakBrowserFallback(text, cleanLang));
+  if (typeof Audio === 'undefined') {
+    _speakBrowserFallback(text, cleanLang);
+    return;
+  }
+
+  const streamUrl = _buildTtsStreamUrl(text, cleanLang);
+  const cachedBlobUrl = _farmerTtsCache.get(streamUrl);
+  const audio = new Audio(cachedBlobUrl || streamUrl);
+  _currentFarmerAudio = audio;
+  audio.onerror = () => {
+    if (_currentFarmerAudio === audio) _currentFarmerAudio = null;
+    _speakBrowserFallback(text, cleanLang);
+  };
+  audio.play().catch(() => _speakBrowserFallback(text, cleanLang));
 }
 
 export const POPULAR_CROPS = [
@@ -193,6 +234,14 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
       }
     };
   }, [audioUrl]);
+
+  // Pre-warm the welcome greeting audio so tapping "Start a Complaint" speaks instantly
+  useEffect(() => {
+    const greeting = strings.greeting || 'Tell me about your farming problem.';
+    if (ttsEnabled) {
+      prefetchFarmerText(greeting, currentLanguage);
+    }
+  }, [currentLanguage, strings.greeting, ttsEnabled]);
 
   // Handle TTS trigger
   const handleSpeak = (text) => {
@@ -1036,7 +1085,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
 
                     {issue.why_similar && (
                       <div className="similar-why-box">
-                        <span className="why-icon"></span>
+                        <span className="why-icon" style={{ display: 'inline-flex', color: '#16a34a' }}><IconAlert size={15} /></span>
                         <p className="why-text">{issue.why_similar}</p>
                       </div>
                     )}
@@ -1269,7 +1318,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
           {/* Section 3.2: Share Submitted Problem to Community Card */}
           <div className="share-to-community-panel" data-testid="share-to-community-panel">
             <div className="share-community-text">
-              <span className="community-share-icon"></span>
+              <span className="community-share-icon" style={{ display: 'inline-flex', color: '#16a34a' }}><IconUsers size={22} /></span>
               <div>
                 <strong>Share this problem with Farmer Community?</strong>
                 <p>
@@ -1428,7 +1477,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 </div>
               )}
             </div>
-            <div className="bubble-avatar farmer-avatar"></div>
+            <div className="bubble-avatar farmer-avatar" style={{ color: '#16a34a' }}><IconUser size={16} /></div>
           </div>
         )}
 
@@ -1455,7 +1504,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
             <div className="bubble farmer-bubble">
               <p className="bubble-text">{transcript}</p>
             </div>
-            <div className="bubble-avatar farmer-avatar"></div>
+            <div className="bubble-avatar farmer-avatar" style={{ color: '#16a34a' }}><IconUser size={16} /></div>
           </div>
         )}
 
@@ -1882,7 +1931,7 @@ export default function FarmerAiAssistant({ farmer, onSwitchFarmer }) {
                 disabled={isProcessingAsr || isAnalyzingIntent}
                 data-testid="record-voice-btn"
               >
-                <span className="record-mic-icon"></span>
+                <span className="record-mic-icon" style={{ display: 'inline-flex' }}><IconMic size={18} /></span>
                 <span className="record-text">
                   {strings.btnRecordVoice || 'Record Voice Problem'}
                 </span>

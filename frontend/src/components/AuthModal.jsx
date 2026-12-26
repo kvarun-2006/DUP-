@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { IconLeaf, IconShield } from './DharVaniIcons';
 import { useNavigate } from 'react-router-dom';
 import { lookupFarmerByPhone } from '../services/api';
 
@@ -104,7 +105,7 @@ export default function AuthModal({ isOpen, onClose }) {
         </button>
 
         <div className="auth-modal-header">
-          <div className="auth-modal-icon"></div>
+          <div className="auth-modal-icon" style={{ color: '#16a34a' }}><IconLeaf size={26} /></div>
           <h2 id="auth-modal-title" className="auth-modal-title">
             {step === 'PHONE' ? 'Farmer Login' : 'First-Time Registration'}
           </h2>
@@ -218,7 +219,7 @@ export default function AuthModal({ isOpen, onClose }) {
           </div>
           <div className="officer-redirect-box">
             <div className="officer-redirect-info">
-              <span className="officer-redirect-icon"></span>
+              <span className="officer-redirect-icon" style={{ display: 'inline-flex', color: '#16a34a' }}><IconShield size={16} /></span>
               <div>
                 <strong>Government Agricultural Officer?</strong>
                 <p>Access official incident triage and verified advice portal</p>

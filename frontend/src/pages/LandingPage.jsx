@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import { IconMic, IconLeaf, IconGlobe, IconBolt, IconShield } from '../components/DharVaniIcons';
 
 export default function LandingPage() {
   const { t, currentLang } = useLanguage();
@@ -31,7 +32,7 @@ export default function LandingPage() {
             </div>
 
             <div className="hero-voice-note">
-              <span className="voice-mic-icon"></span>
+              <span className="voice-mic-icon" style={{ display: 'inline-flex', color: '#16a34a' }}><IconMic size={16} /></span>
               <span className="voice-hint-text">{t.heroAudioHint}</span>
             </div>
           </div>
@@ -320,7 +321,7 @@ export default function LandingPage() {
       <section className="metrics-strip-section">
         <div className="metrics-container">
           <div className="metric-box">
-            <div className="metric-icon-wrap"></div>
+            <div className="metric-icon-wrap" style={{ color: '#16a34a' }}><IconGlobe size={22} /></div>
             <div className="metric-text-wrap">
               <div className="metric-val">{t.stat1Value}</div>
               <div className="metric-lbl">{t.stat1Label}</div>
@@ -328,7 +329,7 @@ export default function LandingPage() {
           </div>
 
           <div className="metric-box">
-            <div className="metric-icon-wrap"></div>
+            <div className="metric-icon-wrap" style={{ color: '#16a34a' }}><IconBolt size={22} /></div>
             <div className="metric-text-wrap">
               <div className="metric-val">{t.stat2Value}</div>
               <div className="metric-lbl">{t.stat2Label}</div>
@@ -336,7 +337,7 @@ export default function LandingPage() {
           </div>
 
           <div className="metric-box">
-            <div className="metric-icon-wrap"></div>
+            <div className="metric-icon-wrap" style={{ color: '#16a34a' }}><IconShield size={22} /></div>
             <div className="metric-text-wrap">
               <div className="metric-val">{t.stat3Value}</div>
               <div className="metric-lbl">{t.stat3Label}</div>
@@ -344,7 +345,7 @@ export default function LandingPage() {
           </div>
 
           <div className="metric-box">
-            <div className="metric-icon-wrap"></div>
+            <div className="metric-icon-wrap" style={{ color: '#16a34a' }}><IconLeaf size={22} /></div>
             <div className="metric-text-wrap">
               <div className="metric-val">{t.stat4Value}</div>
               <div className="metric-lbl">{t.stat4Label}</div>

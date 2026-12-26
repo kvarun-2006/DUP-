@@ -484,24 +484,36 @@ export default function PlanMyCropPage() {
       setIgnoredActivities([]);
       setCropAllocations({});
 
-      const plots =
+      const selectedExisting =
         existingFields && existingFields.length > 0
-          ? existingFields.map((f, idx) => ({
-              id: f.id || `plot-${idx + 1}`,
-              name: f.name || `Plot ${idx + 1}`,
-              area: Number(f.area || f.area_acres || acres) || 2,
-              soil_type: f.soil_type || soilType || 'BLACK',
-              water_availability: f.water_availability || f.irrigation_method || 'moderate',
-            }))
-          : [
-              {
-                id: 'plot-1',
-                name: 'Main Plot',
-                area: Number(acres) || 2,
-                soil_type: soilType || 'BLACK',
-                water_availability: 'moderate',
-              },
-            ];
+          ? existingFields.find((f) => f.id === selectedFieldId) || existingFields[0]
+          : null;
+
+      const effectiveAcres = Math.max(0.5, Number(acres) || 2);
+      const effectiveSoil = soilType || 'BLACK';
+
+      const plots = selectedExisting
+        ? [
+            {
+              id: selectedExisting.id || 'plot-1',
+              name: selectedExisting.name || 'Main Plot',
+              area: effectiveAcres,
+              soil_type: effectiveSoil,
+              water_availability:
+                selectedExisting.water_availability ||
+                selectedExisting.irrigation_method ||
+                'moderate',
+            },
+          ]
+        : [
+            {
+              id: 'plot-1',
+              name: 'Main Plot',
+              area: effectiveAcres,
+              soil_type: effectiveSoil,
+              water_availability: 'moderate',
+            },
+          ];
 
       const res = await recommendFarmPortfolios({
         plots,

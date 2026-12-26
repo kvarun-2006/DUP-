@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { IconPen, IconMic } from './DharVaniIcons';
 import { useLanguage } from '../context/LanguageContext';
 import { performIndicAsr } from '../services/api';
 import { createPostInCommunity, createCommunityPost } from '../services/communityDataStore';
@@ -374,7 +375,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
       <div className="modal-card create-post-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-header-icon-title">
-            <span className="modal-icon"></span>
+            <span className="modal-icon" style={{ display: 'inline-flex', color: '#16a34a' }}><IconPen size={20} /></span>
             <div>
               <h2>Share Field Problem / Experience</h2>
               <small>Discuss with nearby farmers &bull; Powered by AI4Bharat IndicConformer ASR</small>
@@ -501,7 +502,7 @@ export default function CreatePostModal({ isOpen, onClose, onCreated }) {
               {recordedAudioAvailable && !isProcessingAsr && (
                 <div className="recorded-voice-tray">
                   <div className="recorded-voice-meta">
-                    <span className="voice-badge-icon"></span>
+                    <span className="voice-badge-icon" style={{ display: 'inline-flex' }}><IconMic size={14} /></span>
                     <span>Voice Recorded ({formatSeconds(recordingSeconds)})</span>
                   </div>
                   <div className="recorded-voice-btns">

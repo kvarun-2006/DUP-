@@ -13,6 +13,12 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   </head>
   <body>
+    <div id="dv-boot-splash" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 45%,#f0fdf4 0%,#ffffff 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Outfit,Inter,sans-serif;">
+      <div style="font-size:2.4rem;line-height:1;">🌱</div>
+      <div style="font-size:1.35rem;font-weight:800;color:#14532d;letter-spacing:-0.02em;">DharVani</div>
+      <div style="width:42px;height:42px;border-radius:50%;border:3px solid rgba(22,163,74,0.18);border-top-color:#16a34a;animation:dvBootSpin 0.75s linear infinite;"></div>
+      <style>@keyframes dvBootSpin{to{transform:rotate(360deg)}}</style>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

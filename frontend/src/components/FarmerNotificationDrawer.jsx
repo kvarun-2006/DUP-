@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { IconBell } from './DharVaniIcons';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -59,7 +60,7 @@ export default function FarmerNotificationDrawer({ isOpen, onClose }) {
       <div className="notification-drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title-group">
-            <span className="bell-icon"></span>
+            <span className="bell-icon" style={{ display: 'inline-flex', color: '#16a34a' }}><IconBell size={18} /></span>
             <div>
               <h3>Farmer Notifications</h3>
               <small>{unreadCount} unread agricultural alert(s)</small>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { lookupFarmerByPhone } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
+import { IconLeaf } from '../components/DharVaniIcons';
 import FarmerAiAssistant from '../components/FarmerAiAssistant';
 
 export default function FarmerPage() {
@@ -146,18 +147,11 @@ export default function FarmerPage() {
   return (
     <div className="farmer-page-container">
       <div className="farmer-report-shell">
-        <div className="farmer-community-link-row">
-          <Link to="/community" className="btn btn-secondary">
-             Farmer Community
-          </Link>
-          <span>Discuss farmer experiences and verified AEO guidance</span>
-        </div>
-
         {!isIdentified ? (
           <div className="farmer-auth-step-container" data-testid="farmer-auth-step">
             <div className="card farmer-auth-step-card">
               <div className="farmer-auth-header">
-                <div className="farmer-auth-icon-badge"></div>
+                <div className="farmer-auth-icon-badge" style={{ color: '#16a34a' }}><IconLeaf size={26} /></div>
                 <h2 className="farmer-auth-title">
                   {authStep === 'PHONE' ? 'Report a Crop Problem' : 'Farmer Registration'}
                 </h2>

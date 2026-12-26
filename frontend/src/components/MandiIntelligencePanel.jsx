@@ -7,6 +7,7 @@ import {
 } from '../services/api';
 import MandiComparePanel from './MandiComparePanel';
 import MandiAdvisorCard from './MandiAdvisorCard';
+import CollidingBobLoader from './CollidingBobLoader';
 import MandiHistoryModal from './MandiHistoryModal';
 
 const DEFAULT_COMMODITIES = ['Tomato', 'Potato', 'Onion', 'Paddy', 'Cotton', 'Chilli'];
@@ -131,16 +132,7 @@ export default function MandiIntelligencePanel() {
     <div className="mandi-intelligence-panel" data-testid="mandi-intelligence-panel">
       {/* HEADER */}
       <div style={{ backgroundColor: '#f0fdf4', borderRadius: '20px', padding: '20px', marginBottom: '20px', border: '1px solid #86efac' }}>
-        <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem', fontWeight: '900', color: '#14532d' }}>{t.mandiTitle}</h2>
-        <div style={{ fontSize: '0.82rem', color: '#166534' }}>{t.mandiSubtitle}</div>
-        <div style={{ fontSize: '0.72rem', color: '#15803d', marginTop: '6px' }}>
-          {t.mandiSourceLabel}
-          {lastUpdated && !loading && (
-            <span data-testid="mandi-last-updated" style={{ marginLeft: '10px' }}>
-              · {t.mandiLastUpdated}: {new Date(lastUpdated).toLocaleString()}
-            </span>
-          )}
-        </div>
+        <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '900', color: '#14532d' }}>{t.mandiTitle}</h2>
       </div>
 
       {/* QUOTA NOTICE */}
@@ -242,11 +234,18 @@ export default function MandiIntelligencePanel() {
 
       {/* LOADING SKELETON */}
       {loading && (
-        <div data-testid="mandi-loading-skeleton" style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '20px', border: '1px solid #cbd5e1', marginBottom: '20px' }}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} style={{ height: '46px', borderRadius: '10px', backgroundColor: '#f1f5f9', marginBottom: '10px', animation: 'pulse 1.2s ease-in-out infinite' }} />
-          ))}
-          <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: '600' }}>{t.mandiLoading}</div>
+        <div
+          data-testid="mandi-loading-skeleton"
+          style={{
+            backgroundColor: '#ffffff',
+            borderRadius: '20px',
+            padding: '20px',
+            border: '1px solid #cbd5e1',
+            marginBottom: '20px',
+            overflow: 'hidden',
+          }}
+        >
+          <CollidingBobLoader label={t.mandiLoading} height={108} />
         </div>
       )}
 

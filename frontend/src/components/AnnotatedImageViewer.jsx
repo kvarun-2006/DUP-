@@ -542,14 +542,30 @@ export default function AnnotatedImageViewer({
       {/* Detections & Spatial Mappings Lists */}
       {viewMode === 'ai' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* 1. YOLO11 Detections List */}
+          {/* 1. YOLO11 Detections List (Collapsible Dropdown) */}
           {detections.length > 0 && (
-            <div className="viewer-detections-list" data-testid="detections-list">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                <h5 className="detections-list-title" style={{ color: '#f87171', margin: 0 }}>
-                   Computer Vision Detections (YOLO11) &bull; Photo {activePhotoIdx + 1} ({detections.length})
-                </h5>
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <details className="viewer-detections-list" data-testid="detections-list">
+              <summary
+                style={{
+                  listStyle: 'none',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                  padding: '2px 0',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <h5 className="detections-list-title" style={{ color: '#f87171', margin: 0 }}>
+                    Computer Vision Detections (YOLO11) &bull; Photo {activePhotoIdx + 1} ({detections.length})
+                  </h5>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#94a3b8' }}>
+                    (Click to expand / collapse)
+                  </span>
+                </div>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
                   {(() => {
                     const groups = {};
                     detections.forEach((d) => {
@@ -576,14 +592,16 @@ export default function AnnotatedImageViewer({
                       </span>
                     ));
                   })()}
+                  <span style={{ fontSize: '0.85rem', color: '#f87171', fontWeight: 700 }}>▾</span>
                 </div>
-              </div>
+              </summary>
               <div
                 className="detection-items-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
                   gap: '8px',
+                  marginTop: '12px',
                   maxHeight: detections.length > 4 ? '260px' : 'auto',
                   overflowY: detections.length > 4 ? 'auto' : 'visible',
                   paddingRight: detections.length > 4 ? '4px' : '0',
@@ -614,20 +632,39 @@ export default function AnnotatedImageViewer({
                   );
                 })}
               </div>
-            </div>
+            </details>
           )}
 
-          {/* 2. GLM-5.3-Flash Spatial Mappings List */}
+          {/* 2. GLM-5.3-Flash Spatial Mappings List (Collapsible Dropdown) */}
           {activeVisualMappings.length > 0 && (
-            <div
+            <details
               className="viewer-detections-list"
               style={{ background: '#1e1b4b', border: '1px solid #4338ca' }}
               data-testid="glm-mappings-list"
             >
-              <h5 className="detections-list-title" style={{ color: '#c4b5fd' }}>
-                 Multimodal Visual Mappings (GLM-5.3-Flash) &bull; Photo {activePhotoIdx + 1} ({activeVisualMappings.length}):
-              </h5>
-              <div className="detection-items-grid">
+              <summary
+                style={{
+                  listStyle: 'none',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                  padding: '2px 0',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <h5 className="detections-list-title" style={{ color: '#c4b5fd', margin: 0 }}>
+                    Multimodal Visual Mappings (GLM-5.3-Flash) &bull; Photo {activePhotoIdx + 1} ({activeVisualMappings.length})
+                  </h5>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#a5b4fc' }}>
+                    (Click to expand / collapse)
+                  </span>
+                </div>
+                <span style={{ fontSize: '0.85rem', color: '#c4b5fd', fontWeight: 700 }}>▾</span>
+              </summary>
+              <div className="detection-items-grid" style={{ marginTop: '12px' }}>
                 {activeVisualMappings.map((m, mIdx) => (
                   <div
                     key={`glm-card-${mIdx}`}
@@ -667,7 +704,7 @@ export default function AnnotatedImageViewer({
                   </div>
                 ))}
               </div>
-            </div>
+            </details>
           )}
         </div>
       )}
