@@ -94,7 +94,7 @@ export default function FarmerPillarHome() {
   const hasActiveCrop = Boolean(farmContext?.crop || farmer?.active_crop || farmContext?.crop_cycles?.length > 0);
 
   return (
-    <div className="farmer-pillar-container" style={{ maxWidth: '720px', margin: '0 auto', padding: '16px 16px 80px' }}>
+    <div className="farmer-pillar-container" style={{ maxWidth: activePillar === 'MANDI' ? '1180px' : '720px', margin: '0 auto', padding: '16px 16px 80px' }}>
       {/* SUCCESS TOAST / BANNER FROM PLAN MY CROP */}
       {showSuccessBanner && (
         <div

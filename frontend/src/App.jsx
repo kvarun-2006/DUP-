@@ -18,7 +18,7 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 
 function MandiPage() {
   return (
-    <div style={{ maxWidth: '720px', margin: '0 auto', padding: '16px 16px 80px' }}>
+    <div style={{ maxWidth: '1180px', margin: '0 auto', padding: '16px 16px 80px' }}>
       <MandiIntelligencePanel />
     </div>
   );

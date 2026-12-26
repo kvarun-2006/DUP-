@@ -9,6 +9,7 @@ import {
 import MandiPriceChart from './MandiPriceChart';
 import MandiComparePanel from './MandiComparePanel';
 import MandiAdvisorCard from './MandiAdvisorCard';
+import MandiHistoryModal from './MandiHistoryModal';
 
 const DEFAULT_COMMODITIES = ['Tomato', 'Potato', 'Onion', 'Paddy', 'Cotton', 'Chilli'];
 
@@ -26,8 +27,6 @@ export default function MandiIntelligencePanel() {
   const [stateName, setStateName] = useState('');
   const [district, setDistrict] = useState('');
   const [market, setMarket] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
 
   const [locations, setLocations] = useState({ states: [], districts: [], markets: [] });
   const [pricesRes, setPricesRes] = useState(null);
@@ -38,6 +37,7 @@ export default function MandiIntelligencePanel() {
   const historyRangeRef = useRef('7d');
   const [historyRes, setHistoryRes] = useState(null);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyRecord, setHistoryRecord] = useState(null);
 
   const loadHistory = useCallback(async (filters, range) => {
     if (!filters.commodity || !filters.market) {
@@ -119,8 +119,6 @@ export default function MandiIntelligencePanel() {
       state: stateName || null,
       district: district || null,
       market: market || null,
-      date_from: dateFrom || null,
-      date_to: dateTo || null,
       q: search || null,
     };
     loadPrices(filters);
@@ -133,8 +131,6 @@ export default function MandiIntelligencePanel() {
     setStateName('');
     setDistrict('');
     setMarket('');
-    setDateFrom('');
-    setDateTo('');
     loadPrices({});
     setHistoryRes(null);
   };
@@ -192,76 +188,32 @@ export default function MandiIntelligencePanel() {
   return (
     <div className="mandi-intelligence-panel" data-testid="mandi-intelligence-panel">
       {/* HEADER */}
-      <div style={{ backgroundColor: '#0f172a', borderRadius: '20px', padding: '20px', marginBottom: '16px', color: '#ffffff' }}>
-        <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem', fontWeight: '900' }}>{t.mandiTitle}</h2>
-        <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>{t.mandiSubtitle}</div>
-        <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '6px' }}>{t.mandiSourceLabel}</div>
-      </div>
-
-      {/* LAST UPDATED BANNER */}
-      {lastUpdated && !loading && (
-        <div data-testid="mandi-last-updated" style={{ backgroundColor: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '12px', padding: '8px 12px', marginBottom: '14px', fontSize: '0.78rem', fontWeight: '700', color: '#1e40af' }}>
-          {t.mandiLastUpdated}: {new Date(lastUpdated).toLocaleString()}
+      <div style={{ backgroundColor: '#f0fdf4', borderRadius: '20px', padding: '20px', marginBottom: '20px', border: '1px solid #86efac' }}>
+        <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem', fontWeight: '900', color: '#14532d' }}>{t.mandiTitle}</h2>
+        <div style={{ fontSize: '0.82rem', color: '#166534' }}>{t.mandiSubtitle}</div>
+        <div style={{ fontSize: '0.72rem', color: '#15803d', marginTop: '6px' }}>
+          {t.mandiSourceLabel}
+          {lastUpdated && !loading && (
+            <span data-testid="mandi-last-updated" style={{ marginLeft: '10px' }}>
+              · {t.mandiLastUpdated}: {new Date(lastUpdated).toLocaleString()}
+            </span>
+          )}
         </div>
-      )}
+      </div>
 
       {/* QUOTA NOTICE */}
       {pricesRes?.quota_capped && (
-        <div data-testid="mandi-quota-notice" style={{ backgroundColor: '#fef3c7', border: '1px solid #fcd34d', borderRadius: '12px', padding: '10px 12px', marginBottom: '14px', fontSize: '0.78rem', fontWeight: '600', color: '#92400e' }}>
+        <div data-testid="mandi-quota-notice" style={{ backgroundColor: '#fef3c7', border: '1px solid #fcd34d', borderRadius: '16px', padding: '10px 20px', marginBottom: '20px', fontSize: '0.78rem', fontWeight: '600', color: '#92400e' }}>
           {pricesRes.quota_notice}
         </div>
       )}
 
       {/* FILTER BAR */}
-      <div data-testid="mandi-filter-bar" style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.05)', marginBottom: '16px' }}>
+      <div data-testid="mandi-filter-bar" style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '20px', border: '1px solid #cbd5e1', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.05)', marginBottom: '20px' }}>
         <div style={{ fontSize: '0.85rem', fontWeight: '800', color: '#0f172a', marginBottom: '10px' }}>{t.mandiFilterTitle}</div>
 
-        {/* Commodity chips */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }} data-testid="mandi-commodity-chips">
-          <button
-            type="button"
-            data-testid="mandi-chip-all"
-            onClick={() => setCommodity('')}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '999px',
-              border: `1.5px solid ${commodity === '' ? '#16a34a' : '#cbd5e1'}`,
-              backgroundColor: commodity === '' ? '#dcfce7' : '#f8fafc',
-              color: commodity === '' ? '#166534' : '#475569',
-              fontWeight: '700',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-            }}
-          >
-            {t.mandiCommodityAll}
-          </button>
-          {commodities.map((c) => {
-            const active = commodity === c;
-            return (
-              <button
-                key={c}
-                type="button"
-                data-testid={`mandi-chip-${c.toLowerCase()}`}
-                onClick={() => setCommodity(c)}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: '999px',
-                  border: `1.5px solid ${active ? '#16a34a' : '#cbd5e1'}`,
-                  backgroundColor: active ? '#dcfce7' : '#f8fafc',
-                  color: active ? '#166534' : '#475569',
-                  fontWeight: '700',
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                }}
-              >
-                {c}
-              </button>
-            );
-          })}
-        </div>
-
         {/* Free search + selects + dates */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '12px 16px' }}>
           <label style={{ fontSize: '0.74rem', fontWeight: '700', color: '#475569' }}>
             {t.mandiSearch}
             <input
@@ -324,28 +276,6 @@ export default function MandiIntelligencePanel() {
               ))}
             </select>
           </label>
-
-          <label style={{ fontSize: '0.74rem', fontWeight: '700', color: '#475569' }}>
-            {t.mandiDateFrom}
-            <input
-              data-testid="mandi-date-from"
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              style={{ display: 'block', width: '100%', marginTop: '4px', padding: '8px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
-            />
-          </label>
-
-          <label style={{ fontSize: '0.74rem', fontWeight: '700', color: '#475569' }}>
-            {t.mandiDateTo}
-            <input
-              data-testid="mandi-date-to"
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              style={{ display: 'block', width: '100%', marginTop: '4px', padding: '8px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
-            />
-          </label>
         </div>
 
         <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
@@ -370,7 +300,7 @@ export default function MandiIntelligencePanel() {
 
       {/* LOADING SKELETON */}
       {loading && (
-        <div data-testid="mandi-loading-skeleton" style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '18px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+        <div data-testid="mandi-loading-skeleton" style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '20px', border: '1px solid #cbd5e1', marginBottom: '20px' }}>
           {[0, 1, 2].map((i) => (
             <div key={i} style={{ height: '46px', borderRadius: '10px', backgroundColor: '#f1f5f9', marginBottom: '10px', animation: 'pulse 1.2s ease-in-out infinite' }} />
           ))}
@@ -380,7 +310,7 @@ export default function MandiIntelligencePanel() {
 
       {/* ERROR STATE */}
       {!loading && error && (
-        <div data-testid="mandi-error-state" style={{ backgroundColor: '#fee2e2', border: '1px solid #fecaca', borderRadius: '16px', padding: '16px', marginBottom: '16px' }}>
+        <div data-testid="mandi-error-state" style={{ backgroundColor: '#fee2e2', border: '1px solid #fecaca', borderRadius: '20px', padding: '20px', marginBottom: '20px' }}>
           <div style={{ fontWeight: '800', color: '#991b1b', marginBottom: '6px' }}>{t.mandiError}</div>
           <div style={{ fontSize: '0.82rem', color: '#b91c1c' }}>{error === true ? t.mandiError : error}</div>
           <button
@@ -396,7 +326,7 @@ export default function MandiIntelligencePanel() {
 
       {/* UNAVAILABLE STATE (government data unavailable or delayed) */}
       {!loading && !error && unavailable && (
-        <div data-testid="mandi-unavailable-state" style={{ backgroundColor: '#fffbeb', border: '2px dashed #f59e0b', borderRadius: '16px', padding: '18px', marginBottom: '16px', textAlign: 'center' }}>
+        <div data-testid="mandi-unavailable-state" style={{ backgroundColor: '#fffbeb', border: '2px dashed #f59e0b', borderRadius: '20px', padding: '20px', marginBottom: '20px', textAlign: 'center' }}>
           <div style={{ fontSize: '1.2rem', marginBottom: '6px' }}>⚠</div>
           <div style={{ fontWeight: '800', color: '#92400e', marginBottom: '6px' }}>{t.mandiUnavailable}</div>
           <div style={{ fontSize: '0.82rem', color: '#b45309' }}>{pricesRes?.unavailable_reason || ''}</div>
@@ -405,14 +335,14 @@ export default function MandiIntelligencePanel() {
 
       {/* EMPTY STATE */}
       {!loading && !error && !unavailable && prices.length === 0 && (
-        <div data-testid="mandi-empty-state" style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '22px', marginBottom: '16px', textAlign: 'center', color: '#64748b', fontWeight: '600' }}>
+        <div data-testid="mandi-empty-state" style={{ backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '20px', padding: '20px', marginBottom: '20px', textAlign: 'center', color: '#64748b', fontWeight: '600' }}>
           {t.mandiEmpty}
         </div>
       )}
 
       {/* PRICE TABLE */}
       {!loading && !error && prices.length > 0 && (
-        <div data-testid="mandi-price-table" style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.05)', marginBottom: '16px', overflowX: 'auto' }}>
+        <div data-testid="mandi-price-table" style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '20px', border: '1px solid #cbd5e1', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.05)', marginBottom: '20px', overflowX: 'auto' }}>
           <h3 style={{ margin: '0 0 10px', fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>{t.mandiPriceTableTitle}</h3>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
             <thead>
@@ -431,7 +361,26 @@ export default function MandiIntelligencePanel() {
             <tbody>
               {prices.map((row, idx) => (
                 <tr key={`${row.market}-${row.arrival_date}-${idx}`} data-testid="mandi-price-row" style={{ borderTop: '1px solid #e2e8f0' }}>
-                  <td style={{ padding: '8px', fontWeight: '700', color: '#0f172a' }}>{row.commodity}</td>
+                  <td style={{ padding: '8px', fontWeight: '700', color: '#0f172a' }}>
+                    <button
+                      type="button"
+                      data-testid="mandi-commodity-link"
+                      onClick={() => setHistoryRecord(row)}
+                      title={t.mandiHistoryTitle}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        font: 'inherit',
+                        fontWeight: '700',
+                        color: '#15803d',
+                        textDecoration: 'underline',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {row.commodity}
+                    </button>
+                  </td>
                   <td style={{ padding: '8px', color: '#475569' }}>{row.variety || '-'}</td>
                   <td style={{ padding: '8px', color: '#475569' }}>{row.market}</td>
                   <td style={{ padding: '8px', color: '#64748b' }}>{row.district || '-'}</td>
@@ -464,7 +413,7 @@ export default function MandiIntelligencePanel() {
       />
 
       {/* MULTI-MANDI COMPARISON */}
-      <MandiComparePanel commodity={commodity || 'Chilli'} markets={marketOptions} />
+      <MandiComparePanel commodity={commodity || 'Chilli'} markets={marketOptions} state={stateName || null} district={district || null} />
 
       {/* ADVISOR */}
       <MandiAdvisorCard
@@ -472,6 +421,11 @@ export default function MandiIntelligencePanel() {
         homeMarket={market || marketOptions[0] || ''}
         markets={marketOptions}
       />
+
+      {/* HISTORICAL PRICE MODAL */}
+      {historyRecord && (
+        <MandiHistoryModal record={historyRecord} onClose={() => setHistoryRecord(null)} />
+      )}
     </div>
   );
 }

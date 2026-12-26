@@ -17,6 +17,7 @@ function formatPrice(value) {
 export default function MandiPriceChart({
   points = [],
   range = '7d',
+  ranges = null,
   onRangeChange,
   loading = false,
   unitLabel = '₹/quintal',
@@ -25,6 +26,7 @@ export default function MandiPriceChart({
 }) {
   const { t } = useLanguage();
   const [hoverIndex, setHoverIndex] = useState(null);
+  const rangeOptions = Array.isArray(ranges) && ranges.length ? ranges : RANGES;
 
   const chart = useMemo(() => {
     const valid = (points || []).filter((p) => p && p.arrival_date);
@@ -88,14 +90,14 @@ export default function MandiPriceChart({
           : t.mandiTrendInsufficient;
 
   return (
-    <div className="mandi-price-chart" data-testid="mandi-price-chart" style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '18px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.05)', marginBottom: '20px' }}>
+    <div className="mandi-price-chart" data-testid="mandi-price-chart" style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '20px', border: '1px solid #cbd5e1', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.05)', marginBottom: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>{t.mandiHistoryTitle}</h3>
           <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: '600' }}>{unitLabel}</div>
         </div>
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }} data-testid="mandi-range-toggle">
-          {RANGES.map((r) => (
+          {rangeOptions.map((r) => (
             <button
               key={r}
               type="button"

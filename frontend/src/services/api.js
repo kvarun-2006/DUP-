@@ -1753,12 +1753,26 @@ export async function getMarketPrices({ commodity = 'Chilli', state = 'Telangana
 // Never fabricates prices: failures return available:false instead of samples.
 // ==============================================================================
 
-function buildMandiParams({ commodity, state, district, market, date_from, date_to, q, range, markets } = {}) {
+function buildMandiParams({
+  commodity,
+  state,
+  district,
+  market,
+  variety,
+  date_from,
+  date_to,
+  q,
+  range,
+  markets,
+  market_states,
+  market_districts,
+} = {}) {
   const params = new URLSearchParams();
   if (commodity) params.set('commodity', commodity);
   if (state) params.set('state', state);
   if (district) params.set('district', district);
   if (market) params.set('market', market);
+  if (variety) params.set('variety', variety);
   if (date_from) params.set('date_from', date_from);
   if (date_to) params.set('date_to', date_to);
   if (q) params.set('q', q);
@@ -1767,6 +1781,12 @@ function buildMandiParams({ commodity, state, district, market, date_from, date_
     markets.forEach((m) => {
       if (m) params.append('markets', m);
     });
+  }
+  if (Array.isArray(market_states)) {
+    market_states.forEach((s) => params.append('market_states', s || ''));
+  }
+  if (Array.isArray(market_districts)) {
+    market_districts.forEach((d) => params.append('market_districts', d || ''));
   }
   return params.toString();
 }
@@ -1831,9 +1851,9 @@ export async function getMandiPrices({
   }
 }
 
-export async function getMandiHistory({ commodity, market, range = '7d', state = null, district = null } = {}) {
+export async function getMandiHistory({ commodity, market, range = '7d', state = null, district = null, variety = null } = {}) {
   try {
-    const query = buildMandiParams({ commodity, market, range, state, district });
+    const query = buildMandiParams({ commodity, market, range, state, district, variety });
     const response = await fetch(`${API_BASE_URL}/api/v1/mandi/history?${query.toString()}`);
     if (!response.ok) throw new Error(`Failed to fetch mandi history: ${response.status}`);
     return await response.json();
@@ -1843,9 +1863,25 @@ export async function getMandiHistory({ commodity, market, range = '7d', state =
   }
 }
 
-export async function compareMandiPrices({ commodity, markets = [], state = null, district = null } = {}) {
+export async function compareMandiPrices({
+  commodity,
+  markets = [],
+  state = null,
+  district = null,
+  variety = null,
+  marketStates = null,
+  marketDistricts = null,
+} = {}) {
   try {
-    const query = buildMandiParams({ commodity, markets, state, district });
+    const query = buildMandiParams({
+      commodity,
+      markets,
+      state,
+      district,
+      variety,
+      market_states: marketStates,
+      market_districts: marketDistricts,
+    });
     const response = await fetch(`${API_BASE_URL}/api/v1/mandi/compare?${query.toString()}`);
     if (!response.ok) throw new Error(`Failed to compare mandi prices: ${response.status}`);
     return await response.json();
@@ -1873,6 +1909,30 @@ export async function getMandiAdvisor(payload = {}) {
       disclaimer:
         'Historical trend \u2260 future prediction. Verify current rates at your local APMC/mandi before any sale decision.',
     });
+  }
+}
+
+export async function getMandiDistances({ originLatitude, originLongitude, markets = [] } = {}) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/distances`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        origin_latitude: originLatitude,
+        origin_longitude: originLongitude,
+        markets,
+      }),
+    });
+    if (!response.ok) throw new Error(`Failed to fetch mandi distances: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('getMandiDistances error:', error);
+    return {
+      success: true,
+      available: false,
+      unavailable_reason: `Distance detection unavailable: ${error?.message || 'request failed'}`,
+      estimates: [],
+    };
   }
 }
 
@@ -2042,6 +2102,7 @@ export default {
   getMandiHistory,
   compareMandiPrices,
   getMandiAdvisor,
+  getMandiDistances,
   getFarmAnalytics,
   getAeoPrioritizedCases,
   createAeoAdvisory,
