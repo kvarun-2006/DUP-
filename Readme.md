@@ -300,6 +300,14 @@ SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_KEY=your-supabase-anon-key
 FIREWORKS_API_KEY=your-fireworks-api-key
 GOOGLE_API_KEY=your-google-api-key
+# Mandi Intelligence (data.gov.in OGD API - AGMARKNET daily mandi prices)
+# Free registration: create an account on https://data.gov.in and generate an
+# API key under "My Account" -> "My API Key". Public demo keys are capped at
+# 10 records/request; register your own key for full results.
+DATA_GOV_API_KEY=your-data-gov-in-api-key
+DATAGOV_RESOURCE_ID=9ef84268-d588-465a-a308-a864a43d0070
+MANDI_TRANSPORT_RATE_PER_KM_PER_QUINTAL=1.5
+MANDI_CACHE_TTL_HOURS=12
 ```
 
 **Start Backend Server:**
@@ -340,6 +348,10 @@ The web application is accessible at: [http://localhost:5173](http://localhost:5
 | `GET` | `/api/v1/community/signals` | **Outbreak Radar**: Returns pest outbreak signals within geographic radius. |
 | `POST` | `/api/v1/community/confirm` | **Me Too Confirmation**: Increments cluster signal confidence for neighboring farms. |
 | `POST` | `/api/v1/aeo/advisory/broadcast` | **Officer Broadcast**: Sends advisory notification to all matching farmers. |
+| `GET` | `/api/v1/mandi/prices` | **Mandi Intelligence**: Real daily mandi prices from data.gov.in (AGMARKNET). Never fabricates prices - returns `available: false` when the government feed is unavailable. |
+| `GET` | `/api/v1/mandi/history` | **Mandi Price History**: 7d/30d/90d/1y modal/min/max history with a trend computed strictly from real reported history (not a forecast). |
+| `GET` | `/api/v1/mandi/compare` | **Multi-Mandi Comparison**: Latest modal prices per market with deltas and reporting dates. |
+| `POST` | `/api/v1/mandi/advisor` | **Mandi Advisor**: Trend explanation + configurable transport-cost comparison with mandatory "historical trend is not a future prediction" disclaimer. |
 
 ---
 

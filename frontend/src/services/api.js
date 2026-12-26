@@ -1814,6 +1814,219 @@ export async function getMarketPrices({ commodity = 'Chilli', state = 'Telangana
 }
 
 // ==============================================================================
+// MANDI INTELLIGENCE — live government mandi prices (data.gov.in / AGMARKNET)
+// Never fabricates prices: failures return available:false instead of samples.
+// ==============================================================================
+
+function buildMandiParams({
+  commodity,
+  state,
+  district,
+  market,
+  variety,
+  date_from,
+  date_to,
+  q,
+  range,
+  markets,
+  market_states,
+  market_districts,
+} = {}) {
+  const params = new URLSearchParams();
+  if (commodity) params.set('commodity', commodity);
+  if (state) params.set('state', state);
+  if (district) params.set('district', district);
+  if (market) params.set('market', market);
+  if (variety) params.set('variety', variety);
+  if (date_from) params.set('date_from', date_from);
+  if (date_to) params.set('date_to', date_to);
+  if (q) params.set('q', q);
+  if (range) params.set('range', range);
+  if (Array.isArray(markets)) {
+    markets.forEach((m) => {
+      if (m) params.append('markets', m);
+    });
+  }
+  if (Array.isArray(market_states)) {
+    market_states.forEach((s) => params.append('market_states', s || ''));
+  }
+  if (Array.isArray(market_districts)) {
+    market_districts.forEach((d) => params.append('market_districts', d || ''));
+  }
+  return params.toString();
+}
+
+// Safety-net timeout for mandi data requests: only truly hung connections are
+// killed. Generous enough for slow government-API responses (the backend
+// allows 15s x 2 attempts per page plus pagination and retries), so a merely
+// slow data.gov.in never looks like an error.
+function mandiFetchSignal(timeoutMs = 60000) {
+  try {
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      return AbortSignal.timeout(timeoutMs);
+    }
+  } catch {
+    /* older environments: fall back to no timeout */
+  }
+  return undefined;
+}
+
+function mandiUnavailableResponse(error, extra = {}) {
+  const isTimeout =
+    error?.name === 'TimeoutError' ||
+    error?.name === 'AbortError' ||
+    /timed?\s*out|aborted/i.test(error?.message || '');
+  return {
+    success: true,
+    available: false,
+    unavailable_reason: isTimeout
+      ? 'Government mandi data is responding slowly right now - please try again in a moment.'
+      : error?.message
+        ? `Government mandi data unavailable: ${error.message}`
+        : 'Government mandi data unavailable or delayed.',
+    prices: [],
+    points: [],
+    markets: [],
+    count: 0,
+    source: 'data.gov.in (AGMARKNET)',
+    unit: '\u20B9/quintal',
+    ...extra,
+  };
+}
+
+export async function getMandiCommodities() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/commodities`);
+    if (!response.ok) throw new Error(`Failed to fetch mandi commodities: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('getMandiCommodities error:', error);
+    return mandiUnavailableResponse(error, { commodities: [] });
+  }
+}
+
+export async function getMandiLocations({ commodity = null, state = null } = {}) {
+  try {
+    const query = buildMandiParams({ commodity, state });
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/locations${query ? `?${query}` : ''}`);
+    if (!response.ok) throw new Error(`Failed to fetch mandi locations: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('getMandiLocations error:', error);
+    return mandiUnavailableResponse(error, { states: [], districts: [], markets: [] });
+  }
+}
+
+export async function getMandiPrices({
+  commodity = null,
+  state = null,
+  district = null,
+  market = null,
+  date_from = null,
+  date_to = null,
+  q = null,
+} = {}) {
+  try {
+    const query = buildMandiParams({ commodity, state, district, market, date_from, date_to, q });
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/prices${query ? `?${query}` : ''}`);
+    if (!response.ok) throw new Error(`Failed to fetch mandi prices: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('getMandiPrices error:', error);
+    return mandiUnavailableResponse(error);
+  }
+}
+
+export async function getMandiHistory({ commodity, market, range = '7d', state = null, district = null, variety = null } = {}) {
+  try {
+    const query = buildMandiParams({ commodity, market, range, state, district, variety });
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/history?${query.toString()}`, {
+      signal: mandiFetchSignal(),
+    });
+    if (!response.ok) throw new Error(`Failed to fetch mandi history: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('getMandiHistory error:', error);
+    return mandiUnavailableResponse(error, { commodity, market, range, trend: 'insufficient_data', trend_pct: null });
+  }
+}
+
+export async function compareMandiPrices({
+  commodity,
+  markets = [],
+  state = null,
+  district = null,
+  variety = null,
+  marketStates = null,
+  marketDistricts = null,
+} = {}) {
+  try {
+    const query = buildMandiParams({
+      commodity,
+      markets,
+      state,
+      district,
+      variety,
+      market_states: marketStates,
+      market_districts: marketDistricts,
+    });
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/compare?${query.toString()}`, {
+      signal: mandiFetchSignal(),
+    });
+    if (!response.ok) throw new Error(`Failed to compare mandi prices: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('compareMandiPrices error:', error);
+    return mandiUnavailableResponse(error, { commodity, baseline_market: markets?.[0] || null });
+  }
+}
+
+export async function getMandiAdvisor(payload = {}) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/advisor`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) throw new Error(`Failed to fetch mandi advice: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('getMandiAdvisor error:', error);
+    return mandiUnavailableResponse(error, {
+      trend_explanation: '',
+      transport_estimates: [],
+      advisor_text: '',
+      disclaimer:
+        'Historical trend \u2260 future prediction. Verify current rates at your local APMC/mandi before any sale decision.',
+    });
+  }
+}
+
+export async function getMandiDistances({ originLatitude, originLongitude, markets = [] } = {}) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/distances`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        origin_latitude: originLatitude,
+        origin_longitude: originLongitude,
+        markets,
+      }),
+    });
+    if (!response.ok) throw new Error(`Failed to fetch mandi distances: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('getMandiDistances error:', error);
+    return {
+      success: true,
+      available: false,
+      unavailable_reason: `Distance detection unavailable: ${error?.message || 'request failed'}`,
+      estimates: [],
+    };
+  }
+}
+
+// ==============================================================================
 // PHASE 16 — FARM ANALYTICS
 // ==============================================================================
 
@@ -1973,6 +2186,13 @@ export default {
   getHarvestPlan,
   createHarvestRecord,
   getMarketPrices,
+  getMandiCommodities,
+  getMandiLocations,
+  getMandiPrices,
+  getMandiHistory,
+  compareMandiPrices,
+  getMandiAdvisor,
+  getMandiDistances,
   getFarmAnalytics,
   getAeoPrioritizedCases,
   createAeoAdvisory,
