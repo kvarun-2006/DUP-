@@ -8,6 +8,7 @@ logger = logging.getLogger("rythubandhu.weather_service")
 # In-memory short-lived cache to prevent duplicate external calls: key = (round(lat, 2), round(lon, 2))
 _WEATHER_CACHE: Dict[str, Dict[str, Any]] = {}
 CACHE_TTL_SECONDS = 900  # 15 minutes
+FALLBACK_CACHE_TTL_SECONDS = 180  # 3 minutes: retry the real feed soon
 
 WMO_WEATHER_CODES = {
     0: "Clear sky",
@@ -78,7 +79,8 @@ async def get_weather_context(
 
     if cache_key in _WEATHER_CACHE:
         cached = _WEATHER_CACHE[cache_key]
-        if now_ts - cached.get("_cached_at", 0) < CACHE_TTL_SECONDS:
+        ttl = FALLBACK_CACHE_TTL_SECONDS if cached.get("_fallback") else CACHE_TTL_SECONDS
+        if now_ts - cached.get("_cached_at", 0) < ttl:
             return cached["data"]
 
     url = "https://api.open-meteo.com/v1/forecast"
@@ -201,4 +203,5 @@ async def get_weather_context(
         ],
         "source": "Agro-climatic regional model (Offline fallback)",
     }
+    _WEATHER_CACHE[cache_key] = {"data": fallback, "_cached_at": now_ts, "_fallback": True}
     return fallback

@@ -317,18 +317,31 @@ export default function MandiComparePanel({ commodity, markets = [], state = nul
       <div data-testid="mandi-compare-filters" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px 14px', marginBottom: '6px' }}>
         <label style={labelStyle}>
           {t.mandiColCommodity}
-          <select
+          <div
             data-testid="mandi-compare-commodity"
-            value={commoditySel}
-            onChange={onCommodityChange}
-            style={selectStyle}
+            style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}
           >
             {commodityOptions.map((c) => (
-              <option key={c} value={c}>
+              <button
+                key={c}
+                type="button"
+                data-testid={`mandi-compare-commodity-${c}`}
+                onClick={() => onCommodityChange({ target: { value: c } })}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '999px',
+                  border: `1px solid ${commoditySel === c ? '#16a34a' : '#cbd5e1'}`,
+                  backgroundColor: commoditySel === c ? '#16a34a' : '#f8fafc',
+                  color: commoditySel === c ? '#ffffff' : '#475569',
+                  fontWeight: 700,
+                  fontSize: '0.78rem',
+                  cursor: 'pointer',
+                }}
+              >
                 {c}
-              </option>
+              </button>
             ))}
-          </select>
+          </div>
         </label>
         <label style={labelStyle}>
           {t.mandiState}

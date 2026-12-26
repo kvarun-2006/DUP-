@@ -66,7 +66,7 @@ class YieldHarvestService:
         multiplier_max = 1.0
 
         # Irrigation method factor
-        irrigation_method = crop.get("irrigation_method", "").lower()
+        irrigation_method = (crop.get("irrigation_method") or "").lower()
         if "drip" in irrigation_method:
             multiplier_min *= 1.10
             multiplier_max *= 1.15

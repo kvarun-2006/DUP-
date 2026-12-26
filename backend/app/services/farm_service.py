@@ -416,6 +416,43 @@ async def list_crop_cycles_by_field(field_id: str) -> List[Dict[str, Any]]:
     return augmented
 
 
+async def list_crop_cycles_by_fields(field_ids: List[str]) -> List[Dict[str, Any]]:
+    """Batch variant of list_crop_cycles_by_field: one query for many fields."""
+    if not field_ids:
+        return []
+    client = get_supabase_client()
+    cycles = []
+    if client:
+        try:
+            res = client.table("crop_cycles").select("*").in_("field_id", field_ids).order("created_at", desc=True).execute()
+            if res.data is not None:
+                cycles = res.data
+        except Exception as e:
+            logger.warning(f"[FarmService] Supabase list crop cycles by fields error: {e}")
+
+    if not cycles:
+        cycles = [c for c in _MEMORY_STORE["crop_cycles"].values() if c.get("field_id") in field_ids]
+
+    # Dynamically augment with live age & stage calculation
+    augmented = []
+    for c in cycles:
+        item = dict(c)
+        age, _ = calculate_crop_age(
+            sowing_date=item.get("sowing_date"),
+            planting_date=item.get("planting_date"),
+            stated_age_days=item.get("crop_age_days")
+        )
+        if age is not None:
+            item["crop_age_days"] = age
+            stage_info = determine_crop_stage(item.get("crop_name"), age, item.get("current_stage"))
+            item["current_stage"] = stage_info.get("current_stage")
+            item["next_stage"] = stage_info.get("next_stage")
+            item["days_to_next_stage"] = stage_info.get("days_to_next_stage")
+            item["approx_harvest_window"] = stage_info.get("approx_harvest_window")
+        augmented.append(item)
+    return augmented
+
+
 async def get_crop_cycle_by_id(cycle_id: str) -> Optional[Dict[str, Any]]:
     client = get_supabase_client()
     cycle = None
@@ -821,6 +858,7 @@ class FarmService:
     update_field = staticmethod(update_field)
     create_crop_cycle = staticmethod(create_crop_cycle)
     list_crop_cycles_by_field = staticmethod(list_crop_cycles_by_field)
+    list_crop_cycles_by_fields = staticmethod(list_crop_cycles_by_fields)
     get_crop_cycle_by_id = staticmethod(get_crop_cycle_by_id)
     update_crop_cycle = staticmethod(update_crop_cycle)
     create_soil_record = staticmethod(create_soil_record)

@@ -7,6 +7,7 @@ from app.services.farm_service import (
     list_fields_by_farm,
     get_field_by_id,
     list_crop_cycles_by_field,
+    list_crop_cycles_by_fields,
     get_crop_cycle_by_id,
     get_soil_record_by_field,
     list_activities_by_field
@@ -74,9 +75,12 @@ async def get_farm_context(
     # 3. Resolve Fields & Authoritative Active Crop Cycle (ONLY status == 'active', newest first!)
     all_fields_for_farm = await list_fields_by_farm(active_farm["id"]) if active_farm else []
     all_cycles_for_farm = []
+    cycles = await list_crop_cycles_by_fields([f["id"] for f in all_fields_for_farm])
+    cycles_by_field = {}
+    for cyc in cycles:
+        cycles_by_field.setdefault(str(cyc.get("field_id")), []).append(cyc)
     for fld in all_fields_for_farm:
-        fld_cycles = await list_crop_cycles_by_field(fld["id"])
-        for cyc in fld_cycles:
+        for cyc in cycles_by_field.get(str(fld["id"]), []):
             all_cycles_for_farm.append({
                 **cyc,
                 "field_name": fld.get("name") or "Field",
@@ -212,22 +216,17 @@ async def get_farm_context(
     total_farm_area_acres = None
 
     if active_farm:
-        all_fields = await list_fields_by_farm(active_farm["id"])
+        all_fields = all_fields_for_farm
         sum_plot_area = 0.0
         for fld in all_fields:
             sum_plot_area += float(fld.get("area") or fld.get("area_acres") or 0)
-            fld_cycles = await list_crop_cycles_by_field(fld["id"])
-            for cyc in fld_cycles:
-                enriched = {
-                    **cyc,
-                    "field_name": fld.get("name") or "Field",
-                    "field_area": fld.get("area") or fld.get("area_acres"),
-                }
-                all_crop_cycles.append(enriched)
-                if cyc.get("status") == "active":
-                    active_crop_cycles.append(enriched)
-                elif cyc.get("status") in ("harvested", "cancelled"):
-                    historical_crop_cycles.append(enriched)
+
+        for enriched in all_cycles_for_farm:
+            all_crop_cycles.append(enriched)
+            if enriched.get("status") == "active":
+                active_crop_cycles.append(enriched)
+            elif enriched.get("status") in ("harvested", "cancelled"):
+                historical_crop_cycles.append(enriched)
 
         total_farm_area_acres = (
             float(active_farm["total_area"])
