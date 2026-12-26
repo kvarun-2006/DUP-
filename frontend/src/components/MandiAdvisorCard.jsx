@@ -97,18 +97,18 @@ export default function MandiAdvisorCard({ commodity = 'Chilli', homeMarket = ''
       }
       let filled = 0;
       estimates.forEach((est) => {
-        if (est?.distance_km === null || est?.distance_km === undefined) return;
-        const val = String(Math.round(Number(est.distance_km) * 10) / 10);
+        const missing = est?.distance_km === null || est?.distance_km === undefined;
+        const val = missing ? '-' : String(Math.round(Number(est.distance_km) * 10) / 10);
         const source = est.distance_source === 'road' ? 'road' : 'approximate';
         if (est.market === homeSel && !homeManual.current) {
           setHomeDistanceKm(val);
-          setHomeDistanceSource(source);
-          filled += 1;
+          setHomeDistanceSource(missing ? null : source);
+          if (!missing) filled += 1;
         }
         if (est.market === targetMarket && !targetManual.current) {
           setDistanceKm(val);
-          setTargetDistanceSource(source);
-          filled += 1;
+          setTargetDistanceSource(missing ? null : source);
+          if (!missing) filled += 1;
         }
       });
       if (!filled) {
