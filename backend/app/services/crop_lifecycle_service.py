@@ -1,5 +1,5 @@
 import logging
-from typing import Dict, Any, Optional, List, Tuple
+from typing import Dict, Any, Optional, List, Tuple, Union
 from datetime import datetime, date, timedelta
 
 logger = logging.getLogger("rythubandhu.crop_lifecycle_service")
