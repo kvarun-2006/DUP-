@@ -16,13 +16,14 @@ import FertilizerAdvisoryCard from '../components/FertilizerAdvisoryCard';
 import CropHealthCheckCard from '../components/CropHealthCheckCard';
 import TodayPlanCard from '../components/TodayPlanCard';
 import CommunityFeedSection from '../components/CommunityFeedSection';
+import MandiIntelligencePanel from '../components/MandiIntelligencePanel';
 
 export default function FarmerPillarHome() {
   const { currentLang, t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Active Tab: 'CROP' | 'PLAN' | 'COMMUNITY'
+  // Active Tab: 'CROP' | 'PLAN' | 'COMMUNITY' | 'MANDI'
   const [activePillar, setActivePillar] = useState('CROP');
 
   // Success Banner State from Plan My Crop
@@ -190,13 +191,13 @@ export default function FarmerPillarHome() {
         }}
       />
 
-      {/* THREE-PILLAR NAVIGATION TABS */}
+      {/* THREE-PILLAR NAVIGATION TABS + MANDI */}
       <div
         className="pillar-tabs-bar"
         data-testid="pillar-navigation-tabs"
         style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr',
+          gridTemplateColumns: '1fr 1fr 1fr 1fr',
           gap: '8px',
           backgroundColor: '#f1f5f9',
           padding: '6px',
@@ -273,7 +274,31 @@ export default function FarmerPillarHome() {
             transition: 'all 0.15s ease',
           }}
         >
-          <span>👥</span> {currentLang === 'te' ? 'కమ్యూనిటీ' : 'COMMUNITY'}
+          <span>dY`�</span> {currentLang === 'te' ? '����r��?��_��,��"�����Y��?' : 'COMMUNITY'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActivePillar('MANDI')}
+          data-testid="pillar-tab-mandi"
+          style={{
+            padding: '12px 8px',
+            borderRadius: '12px',
+            border: 'none',
+            backgroundColor: activePillar === 'MANDI' ? '#ffffff' : 'transparent',
+            color: activePillar === 'MANDI' ? '#b45309' : '#64748b',
+            fontWeight: '800',
+            fontSize: '0.9rem',
+            cursor: 'pointer',
+            boxShadow: activePillar === 'MANDI' ? '0 2px 8px rgba(0,0,0,0.08)' : 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px',
+            transition: 'all 0.15s ease',
+          }}
+        >
+          <span>📊</span> {t.mandiTabLabel || 'MANDI'}
         </button>
       </div>
 
@@ -477,6 +502,13 @@ export default function FarmerPillarHome() {
             farmerPhone={farmer?.phone || '9876543210'}
             cropName={activeCropName}
           />
+        </div>
+      )}
+
+      {/* PILLAR 4: MANDI INTELLIGENCE */}
+      {activePillar === 'MANDI' && (
+        <div className="pillar-content-mandi" data-testid="pillar-content-mandi">
+          <MandiIntelligencePanel />
         </div>
       )}
     </div>

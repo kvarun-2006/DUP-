@@ -10,10 +10,19 @@ import ComplaintJourneyPage from './pages/ComplaintJourneyPage';
 import PlanMyCropPage from './pages/PlanMyCropPage';
 import FarmerPillarHome from './pages/FarmerPillarHome';
 import LanguageSelector from './components/LanguageSelector';
+import MandiIntelligencePanel from './components/MandiIntelligencePanel';
 import AuthModal from './components/AuthModal';
 import FarmerNotificationDrawer from './components/FarmerNotificationDrawer';
 import { getUnreadNotificationsCount } from './services/communityDataStore';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
+
+function MandiPage() {
+  return (
+    <div style={{ maxWidth: '720px', margin: '0 auto', padding: '16px 16px 80px' }}>
+      <MandiIntelligencePanel />
+    </div>
+  );
+}
 
 function MainLayout() {
   const { t } = useLanguage();
@@ -201,6 +210,13 @@ function MainLayout() {
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               >
                 🌱 Plan My Crop
+              </NavLink>
+              <NavLink
+                to="/mandi"
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                data-testid="nav-link-mandi"
+              >
+                {t.mandiNavLabel || 'Mandi'}
               </NavLink>
               <Link
                 to="/report"
@@ -532,6 +548,7 @@ function MainLayout() {
           <Route path="/community/problems/:problemId" element={<ComplaintJourneyPage />} />
           <Route path="/issues/:problemId" element={<ComplaintJourneyPage />} />
           <Route path="/plan-my-crop" element={<PlanMyCropPage />} />
+  <Route path="/mandi" element={<MandiPage />} />
           <Route path="/officer-login" element={<OfficerLoginPage />} />
           <Route path="/aeo" element={<AeoDashboard />} />
           <Route path="/dashboard" element={<AeoDashboard />} />
