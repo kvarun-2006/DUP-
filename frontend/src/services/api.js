@@ -1856,13 +1856,34 @@ function buildMandiParams({
   return params.toString();
 }
 
+// Safety-net timeout for mandi data requests: only truly hung connections are
+// killed. Generous enough for slow government-API responses (the backend
+// allows 15s x 2 attempts per page plus pagination and retries), so a merely
+// slow data.gov.in never looks like an error.
+function mandiFetchSignal(timeoutMs = 60000) {
+  try {
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      return AbortSignal.timeout(timeoutMs);
+    }
+  } catch {
+    /* older environments: fall back to no timeout */
+  }
+  return undefined;
+}
+
 function mandiUnavailableResponse(error, extra = {}) {
+  const isTimeout =
+    error?.name === 'TimeoutError' ||
+    error?.name === 'AbortError' ||
+    /timed?\s*out|aborted/i.test(error?.message || '');
   return {
     success: true,
     available: false,
-    unavailable_reason: error?.message
-      ? `Government mandi data unavailable: ${error.message}`
-      : 'Government mandi data unavailable or delayed.',
+    unavailable_reason: isTimeout
+      ? 'Government mandi data is responding slowly right now - please try again in a moment.'
+      : error?.message
+        ? `Government mandi data unavailable: ${error.message}`
+        : 'Government mandi data unavailable or delayed.',
     prices: [],
     points: [],
     markets: [],
@@ -1919,7 +1940,9 @@ export async function getMandiPrices({
 export async function getMandiHistory({ commodity, market, range = '7d', state = null, district = null, variety = null } = {}) {
   try {
     const query = buildMandiParams({ commodity, market, range, state, district, variety });
-    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/history?${query.toString()}`);
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/history?${query.toString()}`, {
+      signal: mandiFetchSignal(),
+    });
     if (!response.ok) throw new Error(`Failed to fetch mandi history: ${response.status}`);
     return await response.json();
   } catch (error) {
@@ -1947,7 +1970,9 @@ export async function compareMandiPrices({
       market_states: marketStates,
       market_districts: marketDistricts,
     });
-    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/compare?${query.toString()}`);
+    const response = await fetch(`${API_BASE_URL}/api/v1/mandi/compare?${query.toString()}`, {
+      signal: mandiFetchSignal(),
+    });
     if (!response.ok) throw new Error(`Failed to compare mandi prices: ${response.status}`);
     return await response.json();
   } catch (error) {

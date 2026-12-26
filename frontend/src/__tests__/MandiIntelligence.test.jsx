@@ -284,23 +284,17 @@ describe('Mandi Intelligence: government data dashboard (data.gov.in / AGMARKNET
     );
   });
 
-  it('renders the SVG history chart series and supports range toggling', async () => {
+  it('no longer renders the inline Price History chart (feature removed)', async () => {
     renderWithProviders(<MandiIntelligencePanel />);
-    await waitFor(() => expect(screen.getByTestId('mandi-price-chart')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('mandi-price-table')).toBeInTheDocument());
 
-    await waitFor(() => expect(api.getMandiHistory).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByTestId('mandi-chart-svg')).toBeInTheDocument());
-
-    expect(screen.getByTestId('mandi-series-modal')).toBeInTheDocument();
-    expect(screen.getByTestId('mandi-series-min')).toBeInTheDocument();
-    expect(screen.getByTestId('mandi-series-max')).toBeInTheDocument();
-    expect(screen.getByTestId('mandi-trend-badge')).toHaveTextContent(translations.en.mandiTrendIncrease);
-    expect(screen.getByTestId('mandi-chart-point-2024-03-16')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId('mandi-range-30d'));
-    await waitFor(() =>
-      expect(api.getMandiHistory).toHaveBeenLastCalledWith(expect.objectContaining({ range: '30d' }))
-    );
+    // The Price History card was removed: no inline chart, no range toggles,
+    // and no extra history request from the panel itself.
+    expect(screen.queryByTestId('mandi-price-chart')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('mandi-range-7d')).not.toBeInTheDocument();
+    // price table, comparison and advisor remain untouched
+    expect(screen.getByTestId('mandi-compare-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('mandi-advisor-card')).toBeInTheDocument();
   });
 
   it('compares selected mandis as a line graph highlighting the highest modal price', async () => {
@@ -340,6 +334,100 @@ describe('Mandi Intelligence: government data dashboard (data.gov.in / AGMARKNET
     await waitFor(() =>
       expect(api.getMandiHistory).toHaveBeenCalledWith(expect.objectContaining({ market: 'ENUMAMULA', range: '7d' }))
     );
+  });
+
+  it('fetches history in parallel with compare and shows a loading badge until lines arrive', async () => {
+    // Compare and history both resolve slowly so the parallel flow is observable
+    let resolveCompare;
+    api.compareMandiPrices.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveCompare = resolve;
+        })
+    );
+    const historyResolvers = [];
+    api.getMandiHistory.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          historyResolvers.push(resolve);
+        })
+    );
+    renderWithProviders(<MandiIntelligencePanel />);
+    await waitFor(() => expect(screen.getByTestId('mandi-price-table')).toBeInTheDocument());
+
+    fireEvent.focus(screen.getByTestId('mandi-compare-search'));
+    fireEvent.click(await screen.findByTestId('mandi-compare-option-ENUMAMULA'));
+    fireEvent.click(screen.getByTestId('mandi-compare-option-KHAMMAM'));
+    const historyBefore = historyResolvers.length;
+    fireEvent.click(screen.getByTestId('mandi-compare-button'));
+
+    // History fetch starts immediately (2 new requests), before the compare
+    // response lands - no sequential waterfall
+    await waitFor(() => expect(historyResolvers.length).toBe(historyBefore + 2));
+    expect(api.compareMandiPrices).toHaveBeenCalled();
+    expect(resolveCompare).toBeDefined();
+
+    resolveCompare({
+      success: true,
+      available: true,
+      commodity: 'Chilli',
+      baseline_market: 'ENUMAMULA',
+      markets: [
+        { market: 'ENUMAMULA', variety: 'Teja', arrival_date: '2024-03-16', modal_price: 16800, delta_vs_baseline: 0, delta_pct: 0 },
+        { market: 'KHAMMAM', variety: 'Teja', arrival_date: '2024-03-15', modal_price: 16200, delta_vs_baseline: -600, delta_pct: -3.57 },
+      ],
+    });
+
+    // Chart appears as soon as compare lands, with the loading badge visible
+    await waitFor(() => expect(screen.getByTestId('mandi-compare-chart')).toBeInTheDocument());
+    expect(screen.getByTestId('mandi-compare-chart-loading')).toBeInTheDocument();
+
+    // Lines appear once history finishes; loading badge clears
+    const pts = { success: true, available: true, points: HISTORY_POINTS, trend: 'increase', trend_pct: 12 };
+    historyResolvers.forEach((resolve) => resolve(pts));
+    await waitFor(() => expect(screen.getByTestId('mandi-compare-line-ENUMAMULA')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByTestId('mandi-compare-chart-loading')).not.toBeInTheDocument()
+    );
+  });
+
+  it('discards stale history responses when a newer comparison is started', async () => {
+    const calls = [];
+    api.getMandiHistory.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          calls.push(resolve);
+        })
+    );
+    renderWithProviders(<MandiComparePanel commodity="Chilli" markets={['ENUMAMULA', 'KHAMMAM']} />);
+    fireEvent.focus(await screen.findByTestId('mandi-compare-search'));
+    fireEvent.click(screen.getByTestId('mandi-compare-option-ENUMAMULA'));
+    fireEvent.click(screen.getByTestId('mandi-compare-option-KHAMMAM'));
+
+    // First comparison: 2 history requests in flight (not resolved yet)
+    fireEvent.click(screen.getByTestId('mandi-compare-button'));
+    await waitFor(() => expect(calls.length).toBe(2));
+
+    // Second comparison starts before the first finishes: 2 more requests
+    await waitFor(() => expect(screen.getByTestId('mandi-compare-button')).toBeEnabled());
+    fireEvent.click(screen.getByTestId('mandi-compare-button'));
+    await waitFor(() => expect(calls.length).toBe(4));
+
+    // The NEWER requests resolve first
+    const fresh = { success: true, available: true, points: [{ arrival_date: '2026-01-05', avg_modal_price: 9000 }], trend: 'increase', trend_pct: 5 };
+    calls[2](fresh);
+    calls[3](fresh);
+    await waitFor(() => expect(screen.getByTestId('mandi-compare-point-ENUMAMULA-2026-01-05')).toBeInTheDocument());
+
+    // The OLDER requests resolve late - their data must NOT replace the newer graph
+    const stale = { success: true, available: true, points: [{ arrival_date: '2020-01-01', avg_modal_price: 100 }], trend: 'decrease', trend_pct: -99 };
+    calls[0](stale);
+    calls[1](stale);
+
+    // Give the stale promises a chance to settle, then verify freshness won
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByTestId('mandi-compare-point-ENUMAMULA-2026-01-05')).toBeInTheDocument();
+    expect(screen.queryByTestId('mandi-compare-point-ENUMAMULA-2020-01-01')).not.toBeInTheDocument();
   });
 
   it('renders advisor trend, transport-cost comparison and the mandatory disclaimer', async () => {
@@ -575,8 +663,25 @@ describe('Mandi sub-components', () => {
 
     await waitFor(() => expect(screen.getByTestId('mandi-compare-unavailable')).toBeInTheDocument());
     expect(screen.getByTestId('mandi-compare-unavailable')).toHaveTextContent('data.gov.in');
+    expect(screen.getByTestId('mandi-compare-retry')).toBeInTheDocument();
     expect(screen.queryByTestId('mandi-compare-chart')).not.toBeInTheDocument();
     expect(screen.queryByTestId('mandi-compare-modal-ENUMAMULA')).not.toBeInTheDocument();
+
+    // One-tap retry recovers once the feed responds again
+    api.compareMandiPrices.mockResolvedValue({
+      success: true,
+      available: true,
+      commodity: 'Chilli',
+      baseline_market: 'ENUMAMULA',
+      markets: [
+        { market: 'ENUMAMULA', variety: 'Teja', arrival_date: '2024-03-16', modal_price: 16800, delta_vs_baseline: 0, delta_pct: 0 },
+        { market: 'KHAMMAM', variety: 'Teja', arrival_date: '2024-03-15', modal_price: 16200, delta_vs_baseline: -600, delta_pct: -3.57 },
+      ],
+    });
+    fireEvent.click(screen.getByTestId('mandi-compare-retry'));
+    await waitFor(() => expect(screen.getByTestId('mandi-compare-chart')).toBeInTheDocument());
+    expect(screen.queryByTestId('mandi-compare-unavailable')).not.toBeInTheDocument();
+    expect(screen.getByTestId('mandi-compare-modal-ENUMAMULA')).toHaveTextContent('16,800');
   });
 
   it('MandiComparePanel searchable dropdown filters options and enforces the 2-4 mandi limit', async () => {

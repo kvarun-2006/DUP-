@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { compareMandiPrices, getMandiCommodities, getMandiHistory, getMandiLocations } from '../services/api';
 import MandiCompareLineChart from './MandiCompareLineChart';
@@ -37,6 +37,7 @@ export default function MandiComparePanel({ commodity, markets = [], state = nul
   const [locations, setLocations] = useState({ states: [], districts: [], markets: [], market_details: [] });
   const [result, setResult] = useState(null);
   const [series, setSeries] = useState([]);
+  const [seriesLoading, setSeriesLoading] = useState(false);
   const [range, setRange] = useState('30d');
   const [loading, setLoading] = useState(false);
 
@@ -158,14 +159,14 @@ export default function MandiComparePanel({ commodity, markets = [], state = nul
       return [...prev, market];
     });
     setResult(null);
-    setSeries([]);
+    clearSeries();
     setSearch('');
   };
 
   const removeMarket = (market) => {
     setSelected((prev) => prev.filter((m) => m !== market));
     setResult(null);
-    setSeries([]);
+    clearSeries();
   };
 
   // State / district are search aids only - already chosen mandis stay
@@ -182,15 +183,28 @@ export default function MandiComparePanel({ commodity, markets = [], state = nul
   const onCommodityChange = (e) => {
     setCommoditySel(e.target.value);
     setResult(null);
+    clearSeries();
+  };
+
+  // Monotonic request id: a slower, older response must never overwrite a
+  // newer one (rapid Compare / range clicks).
+  const seriesReqRef = useRef(0);
+
+  const clearSeries = () => {
+    seriesReqRef.current += 1;
     setSeries([]);
+    setSeriesLoading(false);
   };
 
   const loadSeries = useCallback(
     async (marketNames, activeRange) => {
+      const reqId = (seriesReqRef.current += 1);
       if (!marketNames.length) {
         setSeries([]);
+        setSeriesLoading(false);
         return;
       }
+      setSeriesLoading(true);
       const loaded = await Promise.all(
         marketNames.map((m) =>
           getMandiHistory({
@@ -204,7 +218,9 @@ export default function MandiComparePanel({ commodity, markets = [], state = nul
             .catch(() => ({ market: m, points: [] }))
         )
       );
+      if (reqId !== seriesReqRef.current) return; // stale response - discard
       setSeries(loaded);
+      setSeriesLoading(false);
     },
     [commoditySel, marketRegions]
   );
@@ -212,6 +228,9 @@ export default function MandiComparePanel({ commodity, markets = [], state = nul
   const runCompare = async () => {
     if (selected.length < MIN_MARKETS || loading) return;
     setLoading(true);
+    // Fire history lines in parallel with the compare request so the graph
+    // appears as soon as the slower of the two lands - no waterfall.
+    loadSeries(selected, range);
     try {
       const res = await compareMandiPrices({
         commodity: commoditySel,
@@ -220,15 +239,11 @@ export default function MandiComparePanel({ commodity, markets = [], state = nul
         marketDistricts: selected.map((m) => marketRegions[m]?.district || ''),
       });
       setResult(res);
-      if (res?.available) {
-        loadSeries(selected, range);
-      } else {
-        setSeries([]);
-      }
+      if (!res?.available) clearSeries();
     } catch (err) {
       console.warn('[MandiComparePanel] compare error:', err);
       setResult({ success: true, available: false, markets: [], unavailable_reason: t.mandiUnavailable });
-      setSeries([]);
+      clearSeries();
     } finally {
       setLoading(false);
     }
@@ -474,6 +489,25 @@ export default function MandiComparePanel({ commodity, markets = [], state = nul
           {!result.available && (
             <div data-testid="mandi-compare-unavailable" style={{ backgroundColor: '#fef3c7', border: '1px solid #fcd34d', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem', color: '#92400e', fontWeight: 600 }}>
               {result.unavailable_reason || t.mandiEmpty}
+              <button
+                type="button"
+                data-testid="mandi-compare-retry"
+                onClick={runCompare}
+                disabled={loading || selected.length < MIN_MARKETS}
+                style={{
+                  marginLeft: '10px',
+                  padding: '5px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid #f59e0b',
+                  backgroundColor: '#ffffff',
+                  color: '#92400e',
+                  fontWeight: 700,
+                  fontSize: '0.75rem',
+                  cursor: loading || selected.length < MIN_MARKETS ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {loading ? t.mandiLoading : t.mandiRetry}
+              </button>
             </div>
           )}
           {result.available && rows.length > 0 && (
@@ -492,6 +526,7 @@ export default function MandiComparePanel({ commodity, markets = [], state = nul
                 range={range}
                 onRangeChange={onRangeChange}
                 unitLabel={t.mandiUnitLabel}
+                loading={seriesLoading}
               />
 
               {orderedRows.map((row) => {

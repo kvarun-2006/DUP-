@@ -187,6 +187,44 @@ def _clean_text(value: Any) -> Optional[str]:
     return text
 
 
+def _market_name_normalised(name: Any) -> str:
+    """Lowercases and strips spacing/punctuation so AGMARKNET spelling variants
+    ('Harj APMC', 'HARJ  APMC', 'Harj (APMC)') compare equal."""
+    return re.sub(r"[^a-z0-9]+", " ", str(name or "").lower()).strip()
+
+
+def _market_name_matches(record_market: Any, query_market: Any) -> bool:
+    """Tolerant market-name match used only when no exact match exists.
+
+    The daily feed's market filter is fuzzy, and the AGMARKNET historical
+    resource often spells market names slightly differently. A record matches
+    when normalised names are equal or one name contains the other - never
+    inventing data, only deciding which real rows belong to the requested
+    mandi.
+    """
+    rec_norm = _market_name_normalised(record_market)
+    qry_norm = _market_name_normalised(query_market)
+    if not rec_norm or not qry_norm:
+        return False
+    if rec_norm == qry_norm:
+        return True
+    return len(qry_norm) >= 4 and len(rec_norm) >= 4 and (qry_norm in rec_norm or rec_norm in qry_norm)
+
+
+def filter_market_records(records: List[Dict[str, Any]], market: str) -> List[Dict[str, Any]]:
+    """Keeps records belonging to `market`.
+
+    Exact name matches always win; tolerant matching is the fallback for
+    AGMARKNET naming variants, so a query like 'Harj APMC' still keeps rows
+    reported as 'HARJ' instead of silently dropping every point.
+    """
+    mkt = (market or "").strip().lower()
+    exact = [r for r in records if (r.get("market") or "").strip().lower() == mkt]
+    if exact:
+        return exact
+    return [r for r in records if _market_name_matches(r.get("market"), market)]
+
+
 def normalise_record(raw: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """Converts one raw data.gov.in record into a clean price dict (or None)."""
     market = _clean_text(raw.get("market"))
@@ -349,23 +387,36 @@ class MandiService:
         api_key = (getattr(settings, "DATA_GOV_API_KEY", "") or "").strip()
         if not api_key:
             return []
-        params: Dict[str, Any] = {
+        base_params: Dict[str, Any] = {
             "api-key": api_key,
             "format": "json",
-            "limit": 1000,
             "filters[Commodity]": commodity,
             "filters[Arrival_Date]": _iso_to_ddmmyyyy(date_iso),
         }
         if state:
-            params["filters[State]"] = state
-        page = await self._request_page(params, url=HISTORICAL_RESOURCE_URL)
-        if not page.get("ok"):
-            return []
+            base_params["filters[State]"] = state
+
         records: List[Dict[str, Any]] = []
-        for raw in (page.get("data") or {}).get("records") or []:
-            clean = normalise_historical_record(raw)
-            if clean:
-                records.append(clean)
+        offset = 0
+        page_limit = 100
+        max_rows = 2000
+        while len(records) < max_rows:
+            params = dict(base_params)
+            params["limit"] = page_limit
+            params["offset"] = offset
+            page = await self._request_page(params, url=HISTORICAL_RESOURCE_URL)
+            if not page.get("ok"):
+                if not records:
+                    return []  # first page failed: retry possible, don't cache
+                break  # keep the real partial pages we already collected
+            batch = (page.get("data") or {}).get("records") or []
+            for raw in batch:
+                clean = normalise_historical_record(raw)
+                if clean:
+                    records.append(clean)
+            if len(batch) < page_limit:
+                break
+            offset += len(batch)
         _HISTORICAL_DAY_CACHE[cache_key] = records
         return records
 
@@ -396,13 +447,10 @@ class MandiService:
                 )
 
         results = await asyncio.gather(*[_one(d) for d in wanted_dates])
-        mkt = (market or "").strip().lower()
         var = (variety or "").strip().lower()
         out: List[Dict[str, Any]] = []
         for day_rows in results:
-            for rec in day_rows:
-                if (rec.get("market") or "").strip().lower() != mkt:
-                    continue
+            for rec in filter_market_records(day_rows, market):
                 if var and (rec.get("variety") or "").strip().lower() != var:
                     continue
                 out.append(rec)
@@ -874,9 +922,9 @@ class MandiService:
         )
         records = resolved.get("records") or []
 
-        # Exact market / variety match (the daily feed's market filter is fuzzy)
-        mkt = (market or "").strip().lower()
-        records = [r for r in records if (r.get("market") or "").strip().lower() == mkt]
+        # Market / variety match (the daily feed's market filter is fuzzy and
+        # AGMARKNET spells market names slightly differently between resources)
+        records = filter_market_records(records, market)
         if variety:
             var = (variety or "").strip().lower()
             records = [r for r in records if (r.get("variety") or "").strip().lower() == var]
@@ -899,12 +947,18 @@ class MandiService:
                  (r.get("variety") or "").lower(), (r.get("grade") or "").lower())
                 for r in records
             }
+            added: List[Dict[str, Any]] = []
             for rec in backfilled:
                 key = (rec.get("arrival_date"), (rec.get("market") or "").lower(),
                        (rec.get("variety") or "").lower(), (rec.get("grade") or "").lower())
                 if key not in seen:
                     seen.add(key)
                     records.append(rec)
+                    added.append(rec)
+            # Persist real backfilled rows to the snapshot cache so repeat
+            # history queries skip the per-date backfill fan-out entirely.
+            if added:
+                self._cache_write(added)
 
         if not records and not resolved.get("available"):
             return {
@@ -1024,7 +1078,7 @@ class MandiService:
             resolved = await self._resolve_records(
                 commodity=commodity, market=market_name, state=m_state, district=m_district,
             )
-            records = resolved.get("records") or []
+            records = filter_market_records(resolved.get("records") or [], market_name)
             if variety:
                 var = (variety or "").strip().lower()
                 records = [r for r in records if (r.get("variety") or "").strip().lower() == var]

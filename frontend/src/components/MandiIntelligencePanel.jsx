@@ -1,12 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import {
   getMandiCommodities,
   getMandiLocations,
   getMandiPrices,
-  getMandiHistory,
 } from '../services/api';
-import MandiPriceChart from './MandiPriceChart';
 import MandiComparePanel from './MandiComparePanel';
 import MandiAdvisorCard from './MandiAdvisorCard';
 import MandiHistoryModal from './MandiHistoryModal';
@@ -33,34 +31,7 @@ export default function MandiIntelligencePanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [historyRange, setHistoryRange] = useState('7d');
-  const historyRangeRef = useRef('7d');
-  const [historyRes, setHistoryRes] = useState(null);
-  const [historyLoading, setHistoryLoading] = useState(false);
   const [historyRecord, setHistoryRecord] = useState(null);
-
-  const loadHistory = useCallback(async (filters, range) => {
-    if (!filters.commodity || !filters.market) {
-      setHistoryRes(null);
-      return;
-    }
-    setHistoryLoading(true);
-    try {
-      const res = await getMandiHistory({
-        commodity: filters.commodity,
-        market: filters.market,
-        range,
-        state: filters.state || null,
-        district: filters.district || null,
-      });
-      setHistoryRes(res);
-    } catch (err) {
-      console.warn('[MandiIntelligencePanel] history load error:', err);
-      setHistoryRes({ success: true, available: false, points: [], trend: 'insufficient_data' });
-    } finally {
-      setHistoryLoading(false);
-    }
-  }, []);
 
   const loadPrices = useCallback(async (filters) => {
     setLoading(true);
@@ -72,19 +43,6 @@ export default function MandiIntelligencePanel() {
         setPricesRes(null);
       } else {
         setPricesRes(res);
-        const rows = res?.prices || [];
-        if (rows.length > 0) {
-          const first = rows[0];
-          loadHistory(
-            {
-              commodity: filters.commodity || first.commodity,
-              market: filters.market || first.market,
-              state: filters.state || first.state || null,
-              district: filters.district || first.district || null,
-            },
-            historyRangeRef.current
-          );
-        }
       }
     } catch (err) {
       console.warn('[MandiIntelligencePanel] price load error:', err);
@@ -93,7 +51,7 @@ export default function MandiIntelligencePanel() {
     } finally {
       setLoading(false);
     }
-  }, [loadHistory]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -122,7 +80,6 @@ export default function MandiIntelligencePanel() {
       q: search || null,
     };
     loadPrices(filters);
-    loadHistory(filters, historyRange);
   };
 
   const resetFilters = () => {
@@ -132,21 +89,6 @@ export default function MandiIntelligencePanel() {
     setDistrict('');
     setMarket('');
     loadPrices({});
-    setHistoryRes(null);
-  };
-
-  const onRangeChange = (range) => {
-    setHistoryRange(range);
-    historyRangeRef.current = range;
-    loadHistory(
-      {
-        commodity: commodity || (historyRes?.commodity ?? null),
-        market: market || (historyRes?.market ?? null),
-        state: stateName || null,
-        district: district || null,
-      },
-      range
-    );
   };
 
   const prices = pricesRes?.prices || [];
@@ -400,17 +342,6 @@ export default function MandiIntelligencePanel() {
           </div>
         </div>
       )}
-
-      {/* HISTORY CHART */}
-      <MandiPriceChart
-        points={historyRes?.points || []}
-        range={historyRange}
-        onRangeChange={onRangeChange}
-        loading={historyLoading}
-        trend={historyRes?.trend || null}
-        trendPct={historyRes?.trend_pct ?? null}
-        unitLabel={t.mandiUnitLabel}
-      />
 
       {/* MULTI-MANDI COMPARISON */}
       <MandiComparePanel commodity={commodity || 'Chilli'} markets={marketOptions} state={stateName || null} district={district || null} />

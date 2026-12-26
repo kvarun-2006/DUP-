@@ -826,6 +826,110 @@ class TestMandiHistoryBackfill(unittest.TestCase):
         self.assertEqual(result["points"][0]["avg_modal_price"], 1000.0)
         self.assertEqual(result["points"][0]["records"], 1)
 
+    @patch("app.services.mandi_service.httpx.AsyncClient")
+    @patch("app.services.mandi_service.get_supabase_client")
+    def test_04_backfilled_rows_are_cached_for_fast_repeat_queries(self, mock_sb_cls, mock_client_cls):
+        def hist_payload(params):
+            d = params.get("filters[Arrival_Date]")
+            return _datagov_payload([self._hist_record(d, variety="Teja", modal=1000)])
+
+        cache_db, cache_chain = _db_mock(rows=[])
+        mock_sb_cls.return_value = cache_db
+        self._patch_resource_router(mock_client_cls, _datagov_payload(records=[]), hist_payload)
+
+        service = MandiService()
+        first = asyncio.run(service.get_history(
+            commodity="Chilli", market="ENUMAMULA", range_key="7d", state="TELANGANA",
+        ))
+        self.assertTrue(first["available"])
+        self.assertGreaterEqual(len(first["points"]), 1)
+
+        # Real backfilled rows were persisted to the snapshot cache
+        self.assertTrue(cache_chain.upsert_calls)
+        written = cache_chain.upsert_calls[0][0]
+        self.assertTrue(all(r["market"] == "ENUMAMULA" for r in written))
+        self.assertGreaterEqual(len(written), 1)
+
+        # Repeat query is served from the cache: zero HTTP requests
+        cache_db2, _ = _db_mock(rows=[{**r, "fetched_at": _iso_now()} for r in written])
+        mock_sb_cls.return_value = cache_db2
+        mock_client2 = AsyncMock()
+        mock_client_cls.return_value.__aenter__.return_value = mock_client2
+
+        second = asyncio.run(service.get_history(
+            commodity="Chilli", market="ENUMAMULA", range_key="7d", state="TELANGANA",
+        ))
+        self.assertTrue(second["available"])
+        self.assertEqual(len(second["points"]), len(first["points"]))
+        self.assertFalse(mock_client2.get.called)
+
+    @patch("app.services.mandi_service.httpx.AsyncClient")
+    def test_05_market_name_variants_do_not_silently_drop_history(self, mock_client_cls):
+        """AGMARKNET spells market names differently between resources; a
+        variant spelling must not reduce the graph to a single stub."""
+        today = datetime.now(timezone.utc).date()
+
+        def hist_payload(params):
+            d = params.get("filters[Arrival_Date]")
+            # Historical resource reports the market with inner double spaces
+            rec = self._hist_record(d, market="HARJ  APMC", variety="Teja", modal=1000)
+            return _datagov_payload([rec])
+
+        self._patch_resource_router(mock_client_cls, _datagov_payload(records=[]), hist_payload)
+
+        service = MandiService()
+        result = asyncio.run(service.get_history(
+            commodity="Chilli", market="Harj APMC", range_key="7d",
+        ))
+        self.assertTrue(result["available"])
+        self.assertEqual(len(result["points"]), 8)  # all days kept despite spelling variant
+
+        # Containment variant: query 'Harj APMC' vs rows reported as 'Harj'
+        from app.services.mandi_service import _HISTORICAL_DAY_CACHE
+        _HISTORICAL_DAY_CACHE.clear()
+
+        def hist_payload_short(params):
+            d = params.get("filters[Arrival_Date]")
+            return _datagov_payload([self._hist_record(d, market="Harj", variety="Teja", modal=700)])
+
+        self._patch_resource_router(mock_client_cls, _datagov_payload(records=[]), hist_payload_short)
+        result2 = asyncio.run(service.get_history(
+            commodity="Chilli", market="Harj APMC", range_key="7d",
+        ))
+        self.assertTrue(result2["available"])
+        self.assertEqual(len(result2["points"]), 8)
+        self.assertTrue(all(p["avg_modal_price"] == 700 for p in result2["points"]))
+
+    @patch("app.services.mandi_service.httpx.AsyncClient")
+    def test_06_historical_day_fetch_paginates_beyond_first_page(self, mock_client_cls):
+        """A single page must not silently truncate the day's markets."""
+        def hist_payload(params):
+            d = params.get("filters[Arrival_Date]")
+            offset = int(params.get("offset") or 0)
+            if offset == 0:
+                # Full first page (100 rows) of OTHER markets
+                rows = [
+                    self._hist_record(d, market=f"OTHER{i}", variety="Teja", modal=100)
+                    for i in range(100)
+                ]
+            else:
+                rows = [self._hist_record(d, market="ENUMAMULA", variety="Teja", modal=999)]
+            return _datagov_payload(rows)
+
+        self._patch_resource_router(mock_client_cls, _datagov_payload(records=[]), hist_payload)
+
+        service = MandiService()
+        result = asyncio.run(service.get_history(
+            commodity="Chilli", market="ENUMAMULA", range_key="7d",
+        ))
+        self.assertTrue(result["available"])
+        # ENUMAMULA only appears on page 2 of each day - it must still reach the graph
+        self.assertEqual(len(result["points"]), 8)
+        self.assertTrue(all(p["avg_modal_price"] == 999.0 for p in result["points"]))
+        hist_calls = [c for c in mock_client_cls.return_value.__aenter__.return_value.get.call_args_list if "35985678" in c.args[0]]
+        offsets = {c.kwargs["params"].get("offset") for c in hist_calls}
+        self.assertIn(100, offsets)  # second page was requested
+
 
 class TestMandiNoFabricationGuarantee(unittest.TestCase):
     """Hard guarantee: failures never yield invented prices."""

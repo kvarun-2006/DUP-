@@ -25,7 +25,7 @@ function smoothPath(pts) {
   return d;
 }
 
-export default function MandiCompareLineChart({ series = [], range = '30d', onRangeChange, unitLabel = '₹/quintal' }) {
+export default function MandiCompareLineChart({ series = [], range = '30d', onRangeChange, unitLabel = '₹/quintal', loading = false }) {
   const { t } = useLanguage();
   const [hover, setHover] = useState(null);
 
@@ -144,7 +144,17 @@ export default function MandiCompareLineChart({ series = [], range = '30d', onRa
   return (
     <div data-testid="mandi-compare-line-chart" style={{ marginBottom: '10px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-        <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>{unitLabel}</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>
+          {unitLabel}
+          {loading && (
+            <span
+              data-testid="mandi-compare-chart-loading"
+              style={{ color: '#15803d', backgroundColor: '#dcfce7', border: '1px solid #86efac', borderRadius: '999px', padding: '2px 10px', fontSize: '0.7rem', fontWeight: 700 }}
+            >
+              {t.mandiLoading}
+            </span>
+          )}
+        </div>
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }} data-testid="mandi-compare-range-toggle">
           {RANGES.map((r) => (
             <button
